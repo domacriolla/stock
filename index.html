@@ -482,6 +482,9 @@
   .envio-plegado > summary{cursor:pointer;padding:9px 12px;font-weight:600;color:var(--crust-dark);}
   .envio-plegado > .panel-envio-local{padding:0 12px 10px;}
   .titulo-envio{font-size:16px;margin:4px 0 6px;color:var(--crust-dark);}
+  /* 09/12/2026: recepción por envío */
+  .bloque-recep{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;}
+  .titulo-recep{font-size:15px;margin:0 0 4px;color:var(--crust-dark);}
   .disp-fab{font-size:11px;color:var(--ink-soft);}
   .panel-envio-local.solo-faltan tr[data-item].sin-falta, .panel-envio-local.solo-faltan .cat-vacia{display:none;}
   /* Activar dispositivo (20/11/2026) */
@@ -2988,6 +2991,8 @@ function textoPrepCarne(f){
 // producir hoy" y en "Registrar producción":
 //  BLOQUE 1 · DEL DÍA PARA EL DÍA — se cocina y se arma hoy; primero, en
 //    rosa, los que hay que enfriar ("PRIORIDAD: SE TIENE QUE ENFRIAR").
+//    Desde el 09/12/2026 también la urgencia de un relleno que no está en el
+//    plan de hoy ("FUERA DEL PLAN: URGENTE PARA HOY · Necesarios para hoy").
 //  BLOQUE 2 · PLAN DEL DÍA — el resto; arriba los que se necesitan para el
 //    envío de hoy ("ALERTA: SE NECESITA DE ESTE RELLENO PARA HOY", con
 //    "Total producción | Necesarios para hoy" en una sola receta).
@@ -3002,11 +3007,18 @@ function ordenarCocina(cocina, urg){
     if(f){ f.kgUrgente = u.kg; f.kilosDeRelleno = Math.round((f.kgPlan + u.kg) * 100) / 100; return; }
     aparte.push({ relleno: u.relleno, aparte: true, urg: u, kgPlan: 0, kgUrgente: u.kg, kilosDeRelleno: u.kg, sabores: (u.sabores || []).map(x => ({ sabor: x.sabor, unidades: x.unidades })), diasQueCubre: 'envío de hoy', mismoDia: false, enfriar: !!u.enfriar });
   });
-  const b1 = cocina.filter(f => f.mismoDia).sort((x, y) => ((y.enfriar ? 2 : 0) + (y.prepCarne ? 1 : 0)) - ((x.enfriar ? 2 : 0) + (x.prepCarne ? 1 : 0)));
+  // 09/12/2026 (Carolina): la urgencia de un relleno que NO está en el plan de
+  // hoy se cocina y se arma hoy → va al BLOQUE 1 ("FUERA DEL PLAN: URGENTE PARA
+  // HOY"). Orden del bloque 1: lo que se enfría (primero la urgencia fuera del
+  // plan, después el plan), el relleno con preparado de carne, la urgencia
+  // fuera del plan que no se enfría y el resto. La urgencia de un relleno que
+  // YA está en el plan queda en su bloque (se hace todo junto, una sola receta).
+  const peso = f => f.enfriar ? (f.aparte ? 5 : 4) : f.prepCarne ? 3 : f.aparte ? 2 : 0;
+  const b1 = cocina.filter(f => f.mismoDia).concat(aparte).sort((x, y) => peso(y) - peso(x));
   const resto = cocina.filter(f => !f.mismoDia);
   // 28/11/2026: el relleno de un pedido especial que entra como urgencia también va arriba, como alerta
   const conAlerta = f => f.kgUrgente > 0 || f.especialUrgente;
-  const b2 = aparte.concat(resto.filter(conAlerta)).concat(resto.filter(f => !conAlerta(f)));
+  const b2 = resto.filter(conAlerta).concat(resto.filter(f => !conAlerta(f)));
   return { b1, b2 };
 }
 function cantMedida(c, m){
@@ -3031,15 +3043,17 @@ function htmlPrepCarneDetalle(f){
 let COCINA_VISTA = null; // { data, ollas } para repintar la tabla cuando llegan las urgencias
 function filaCocinaHtml(f, bloque){
   const alerta = bloque === 2 && (f.kgUrgente > 0 || f.especialUrgente);
+  const fuera = !!f.aparte; // 09/12/2026: urgencia fuera del plan (bloque 1)
   const enfr = bloque === 1 && f.enfriar;
   const kgHoy = (Number(f.kgUrgente) || 0) + (f.especialUrgente ? Number(f.kilosEspecial) || 0 : 0);
   const base = f.aparte ? 0 : (f.kilosEspecial > 0 ? f.kilosDia : f.kgPlan);
   const esp = (Number(f.kilosEspecial) || 0) + (Number(f.kgUrgente) || 0);
   const para = f.aparte ? f.sabores.map(s => `${s.sabor} ${ent(s.unidades)}`).join(' · ') : (f.sabores || []).map(s => s.sabor).join(', ');
   return `
-    <tr class="${enfr ? 'fila-enfriar' : ''}${alerta ? ' fila-alerta' : ''}" data-kilos-base="${base}" data-kilos-esp="${esp}" data-relleno="${escHtml(f.relleno)}">
+    <tr class="${enfr ? 'fila-enfriar' : ''}${alerta || fuera ? ' fila-alerta' : ''}" data-kilos-base="${base}" data-kilos-esp="${esp}" data-relleno="${escHtml(f.relleno)}">
       <td><strong>${f.prepCarne ? `${f.relleno} — pedido ${dec(f.kilosDeRelleno)} kg` : f.relleno}</strong>${f.kilosEspecial > 0 ? ' <span class="badge-especial">★ pedido especial</span>' : ''}
         ${enfr ? '<div class="tag-enfriar">PRIORIDAD: SE TIENE QUE ENFRIAR</div>' : ''}
+        ${fuera ? '<div class="tag-alerta">⚠ FUERA DEL PLAN: URGENTE PARA HOY</div>' : ''}
         ${alerta ? `<div class="tag-alerta">⚠ ALERTA: SE NECESITA DE ESTE RELLENO PARA HOY${f.especialUrgente ? ' — PEDIDO ESPECIAL' : ''}</div>` : ''}
         ${bloque === 1 && f.especialUrgente && !alerta ? '<div class="tag-alerta">⚠ PEDIDO ESPECIAL URGENTE</div>' : ''}
         ${f.especialEnfriar ? '<div class="tag-alerta">⚠ Revisar si se llega a enfriar antes de la entrega</div>' : ''}
@@ -3047,7 +3061,7 @@ function filaCocinaHtml(f, bloque){
       <td style="color:var(--ink-soft);font-size:12.5px;">${para}</td>
       <td style="color:var(--ink-soft);font-size:12.5px;">${f.diasQueCubre || ''}</td>
       <td class="num" style="font-size:12.5px;">${f.aparte ? '' : celdaSobrante(f.sobrante)}</td>
-      <td class="num kg-relleno">${alerta ? '<div class="lbl-tot">Total producción</div>' : ''}<strong></strong>${alerta ? `<div class="kg-hoy">Necesarios para hoy <strong>${dec(kgHoy)}</strong> kg</div>` : ''}${htmlSplitEspecialKg(f)}</td>
+      <td class="num kg-relleno">${alerta ? '<div class="lbl-tot">Total producción</div>' : fuera ? '<div class="lbl-tot">Necesarios para hoy</div>' : ''}<strong></strong>${alerta ? `<div class="kg-hoy">Necesarios para hoy <strong>${dec(kgHoy)}</strong> kg</div>` : ''}${htmlSplitEspecialKg(f)}</td>
       <td class="num ollas-relleno">—</td>
     </tr>`;
 }
@@ -3426,11 +3440,11 @@ function htmlCorteParejo(p){
     <td class="num">${ent(o.camaraDespuesHoy)}</td></tr>`;
   const f = pj.frito;
   const filaFrito = f.diaDeFrito ? fila('Frito', f)
-    : `<tr><td><strong>Frito</strong></td><td class="num" colspan="2"><span class="gris-txt">hoy no (mar / jue / sáb)</span></td><td class="num">${ent(f.mananaNecesita)}</td><td class="num">${ent(f.camaraDespuesHoy)}</td></tr>`;
+    : `<tr><td><strong>Frito</strong></td><td class="num" colspan="2"><span class="gris-txt">hoy no (mar / mié / jue / sáb)</span></td><td class="num">${ent(f.mananaNecesita)}</td><td class="num">${ent(f.camaraDespuesHoy)}</td></tr>`;
   const alertaFrito = !f.diaDeFrito && f.faltaManana > 0 ? `<div class="msg err" style="display:block;margin:6px 0;">⚠ Para mañana faltan <strong>${ent(f.faltaManana)} docenas de Frito</strong>: hoy no es día de frito, pero hay que cortarlas igual.</div>` : '';
   const dias = (pj.horno || {}).diasCorte;
   return `<div class="corte-card">
-    <div class="corte-tit">${conAyuda('Cortar hoy — corte parejo', `Horno y Horno con recorte se cortan parejo de lunes a sábado: lo que usa Producción desde mañana hasta el lunes ${corto(pj.hasta)} + el colchón del domingo a la noche (${pj.colchonDomingo.horno} doc. Horno y ${pj.colchonDomingo.recorte} con recorte) − lo que queda en cámara después de hoy, repartido en los ${dias} día(s) de corte que quedan hasta el sábado. Cambia un poco cada día según lo que quede en cámara a la noche: si queda menos, sube; si queda más, baja. Nunca menos de lo que hace falta para mañana. Frito: martes, jueves y sábado; cada corte cubre hasta el siguiente.`)}</div>
+    <div class="corte-tit">${conAyuda('Cortar hoy — corte parejo', `Horno y Horno con recorte se cortan parejo de lunes a sábado: lo que usa Producción desde mañana hasta el lunes ${corto(pj.hasta)} + el colchón del domingo a la noche (${pj.colchonDomingo.horno} doc. Horno y ${pj.colchonDomingo.recorte} con recorte) − lo que queda en cámara después de hoy, repartido en los ${dias} día(s) de corte que quedan hasta el sábado (el lunes cuenta como 2/3 de un día porque son 2 en el equipo). Cambia un poco cada día según lo que quede en cámara a la noche: si queda menos, sube; si queda más, baja. Nunca menos de lo que hace falta para mañana. Frito: martes, miércoles, jueves y sábado, en lotes de ${pj.frito.lote || 50} docenas; cada corte cubre hasta el siguiente.`)}</div>
     <table class="prod corte"><thead><tr><th>Disco</th><th class="num">Cortar hoy (doc.)</th><th class="num">${conAyuda('Pastones', 'Con el rendimiento real que registra Discos (docenas por pastón, últimas 4 semanas). Con recorte usa el de Horno.')}</th><th class="num">${conAyuda('Mañana necesita', 'Lo que usa Producción mañana (el sábado: domingo y lunes), con los dañados.')}</th><th class="num">${conAyuda('Queda en cámara', 'Después de lo que usa Producción hoy.')}</th></tr></thead>
     <tbody>${fila('Horno', pj.horno)}${fila('Horno con recorte', pj.recorte)}${filaFrito}</tbody></table>${alertaFrito}
     ${f.diaDeFrito && f.cubre ? `<div class="traza-nota">El frito de hoy cubre: ${f.cubre.join(', ').toLowerCase()}.</div>` : ''}
@@ -3849,7 +3863,8 @@ async function pintarRegistroCocinaSector(){
     if(f.aparte){
       const guardadoTotal = totalesGuardados[normalizarFicha(f.relleno)];
       const kg = guardadoTotal && Number(guardadoTotal.cantidad) > 0 ? Number(guardadoTotal.cantidad) : f.kgUrgente;
-      if(bloqueRegistroReceta(f.relleno, kg, 'KG', ` — ⚠ ALERTA: SE NECESITA DE ESTE RELLENO PARA HOY · Necesarios para hoy ${cantIng(f.kgUrgente)} kg · para: ${f.sabores.map(x => `${x.sabor} ${ent(x.unidades)}`).join(' · ')}`, '', destRell, { editable: true })) algunBloque = true;
+      // 09/12/2026: la urgencia fuera del plan va en el bloque 1
+      if(marcarEnfr(bloqueRegistroReceta(f.relleno, kg, 'KG', `${enfr ? ' — PRIORIDAD: SE TIENE QUE ENFRIAR' : ''} — ⚠ FUERA DEL PLAN: URGENTE PARA HOY · Necesarios para hoy ${cantIng(f.kgUrgente)} kg · para: ${f.sabores.map(x => `${x.sabor} ${ent(x.unidades)}`).join(' · ')}`, '', destRell, { editable: true }))) algunBloque = true;
       return;
     }
     const infoOllas = (ollasData.rellenos || []).find(o => o.nombre === f.relleno);
@@ -5454,7 +5469,7 @@ function pintarEnviosLocal(wrap, local){
     const bar = document.createElement('div');
     bar.className = 'actions no-print';
     bar.style.marginTop = '14px';
-    bar.innerHTML = `<button type="button" class="btn">+ Envío ${n} a ${NOMBRE_LOCAL_VISTA[local] || local}</button>
+    bar.innerHTML = `<button type="button" class="btn">+ Preparar envío ${n} a ${NOMBRE_LOCAL_VISTA[local] || local}</button>
       <span style="color:var(--ink-soft);font-size:12.5px;margin-left:8px;">Para mandar en otra tanda lo que faltó: te marca lo que todavía falta del pedido del plan confirmado.</span>`;
     bar.querySelector('button').onclick = () => {
       envs.push({ nro: n, items: [], cierre: null });
@@ -5847,10 +5862,13 @@ function pintarPanelEnvio({ origen, destino, nro, itemsCalculados, data, categor
       actions.innerHTML = `<button class="btn secondary" id="btnImprimirEnvio-${id}">🖶 Imprimir orden de envío</button>`;
     }
   } else {
-    actions.innerHTML = htmlBarraFinal(`btnProvisorioEnvio-${id}`, `btnGuardarEnvio-${id}`, 'Guardar y enviar final',
+    // BOTONES MÁS CLAROS (09/12/2026, Carolina): "Guardar y enviar final" no se
+    // usaba y los locales no podían recibir cada viaje → "Despachar envío N"
+    const nomDest = NOMBRE_LOCAL_VISTA[destino] || destino;
+    actions.innerHTML = htmlBarraFinal(`btnProvisorioEnvio-${id}`, `btnGuardarEnvio-${id}`, origen ? `🚚 Despachar traspaso a ${nomDest}` : `🚚 Despachar envío ${nro} a ${nomDest}`,
       origen
-        ? `<strong>Guardado provisorio</strong>: guarda lo cargado y se puede seguir armando. <strong>Guardar y enviar final</strong>: cierra el traspaso; recién ahí ${origen} lo ve para confirmar que lo entregó y ${destino} para confirmar que lo recibió.`
-        : `<strong>Guardado provisorio</strong>: guarda lo cargado y se puede seguir armando el despacho — ${destino} todavía NO lo ve. <strong>Guardar y enviar final</strong>: guarda todo, cierra el despacho y recién ahí le aparece a ${destino} en "Confirmar recepción".`)
+        ? `<strong>Guardado provisorio</strong>: guarda lo cargado y se puede seguir armando. <strong>Despachar traspaso</strong>: tocalo cuando sale la mercadería; recién ahí ${NOMBRE_LOCAL_VISTA[origen] || origen} lo ve para confirmar que lo entregó y ${nomDest} lo puede recibir.`
+        : `<strong>Guardado provisorio</strong>: guarda y podés seguir armando; ${nomDest} todavía no lo ve. <strong>Despachar envío ${nro}</strong>: tocalo cuando sale el vehículo; recién ahí ${nomDest} lo puede recibir.`)
       + (origen ? '' : `<div class="actions no-print" style="margin-top:10px;"><button class="btn secondary" id="btnImprimirEnvio-${id}">🖶 Imprimir orden de envío</button></div>`);
   }
   div.appendChild(actions);
@@ -5921,7 +5939,9 @@ async function guardarEnvio(panel, origen, destino, fecha, enviar){
   const tocados = completas.filter(tr => !tr.dataset.guardado || tr.classList.contains('fila-pendiente'))
     .map(tr => ({ sabor: tr.dataset.item, vencimiento: tr.querySelector('.inp-venc').value }));
   if(!confirmarVencimientos(tocados, fecha)) return;
-  if(enviar && !confirm(`¿Guardar y enviar final el ${titulo}? ${origen ? `Recién ahí ${origen} y ${destino} lo ven para confirmar.` : `Recién ahí le aparece a ${destino} para confirmar la recepción.`}`)) return;
+  if(enviar && !confirm(origen
+    ? `¿Despachar el traspaso de ${NOMBRE_LOCAL_VISTA[origen] || origen} a ${NOMBRE_LOCAL_VISTA[destino] || destino}? ${NOMBRE_LOCAL_VISTA[destino] || destino} lo va a ver para recibir y el traspaso queda cerrado.`
+    : `¿Despachar el envío ${nro} a ${NOMBRE_LOCAL_VISTA[destino] || destino}? ${NOMBRE_LOCAL_VISTA[destino] || destino} lo va a ver para recibir y el envío queda cerrado.`)) return;
   const borrar = vaciadas.map(tr => ({ sabor: tr.dataset.item, vencimiento: tr.dataset.vencGuardado })).concat(panel._estado.borrados);
 
   const id = panel.dataset.idp || cssId(claveDespacho(origen, destino));
@@ -6081,11 +6101,28 @@ async function cargarPendientesRecepcion(){
     };
 
     let html = avisoRecep;
+    // RECEPCIÓN POR ENVÍO (09/12/2026, Carolina): cada envío (envío 1, envío 2,
+    // traspaso) en su propio bloque con sus botones — confirmar uno no
+    // confirma los otros (antes se confirmaba todo junto, también lo que
+    // todavía no había llegado).
+    const normFechaISO = v => String(v || '').slice(0, 10);
+    const claveBloque = p => `${normFechaISO(p.Fecha_envio)}|${p.Origen || ''}|${Number(p.NroEnvio) >= 1 ? Math.floor(Number(p.NroEnvio)) : 1}`;
+    const bloques = [];
+    pendientes.forEach(p => { const k = claveBloque(p); let b = bloques.find(x => x.k === k); if(!b){ b = { k, fecha: normFechaISO(p.Fecha_envio), origen: p.Origen || '', nro: Number(p.NroEnvio) >= 1 ? Math.floor(Number(p.NroEnvio)) : 1, items: [] }; bloques.push(b); } b.items.push(p); });
+    bloques.sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.origen ? 1 : 0) - (b.origen ? 1 : 0) || a.nro - b.nro || compararTexto(a.origen, b.origen));
+    const horas = data.horasDespacho || {};
+    const varios = bloques.length > 1;
     if(pendientes.length === 0){
       html += `<div class="empty">No hay envíos pendientes de recibir en ${local}.</div>`;
     } else {
       html += `<h3 style="font-size:16px;margin:8px 0 0;">Mercadería que llega a ${local}</h3>`;
-      agrupar(pendientes).forEach(g => {
+      if(varios) html += `<p style="color:var(--ink-soft);font-size:12.5px;margin:2px 0 0;">Hay ${bloques.length} envíos para recibir: confirmá cada uno cuando llega.</p>`;
+     bloques.forEach((blq, bi) => {
+      const hora = horas[blq.k];
+      const tituloBlq = (blq.origen ? `Traspaso desde ${NOMBRE_LOCAL_VISTA[blq.origen] || blq.origen}` : `Envío ${blq.nro} de fábrica`) + ` — ${fmtFecha(blq.fecha)}` + (hora ? ` · despachado ${hora}` : '');
+      blq.titulo = tituloBlq;
+      html += `<div class="bloque-recep" data-blq="${bi}"><h3 class="titulo-recep">${escHtml(tituloBlq)}</h3>`;
+      agrupar(blq.items).forEach(g => {
         html += `<h4 class="cat-heading">${g.cat}</h4>
           <table class="lotes">
             <thead><tr><th>Sabor / ítem</th><th>Viene de</th><th>Enviado el</th><th class="col-cant">Cant. enviada</th><th>Vencimiento</th><th class="col-cant">Cant. recibida</th><th class="num">Diferencia</th><th></th></tr></thead>
@@ -6120,8 +6157,15 @@ async function cargarPendientesRecepcion(){
             </tbody>
           </table>`;
       });
-      html += htmlBarraFinal('btnProvisorioRecepcion', 'btnConfirmarRecepcion', 'Guardar y confirmar recepción',
-        '<strong>Guardado provisorio</strong>: guarda las cantidades recibidas cargadas hasta ahora (se pueden seguir corrigiendo). <strong>Guardar y confirmar recepción</strong>: guarda todo y da por recibido el envío.');
+      const txtConf = varios ? `Confirmar recepción del ${blq.origen ? 'traspaso' : `envío ${blq.nro}`}` : 'Guardar y confirmar recepción';
+      if(varios){
+        html += `<div class="actions no-print"><button class="btn secondary" id="btnProvisorioRecepcion-${bi}">Guardado provisorio</button><button class="btn" id="btnConfirmarRecepcion-${bi}">${txtConf}</button></div>`;
+      } else {
+        html += htmlBarraFinal(`btnProvisorioRecepcion-${bi}`, `btnConfirmarRecepcion-${bi}`, txtConf,
+          '<strong>Guardado provisorio</strong>: guarda las cantidades recibidas cargadas hasta ahora (se pueden seguir corrigiendo). <strong>Guardar y confirmar recepción</strong>: guarda todo y da por recibido el envío.');
+      }
+      html += `</div>`;
+     });
     }
 
     // TRASPASOS: lo que sale de este local hacia otro — el local confirma que lo entregó
@@ -6160,10 +6204,13 @@ async function cargarPendientesRecepcion(){
     });
     cont.addEventListener('input', e => { if(e.target.classList.contains('inp-recibido')) pintarDif(); });
     pintarDif();
-    const bP = document.getElementById('btnProvisorioRecepcion');
-    if(bP) bP.onclick = () => guardarRecepcion(false);
-    const bC = document.getElementById('btnConfirmarRecepcion');
-    if(bC) bC.onclick = () => guardarRecepcion(true);
+    bloques.forEach((blq, bi) => {
+      const el = cont.querySelector(`.bloque-recep[data-blq="${bi}"]`);
+      const bP = document.getElementById(`btnProvisorioRecepcion-${bi}`);
+      if(bP) bP.onclick = () => guardarRecepcion(false, el, bP, blq.titulo);
+      const bC = document.getElementById(`btnConfirmarRecepcion-${bi}`);
+      if(bC) bC.onclick = () => guardarRecepcion(true, el, bC, blq.titulo);
+    });
     const bE = document.getElementById('btnConfirmarEntrega');
     if(bE) bE.onclick = confirmarEntregaSalidas;
     pintarExtraRecepcion(local, data, categorias);
@@ -6287,7 +6334,7 @@ async function confirmarEntregaSalidas(){
   }
 }
 
-async function guardarRecepcion(confirmar){
+async function guardarRecepcion(confirmar, bloqueEl, btnEl, tituloBlq){
   const local = document.getElementById('selLocalRecepcion').value;
   const responsable = document.getElementById('inpResponsableRecepcion').value.trim();
   const msg = document.getElementById('msgRecepcion');
@@ -6297,7 +6344,8 @@ async function guardarRecepcion(confirmar){
     avisar('✗ Falta indicar quién recibe.', 'err');
     return;
   }
-  const filas = [...document.querySelectorAll('#contenidoRecepcion tr[data-id]')];
+  // 09/12/2026: solo las filas del bloque (envío) del botón que se tocó
+  const filas = [...(bloqueEl || document.getElementById('contenidoRecepcion')).querySelectorAll('tr[data-id]')];
   const confirmaciones = filas.map(tr => {
     let v = tr.querySelector('.inp-recibido').value;
     // recibido en kilos -> se guarda en porciones del local
@@ -6308,8 +6356,8 @@ async function guardarRecepcion(confirmar){
   if(confirmaciones.length === 0){
     msg.className = 'msg err'; msg.textContent = 'Cargá la cantidad recibida de al menos un producto.'; return;
   }
-  if(confirmar && !confirm(`¿Confirmar la recepción de ${confirmaciones.length} producto(s) en ${local}? Quedan como recibidos.`)) return;
-  const btn = document.getElementById(confirmar ? 'btnConfirmarRecepcion' : 'btnProvisorioRecepcion');
+  if(confirmar && !confirm(`¿Confirmar la recepción ${tituloBlq ? `de: ${tituloBlq}` : ''} — ${confirmaciones.length} producto(s) en ${local}? Quedan como recibidos.`)) return;
+  const btn = btnEl;
   const textoOriginal = btn.textContent;
   btn.disabled = true; btn.textContent = 'Guardando...';
   try{
@@ -6323,7 +6371,7 @@ async function guardarRecepcion(confirmar){
     } else {
       filas.forEach(tr => { if(tr.querySelector('.inp-recibido').value !== '') ponerSello(tr, hora); });
       msg.className = 'msg ok';
-      msg.textContent = `✓ Guardado provisorio a las ${hora}: ${data.confirmados} cantidad(es) recibida(s) guardadas. Todavía falta "Guardar y confirmar recepción".`;
+      msg.textContent = `✓ Guardado provisorio a las ${hora}: ${data.confirmados} cantidad(es) recibida(s) guardadas. Todavía falta confirmar la recepción.`;
       avisar(`✓ Guardado provisorio · ${hora} — ${data.confirmados} producto(s). Falta confirmar.`);
     }
   }catch(err){
