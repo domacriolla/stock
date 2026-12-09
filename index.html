@@ -2559,10 +2559,10 @@ function htmlUrgEspecial(lista){
 function htmlUrgCero(p){
   return (p.enCero || []).length ? `<div class="urg-cero">sin stock: ${p.enCero.map(l => NOMBRE_LOCAL_VISTA[l] || l).join(', ')}</div>` : '';
 }
+// 30/11/2026 (Carolina): la urgencia muestra lo justo (sin redondear a
+// bandejas); la bandeja solo decide si aparece. Ya no hay línea "→ N bandejas".
 function htmlUrgBandejas(p){
-  if(!(p.bandeja > 0) || p.faltanReal == null) return '';
-  const n = Math.ceil(p.faltanReal / p.bandeja - 1e-9);
-  return `<div class="urg-band">faltan ${ent(p.faltanReal)} → ${n} bandeja${n === 1 ? '' : 's'} de ${p.bandeja}</div>`;
+  return '';
 }
 function htmlUrgOcultas(u){
   const l = u.ocultas || [];
@@ -2584,7 +2584,7 @@ function htmlUrgentesCocina(u){
   const fuera = filas.filter(c => !c.plan), enPlan = filas.filter(c => c.plan);
   const p1 = enPlan.filter(c => c.paso === 1), p2 = enPlan.filter(c => c.paso === 2);
   return `<div class="urg-card">${titulo}${htmlPorVencer(u, 'cocina')}${htmlEstadoCargasUrgentes(u)}
-    <div class="urg-nota">${conAyuda('Lo que piden hoy los locales − armadas en fábrica − relleno en cámara, en bandejas enteras.', 'FUERA DEL PLAN (amarillo): es extra, va primero y ya aparece solo en Registrar producción → Cocina. Del plan de hoy: "Total del día" es lo que cocinás hoy; "Para hoy" es la parte que hay que tener primero. No se suma nada. Lo que falta por menos de una bandeja (50 comunes / 60 canastas) no aparece, salvo que un local quede en 0 o sea un pedido especial.')}</div>
+    <div class="urg-nota">${conAyuda('Lo que piden hoy los locales − armadas en fábrica − relleno en cámara.', 'FUERA DEL PLAN (amarillo): es extra, va primero y ya aparece solo en Registrar producción → Cocina. Del plan de hoy: "Total del día" es lo que cocinás hoy; "Para hoy" es la parte que hay que tener primero. No se suma nada. Aparece si falta una bandeja o más (50 comunes / 60 canastas) o si un local queda en 0; la cantidad es siempre lo justo que piden los locales.')}</div>
     ${fuera.length ? `<div class="urg-paso"><div class="urg-num urg-num-fuera">!</div><h4 class="urg-tit-fuera">FUERA DEL PLAN: URGENTE PARA HOY — hacerlo primero${fuera.some(c => c.paso === 1) ? ' (los que se enfrían, a primera hora)' : ''}</h4></div>${tabla(fuera)}` : ''}
     ${enPlan.length ? `<div class="urg-sub-plan">Del plan de hoy — "Para hoy" es la parte que hay que tener primero (ya está dentro del total, no se suma)</div>` : ''}
     ${p1.length ? `<div class="urg-paso"><div class="urg-num">1</div><h4>Primera hora — rellenos que hay que enfriar</h4></div>${tabla(p1)}` : ''}
@@ -2611,7 +2611,7 @@ function htmlUrgentesProduccion(u){
   const titulos = { 1: 'Relleno en cámara — se arma primero', 2: 'Rellenos fríos — a medida que Cocina los saca', 3: 'Cuando Cocina lo tenga frío' };
   const pasos = [1, 2, 3].map(k => { const l = filas.filter(p => p.paso === k).sort((x, y) => (y.plan ? 1 : 0) - (x.plan ? 1 : 0)); if(!l.length) return ''; return `<div class="urg-paso"><div class="urg-num">${k}</div><h4>${titulos[k]}</h4></div>${tabla(l)}`; }).join('');
   return `<div class="urg-card">${titulo}${htmlPorVencer(u, 'produccion')}${htmlEstadoCargasUrgentes(u)}${franco}
-    <div class="urg-nota">${conAyuda('Empanadas que tienen que estar armadas antes del reparto, en bandejas enteras.', '"Total del día" es lo que armás hoy de ese sabor; "Para hoy" es la parte que tiene que estar antes del reparto (ya está dentro del total, no se suma). "Fuera del plan del día": hoy no se arma en la planificación; ya aparece solo en Registrar producción. Lo que falta por menos de una bandeja (50 comunes / 60 canastas, sumando los 3 locales) no aparece, salvo que un local quede en 0 o sea un pedido especial.')}</div>
+    <div class="urg-nota">${conAyuda('Empanadas que tienen que estar armadas antes del reparto (lo justo que piden los locales).', '"Total del día" es lo que armás hoy de ese sabor; "Para hoy" es la parte que tiene que estar antes del reparto (ya está dentro del total, no se suma). "Fuera del plan del día": hoy no se arma en la planificación; ya aparece solo en Registrar producción. Aparece si falta una bandeja o más (50 comunes / 60 canastas, sumando los 3 locales) o si un local queda en 0; la cantidad es siempre lo justo que piden los locales.')}</div>
     ${pasos}
     <div class="urg-resto"><strong>Después</strong>, el resto de la tanda con la planificación habitual (abajo). Lo del plan ya está incluido ahí: no se arma dos veces.</div>${htmlUrgOcultas(u)}</div>`;
 }
