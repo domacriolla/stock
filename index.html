@@ -1353,7 +1353,7 @@ function renderHome(){
   const ajustes = (todo) => `
     <h3 class="home-seccion">${todo ? 'Configuración' : 'Este equipo'}</h3>
     <div class="home-grid">
-      ${todo ? tarjetaHome('fichas', 'Fichas técnicas', 'Importar y actualizar las recetas (Rellenos, Preparados, Postres, Dips, Edición Limitada).') : ''}
+      ${todo ? tarjetaHome('fichas', 'Fichas técnicas', 'Recetas, procedimientos e historial de cambios (Rellenos, Preparados, Postres, Dips, Edición Limitada).') : ''}
       ${todo ? tarjetaHome('planificacion', 'Editar venta proyectada', 'Actualizar, por local, cuánto se espera vender de cada sabor cada día de la semana.') : ''}
       ${todo ? tarjetaHome('catalogoPedidos', 'Catálogo de insumos e ingredientes', 'Lo que los locales pueden pedir (con clave para editar).', true) : ''}
       ${tarjetaHome('tiempos', 'Tiempos de carga', 'Cuánto tarda cada pantalla en este equipo (para detectar lentitud).')}
@@ -1476,7 +1476,7 @@ function renderHome(){
     const pConfig = `
     <div class="home-grid">
       ${tarjetaHome('planificacion', 'Planificación', 'Importar el Excel de proyección, editar la venta proyectada y recalcular el plan.')}
-      ${tarjetaHome('fichas', 'Fichas técnicas', 'Importar y actualizar las recetas (Rellenos, Preparados, Postres, Dips, Edición Limitada).')}
+      ${tarjetaHome('fichas', 'Fichas técnicas', 'Recetas, procedimientos e historial de cambios (Rellenos, Preparados, Postres, Dips, Edición Limitada).')}
       ${tarjetaHome('catalogoPedidos', 'Catálogo de insumos e ingredientes', 'Lo que los locales pueden pedir (con clave para editar).')}
       ${tarjetaHome('tiempos', 'Tiempos de carga', 'Cuánto tarda cada pantalla en este equipo (para detectar lentitud).')}
       <button class="home-card" onclick="mostrarActivarDispositivo({ motivo: 'cambiar' })">
@@ -1529,6 +1529,10 @@ function entrarConfigHome(){
   if(i && String(i.value).trim() === CODIGO_CONFIGURACION){
     try{ sessionStorage.setItem('domaConfigOk', '1'); }catch(e){}
     abrirSolapaHome('config');
+  } else if(i && String(i.value).trim() === CODIGO_FICHAS){
+    // encargado / jefe de cocina (10/12/2026): su código abre solo Fichas técnicas
+    try{ sessionStorage.setItem('domaFichasOk', '1'); }catch(e){}
+    irA('fichas');
   } else {
     const m = document.getElementById('msgConfigClave'); if(m) m.textContent = 'Código incorrecto.';
   }
@@ -2967,8 +2971,27 @@ function pintarPostres(data){
     ${htmlAvisosEspeciales(data, 'postres')}${htmlProduccionSemanal(data, 'Postres')}
     <p style="color:var(--ink-soft);font-size:13px;">${data.dia}, ${fmtFecha(data.fecha)}</p>
     ${tabla || `<div class="empty">No hay postres para hacer el ${data.dia.toLowerCase()} — el stock alcanza.</div>`}
+    <div id="preparadosPostres"></div>
     <div id="materiaPrimaPostres"></div>`;
   if(tabla) cargarMateriaPrima(data.fecha, 'Postres');
+  pintarPreparadosPostres(data.fecha);
+}
+// PREPARADOS DE POSTRES (10/12/2026, Carolina): ej. la salsa de frutos rojos
+// del Cheesecake la hace Postres (en Cocina no aparece)
+async function pintarPreparadosPostres(fecha){
+  const cont = document.getElementById('preparadosPostres');
+  if(!cont) return;
+  try{
+    const r = await fetch(`${APPS_SCRIPT_URL}?action=calcularDemandaPreparados&fecha=${encodeURIComponent(fecha)}`);
+    const data = await r.json();
+    if(data.error) throw new Error(data.error);
+    const lista = (data.demandaPreparados || []).filter(d => d.sector === 'Postres');
+    if(!lista.length || !document.getElementById('preparadosPostres')) return;
+    cont.innerHTML = `<h3 style="font-size:15px;margin:18px 0 8px;">Preparados</h3>
+      <table class="prod"><thead><tr><th>Preparado</th><th class="num">Cantidad</th></tr></thead>
+      <tbody>${lista.map(d => `<tr><td><strong>${escHtml(d.preparado)}</strong></td><td class="num"><strong>${cantIng(d.cantidad)} ${d.unidad}</strong></td></tr>`
+        + (d.porRelleno || []).map(x => `<tr class="fila-desglose"><td style="padding-left:22px;color:var(--ink-soft);">↳ para ${escHtml(x.relleno)}</td><td class="num" style="color:var(--ink-soft);">${cantIng(x.cantidad)} ${d.unidad}</td></tr>`).join('')).join('')}</tbody></table>`;
+  }catch(err){}
 }
 
 // COCINA EN BLOQUES (24/11/2026, Carolina): Rellenos / Preparados (con la
@@ -3278,7 +3301,7 @@ async function cargarPreparadosCocina(fecha){
     aplicarOllasRellenos();
     if(gramajeRellenosCont) gramajeRellenosCont.innerHTML = bloqueGramajeOllas(ollasRelleno);
 
-    const demanda = data.demandaPreparados || [];
+    const demanda = (data.demandaPreparados || []).filter(d => d.sector !== 'Postres'); // los de Postres (ej. salsa de frutos rojos) van en Postres
     const paraManana = data.paraManana || [];
     if(demanda.length === 0 && paraManana.length === 0){
       cont.innerHTML = `<h3 style="font-size:15px;margin:0 0 8px;">Preparados</h3><div class="empty">Nada para preparar hoy.</div>`;
@@ -3585,7 +3608,7 @@ async function pintarRegistroCocinaSector(){
     fetch(`${APPS_SCRIPT_URL}?action=listarRecetasFinalizadas&fecha=${encodeURIComponent(fecha)}`).then(r => r.json()).catch(() => ({})),
     obtenerEmpleados().catch(() => []),
     modo === 'postres' ? Promise.resolve(null) : obtenerUrgentes(fecha).catch(() => null),
-    modo === 'postres' ? Promise.resolve(null) : fetch(`${APPS_SCRIPT_URL}?action=calcularDemandaPreparados&fecha=${encodeURIComponent(fecha)}`).then(r => r.json()).catch(() => null)
+    fetch(`${APPS_SCRIPT_URL}?action=calcularDemandaPreparados&fecha=${encodeURIComponent(fecha)}`).then(r => r.json()).catch(() => null)
   ]);
   if((SECTOR_REGISTRO_ACTIVO === 'postres' ? 'postres' : 'cocina') !== modo) return; // cambió de pestaña mientras cargaba
   const ollasData = (ollasResp && !ollasResp.error) ? ollasResp : { preparados: [], rellenos: [] };
@@ -3704,14 +3727,17 @@ async function pintarRegistroCocinaSector(){
     h.className = 'cat-heading receta-heading';
     h.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
     h.innerHTML = op.editable ? `
-      <span>${nombreReceta}${subtitulo || ''} <span class="kg-hacer no-print">¿${unidadHoy === 'UN' ? 'Cuántas unidades' : 'Cuántos kg'} vas a hacer? <input type="number" min="0" step="${unidadHoy === 'UN' ? '1' : '0.1'}" class="inp-cant-hacer" value="${Math.round(cantidadHoy * 100) / 100}" ${finalizada ? 'disabled' : ''}> ${unidadTxt}</span>${rinde > 0 ? `<span style="font-size:11.5px;font-weight:400;color:var(--ink-soft);margin-left:6px;">(1 receta de ficha = ${cantIng(rinde)} ${unidadTxt})</span>` : ''}</span>`
+      <span>${nombreReceta}${subtitulo || ''} <span class="kg-hacer no-print">¿${unidadHoy === 'UN' ? 'Cuántas unidades' : 'Cuántos kg'} vas a hacer? <input type="number" min="0" step="${unidadHoy === 'UN' ? '1' : '0.1'}" class="inp-cant-hacer" value="${Math.round(cantidadHoy * 100) / 100}" ${finalizada ? 'disabled' : ''}> ${unidadTxt}</span>${rinde > 0 ? `<span style="font-size:11.5px;font-weight:400;color:var(--ink-soft);margin-left:6px;">(1 receta de ficha = ${cantIng(rinde)} ${unidadTxt})</span>` : ''}</span>
+      <span class="no-print"><button type="button" class="btn secondary btn-ver-receta" style="font-size:12px;padding:5px 9px;">Ver receta</button></span>`
       : `
       <span>${op.titulo ? op.titulo : `${nombreReceta} — ${cantIng(cantidadHoy)} ${unidadTxt} ${subtitulo === ' — adicional' ? '(1 receta de ficha)' : 'calculados hoy'}`}${subtitulo || ''}</span>
-      <span class="no-print">${finalizada
+      <span class="no-print"><button type="button" class="btn secondary btn-ver-receta" style="font-size:12px;padding:5px 9px;margin-right:6px;">Ver receta</button>${finalizada
         ? `<span style="color:#2a7a4a;font-size:12.5px;font-weight:600;margin-right:6px;">✓ Enviada</span><button type="button" class="btn secondary btn-reabrir-receta" style="font-size:12px;padding:5px 9px;">Reabrir</button>`
         : (op.dividir ? `<button type="button" class="btn secondary btn-dividir" style="font-size:12px;padding:5px 9px;">Dividir preparación</button>` : '')}</span>
     `;
     bloque.appendChild(h);
+    const btnVerReceta = h.querySelector('.btn-ver-receta');
+    if(btnVerReceta) btnVerReceta.onclick = () => abrirVerReceta(fichaNombre);
     // DIVIDIR PREPARACIÓN: una línea "Primero [ ] kg → después X kg"
     const btnDividir = h.querySelector('.btn-dividir');
     if(btnDividir) btnDividir.onclick = () => {
@@ -3920,6 +3946,12 @@ async function pintarRegistroCocinaSector(){
       const desg = (fil.porRelleno || []).map(x => `${/^PICANTE$/i.test(x.relleno) ? 'dip Picante' : x.relleno} ${cantIng(x.cantidad)} L`).join(' | ');
       if(bloqueRegistroReceta(fil.preparado, fil.cantidad, 'L', ` — ${desg}`, '', destPrep)) algunBloque = true;
     }
+  }
+  if(modo === 'postres'){
+    ((demResp && !demResp.error && demResp.demandaPreparados) || []).filter(d => d.sector === 'Postres' && d.cantidad > 0).forEach(d => {
+      const usan = (d.porRelleno || []).map(x => x.relleno).join(', ');
+      if(bloqueRegistroReceta(d.preparado, d.cantidad, String(d.unidad || 'UN').toUpperCase(), ` — Preparado (lo usan: ${usan})`, '', cont)) algunBloque = true;
+    });
   }
   [modo === 'postres' ? 'Postres' : 'Dips'].forEach(rubro => {
     const items = dipsPostres.filter(f => f.rubro === rubro);
@@ -7124,34 +7156,347 @@ function parseFichaTecnica(filas){
   return { rindeCantidad, rindeUnidad, rindeCantidad2, rindeUnidad2, ingredientes };
 }
 
-async function renderFichasTecnicas(){
+/* =====================================================================
+   FICHAS TÉCNICAS EN LA APP (10/12/2026, Carolina). Las fichas se ven y se
+   editan acá (ya no se importa el Excel). Cada cambio pide quién lo hace y el
+   motivo, y queda como una versión nueva en el historial (se puede volver a
+   una anterior). Editan Carolina (código de Configuración) y el encargado /
+   jefe de cocina (CODIGO_FICHAS). Activa / Inactiva: las inactivas no entran
+   en ningún cálculo, pero quedan guardadas.
+   ===================================================================== */
+const CODIGO_FICHAS = '2026';
+let FICHAS_CACHE = null;
+const FICHAS_UI = { tipo: '', busca: '', inactivas: false };
+function fichasHabilitada(){ try{ return sessionStorage.getItem('domaFichasOk') === '1'; }catch(e){ return false; } }
+function fichasEditables(){ return configHabilitada() || fichasHabilitada(); }
+function etiquetaTipoFicha(t){ const x = TIPOS_FICHA.find(o => o.value === t); return x ? x.label : (t || ''); }
+function claveFichaUI(n){ return normalizarFicha(n).replace(/COOQUIES/g, 'COOKIES').replace(/[^A-Z0-9]/g, ''); }
+function fmtNumFicha(n){ return n === '' || n == null ? '' : String(Number(n)).replace('.', ','); }
+// para mostrar (no para editar): sin tantos decimales (ej. 171,43 en vez de 171,428571…)
+function verNumFicha(n){ return n === '' || n == null ? '' : Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }
+function numDeInput(v){ const t = String(v == null ? '' : v).trim().replace(',', '.'); return t === '' ? '' : Number(t); }
+function rindeTxt(d){
+  const r1 = d.rindeCantidad !== '' && d.rindeCantidad != null ? `${verNumFicha(d.rindeCantidad)} ${d.rindeUnidad || ''}` : '';
+  const r2 = d.rindeCantidad2 !== '' && d.rindeCantidad2 != null ? ` / ${verNumFicha(d.rindeCantidad2)} ${d.rindeUnidad2 || ''}` : '';
+  return (r1 + r2).trim();
+}
+async function obtenerFichas(forzar){
+  if(FICHAS_CACHE && !forzar) return FICHAS_CACHE;
+  const r = await fetch(`${APPS_SCRIPT_URL}?action=listarFichas`);
+  const data = await r.json();
+  if(data.error) throw new Error(data.error);
+  FICHAS_CACHE = data.fichas || [];
+  return FICHAS_CACHE;
+}
+function buscarFicha(nombre){ return (FICHAS_CACHE || []).find(f => claveFichaUI(f.receta) === claveFichaUI(nombre)); }
+
+async function renderFichasTecnicas(abrir){
   app.innerHTML = `
     <button class="back" onclick="irA('home')">← Volver</button>
     <header class="top"><h1>Fichas técnicas</h1></header>
-    <p style="color:var(--ink-soft);font-size:13px;">
-      Importá acá el .xlsx de cada ficha (Rellenos, Preparados, Postres, Dips, Edición Limitada) — cada solapa del
-      Excel es una receta. Volver a importar una ficha reemplaza sus recetas por la versión nueva. El nombre de
-      cada solapa tiene que ser igual al Relleno/Sabor que ya usás en el resto del sistema, para que puedan cruzarse.
-    </p>
+    <div id="fichasCont" class="loading">Buscando fichas…</div>`;
+  try{
+    await obtenerFichas(true);
+    if(abrir && buscarFicha(abrir)) verFicha(abrir); else pintarListaFichas();
+  }catch(err){
+    document.getElementById('fichasCont').innerHTML = `<div class="msg err" style="display:block;">No se pudieron buscar las fichas: ${escHtml(err.message)}</div>`;
+  }
+}
 
-    <div style="border:1px dashed var(--line);border-radius:4px;padding:14px 16px;margin:16px 0;max-width:480px;">
-      <div class="field-row" style="margin-bottom:12px;">
-        <label>Tipo de ficha</label>
-        <select id="selTipoFicha">
-          ${TIPOS_FICHA.map(t => `<option value="${t.value}">${t.label}</option>`).join('')}
-        </select>
-      </div>
-      <label style="margin-bottom:8px;">Archivo (.xlsx)</label>
-      <input type="file" id="inputFichaTecnica" accept=".xlsx,.xls">
-      <div id="msgImportFicha" class="msg" style="margin-top:10px;"></div>
+function pintarListaFichas(){
+  const cont = document.getElementById('fichasCont');
+  if(!cont) return;
+  cont.className = '';
+  const editable = fichasEditables();
+  cont.innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px;">
+      <input type="text" id="fichaBusca" placeholder="Buscar receta…" value="${escHtml(FICHAS_UI.busca)}" style="max-width:220px;padding:10px 12px;">
+      <select id="fichaTipo" style="max-width:180px;">
+        <option value="">Todos los tipos</option>
+        ${TIPOS_FICHA.map(t => `<option value="${t.value}" ${FICHAS_UI.tipo === t.value ? 'selected' : ''}>${t.label}</option>`).join('')}
+      </select>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;"><input type="checkbox" id="fichaInactivas" ${FICHAS_UI.inactivas ? 'checked' : ''}> Ver inactivas</label>
+      <span style="flex:1;"></span>
+      <button type="button" class="btn secondary" id="btnDescargarFichas">Descargar en Excel</button>
+      ${editable ? `<button type="button" class="btn" id="btnNuevaFicha">+ Nueva ficha</button>` : ''}
     </div>
+    <div id="fichasTabla"></div>`;
+  const repintar = () => {
+    const q = normalizarFicha(FICHAS_UI.busca);
+    const lista = (FICHAS_CACHE || []).filter(f => (FICHAS_UI.inactivas || f.activa)
+      && (!FICHAS_UI.tipo || f.tipoFicha === FICHAS_UI.tipo)
+      && (!q || normalizarFicha(f.receta).indexOf(q) !== -1));
+    const porTipo = {};
+    lista.forEach(f => { (porTipo[f.tipoFicha] = porTipo[f.tipoFicha] || []).push(f); });
+    const tipos = TIPOS_FICHA.map(t => t.value).filter(t => porTipo[t]).concat(Object.keys(porTipo).filter(t => !TIPOS_FICHA.some(x => x.value === t)));
+    document.getElementById('fichasTabla').innerHTML = lista.length ? tipos.map(t => `
+      <h4 class="cat-heading">${escHtml(etiquetaTipoFicha(t))} (${porTipo[t].length})</h4>
+      <table class="prod">
+        <thead><tr><th>Receta</th><th class="num">Rinde</th><th>Última versión</th><th></th></tr></thead>
+        <tbody>${porTipo[t].map(f => `
+          <tr class="fila-ficha" data-receta="${escHtml(f.receta)}" style="cursor:pointer;${f.activa ? '' : 'opacity:.6;'}">
+            <td><strong>${escHtml(f.receta)}</strong>${f.activa ? '' : ' <span style="font-size:11.5px;color:var(--alert);">INACTIVA</span>'}</td>
+            <td class="num">${escHtml(rindeTxt(f.datos || {}))}</td>
+            <td style="font-size:12.5px;color:var(--ink-soft);">v${f.version} · ${fmtFecha(f.fecha)} · ${escHtml(f.nombre)}</td>
+            <td class="num"><button type="button" class="btn secondary" style="font-size:12px;padding:4px 9px;">Ver</button></td>
+          </tr>`).join('')}</tbody>
+      </table>`).join('') : `<div class="empty">No hay fichas con ese filtro.</div>`;
+    document.querySelectorAll('.fila-ficha').forEach(tr => { tr.onclick = () => verFicha(tr.dataset.receta); });
+  };
+  document.getElementById('fichaBusca').oninput = e => { FICHAS_UI.busca = e.target.value; repintar(); };
+  document.getElementById('fichaTipo').onchange = e => { FICHAS_UI.tipo = e.target.value; repintar(); };
+  document.getElementById('fichaInactivas').onchange = e => { FICHAS_UI.inactivas = e.target.checked; repintar(); };
+  document.getElementById('btnDescargarFichas').onclick = descargarFichasExcel;
+  const bN = document.getElementById('btnNuevaFicha');
+  if(bN) bN.onclick = () => editarFicha(null);
+  repintar();
+}
 
-    <div id="revisionFichaContainer"></div>
+// contenido de una ficha (solo lectura) — se usa en la pantalla, el historial y "Ver receta"
+function htmlContenidoFicha(f){
+  const d = f.datos || {};
+  const ings = d.ingredientes || [];
+  const lista = (arr, tag) => arr && arr.length ? `<${tag} style="margin:4px 0 0 20px;padding:0;">${arr.map(x => `<li style="margin:3px 0;">${escHtml(x)}</li>`).join('')}</${tag}>` : `<p style="color:var(--ink-soft);font-size:13px;">Sin cargar.</p>`;
+  return `
+    <p style="margin:4px 0 10px;"><strong>Rinde:</strong> ${escHtml(rindeTxt(d)) || '—'}</p>
+    ${d.nota ? `<p style="margin:0 0 10px;color:var(--ink-soft);">${escHtml(d.nota)}</p>` : ''}
+    <h4 class="cat-heading">Ingredientes</h4>
+    ${ings.length ? `<table class="lotes" style="width:100%;">
+      <thead><tr><th>Clasificación</th><th>Ingrediente</th><th class="num">Cantidad</th><th>Medida</th><th class="num">Rinde</th></tr></thead>
+      <tbody>${ings.map(i => `<tr><td style="font-size:12px;color:var(--ink-soft);">${escHtml(i.clasificacion)}</td><td>${escHtml(i.ingrediente)}</td><td class="num">${verNumFicha(i.cantidad)}</td><td>${escHtml(i.medida)}</td><td class="num">${verNumFicha(i.rinde)}</td></tr>`).join('')}</tbody>
+    </table>` : `<p style="color:var(--ink-soft);font-size:13px;">Sin ingredientes.</p>`}
+    <h4 class="cat-heading">Procedimiento</h4>${lista(d.procedimiento, 'ol')}
+    <h4 class="cat-heading">Datos</h4>${lista(d.datos, 'ul')}
+    <h4 class="cat-heading">Controles</h4>${lista(d.controles, 'ul')}`;
+}
 
-    <div id="contenidoRecetasCargadas" class="loading">Buscando recetas cargadas…</div>
-  `;
-  document.getElementById('inputFichaTecnica').onchange = manejarArchivoFicha;
-  cargarRecetasCargadas();
+function verFicha(nombre){
+  const f = buscarFicha(nombre);
+  const cont = document.getElementById('fichasCont');
+  if(!f || !cont) return pintarListaFichas();
+  cont.className = '';
+  cont.innerHTML = `
+    <button type="button" class="btn secondary" id="btnVolverLista" style="margin-bottom:10px;">← Todas las fichas</button>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;">
+      <h2 style="margin:0;">${escHtml(f.receta)} ${f.activa ? '' : '<span style="font-size:13px;color:var(--alert);">INACTIVA</span>'}</h2>
+      <span>
+        <button type="button" class="btn secondary" id="btnHistorialFicha">Historial (${f.versiones})</button>
+        <button type="button" class="btn" id="btnEditarFicha">Editar</button>
+      </span>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin:4px 0 0;">${escHtml(etiquetaTipoFicha(f.tipoFicha))} · versión ${f.version} · ${fmtFecha(f.fecha)} ${escHtml(f.hora)} · ${escHtml(f.nombre)} — ${escHtml(f.motivo)}</p>
+    ${htmlContenidoFicha(f)}`;
+  document.getElementById('btnVolverLista').onclick = pintarListaFichas;
+  document.getElementById('btnHistorialFicha').onclick = () => verHistorialFicha(f.receta);
+  document.getElementById('btnEditarFicha').onclick = () => pedirCodigoFichas(() => editarFicha(f.receta));
+}
+
+// pide el código (Carolina o encargado / jefe de cocina) una vez por sesión
+function pedirCodigoFichas(siguiente){
+  if(fichasEditables()) return siguiente();
+  const cont = document.getElementById('fichasCont');
+  const caja = document.createElement('div');
+  caja.style.cssText = 'border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:10px 0;max-width:360px;';
+  caja.innerHTML = `<label style="margin:0 0 6px;">Código para editar fichas</label>
+    <div style="display:flex;gap:8px;"><input type="password" inputmode="numeric" id="inpCodigoFichas" style="max-width:140px;"><button type="button" class="btn" id="btnCodigoFichas">Entrar</button></div>
+    <div class="msg err" id="msgCodigoFichas" style="margin-top:6px;"></div>`;
+  cont.prepend(caja);
+  const inp = document.getElementById('inpCodigoFichas');
+  inp.focus();
+  const probar = () => {
+    const v = String(inp.value).trim();
+    if(v === CODIGO_FICHAS || v === CODIGO_CONFIGURACION){
+      try{ sessionStorage.setItem(v === CODIGO_CONFIGURACION ? 'domaConfigOk' : 'domaFichasOk', '1'); }catch(e){}
+      caja.remove(); siguiente();
+    } else { const m = document.getElementById('msgCodigoFichas'); m.style.display = 'block'; m.textContent = 'Código incorrecto.'; }
+  };
+  document.getElementById('btnCodigoFichas').onclick = probar;
+  inp.onkeydown = e => { if(e.key === 'Enter') probar(); };
+}
+
+// editar una ficha (nombre = null: ficha nueva). base: datos de partida (ej. una versión anterior)
+function editarFicha(nombre, base){
+  const f = nombre ? buscarFicha(nombre) : null;
+  const d = JSON.parse(JSON.stringify((base && base.datos) || (f && f.datos) || { ingredientes: [], procedimiento: [], datos: [], controles: [] }));
+  const activa = base ? base.activa : (f ? f.activa : true);
+  const tipo = (base && base.tipoFicha) || (f && f.tipoFicha) || 'Relleno';
+  const cont = document.getElementById('fichasCont');
+  const filaIng = i => `<tr class="fila-ing-ed">
+      <td><input type="text" class="ed-clasif" value="${escHtml(i.clasificacion || '')}" list="listaClasifFicha" style="min-width:110px;"></td>
+      <td><input type="text" class="ed-ing" value="${escHtml(i.ingrediente || '')}" style="min-width:150px;"></td>
+      <td><input type="text" inputmode="decimal" class="ed-cant" value="${fmtNumFicha(i.cantidad)}" style="width:80px;"></td>
+      <td><input type="text" class="ed-med" value="${escHtml(i.medida || '')}" list="listaMedidaFicha" style="width:70px;"></td>
+      <td><input type="text" inputmode="decimal" class="ed-rinde" value="${fmtNumFicha(i.rinde)}" style="width:80px;"></td>
+      <td><button type="button" class="btn secondary btn-quitar-ing" style="font-size:12px;padding:4px 8px;">✕</button></td></tr>`;
+  const clasifs = [...new Set((FICHAS_CACHE || []).flatMap(x => ((x.datos || {}).ingredientes || []).map(i => i.clasificacion)).filter(Boolean))].sort();
+  cont.innerHTML = `
+    <button type="button" class="btn secondary" id="btnCancelarEdicion" style="margin-bottom:10px;">← Cancelar</button>
+    <h2 style="margin:0 0 4px;">${f ? `Editar: ${escHtml(f.receta)}` : 'Nueva ficha'}</h2>
+    ${base ? `<p style="font-size:12.5px;color:var(--ink-soft);">Partiendo de la versión ${base.version} (${fmtFecha(base.fecha)} · ${escHtml(base.nombre)}).</p>` : ''}
+    <datalist id="listaClasifFicha">${clasifs.map(c => `<option value="${escHtml(c)}">`).join('')}</datalist>
+    <datalist id="listaMedidaFicha">${['KG', 'GR', 'L', 'ML', 'UN'].map(c => `<option value="${c}">`).join('')}</datalist>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:10px 0;">
+      ${f ? '' : `<div><label>Nombre de la receta</label><input type="text" id="edNombreReceta" style="min-width:220px;"></div>`}
+      <div><label>Tipo</label><select id="edTipo" ${f ? 'disabled' : ''}>${TIPOS_FICHA.map(t => `<option value="${t.value}" ${t.value === tipo ? 'selected' : ''}>${t.label}</option>`).join('')}</select></div>
+      <div><label>Rinde</label><input type="text" inputmode="decimal" id="edRinde" value="${fmtNumFicha(d.rindeCantidad)}" style="width:80px;"> <input type="text" id="edRindeU" value="${escHtml(d.rindeUnidad || '')}" list="listaMedidaFicha" style="width:60px;"></div>
+      <div><label>Rinde 2 (opcional)</label><input type="text" inputmode="decimal" id="edRinde2" value="${fmtNumFicha(d.rindeCantidad2)}" style="width:80px;"> <input type="text" id="edRinde2U" value="${escHtml(d.rindeUnidad2 || '')}" list="listaMedidaFicha" style="width:60px;"></div>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="edActiva" ${activa ? 'checked' : ''}> Activa</label>
+    </div>
+    <h4 class="cat-heading">Ingredientes</h4>
+    <div style="overflow-x:auto;"><table class="lotes" style="width:100%;">
+      <thead><tr><th>Clasificación</th><th>Ingrediente</th><th>Cantidad</th><th>Medida</th><th>Rinde</th><th></th></tr></thead>
+      <tbody id="edIngs">${(d.ingredientes || []).map(filaIng).join('')}</tbody>
+    </table></div>
+    <button type="button" class="btn secondary" id="btnAgregarIng" style="margin:6px 0 12px;">+ Agregar ingrediente</button>
+    <label>Nota (opcional)</label>
+    <textarea id="edNota" rows="2" style="width:100%;">${escHtml(d.nota || '')}</textarea>
+    <label style="margin-top:10px;">Procedimiento — un paso por renglón</label>
+    <textarea id="edProc" rows="9" style="width:100%;">${escHtml((d.procedimiento || []).join('\n'))}</textarea>
+    <label style="margin-top:10px;">Datos (tiempos, temperatura, utensilios, vencimiento) — uno por renglón</label>
+    <textarea id="edDatos" rows="4" style="width:100%;">${escHtml((d.datos || []).join('\n'))}</textarea>
+    <label style="margin-top:10px;">Controles — uno por renglón</label>
+    <textarea id="edCtrl" rows="4" style="width:100%;">${escHtml((d.controles || []).join('\n'))}</textarea>
+    <div style="border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:14px 0;">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <div><label>Quién hace el cambio</label><input type="text" id="edQuien" style="min-width:200px;"></div>
+        <div style="flex:1;min-width:240px;"><label>Motivo del cambio</label><input type="text" id="edMotivo" style="width:100%;"></div>
+      </div>
+      <div class="actions" style="margin-top:10px;"><button type="button" class="btn" id="btnGuardarFicha">Guardar versión nueva</button></div>
+    </div>`;
+  const tbody = document.getElementById('edIngs');
+  const conectarQuitar = () => tbody.querySelectorAll('.btn-quitar-ing').forEach(b => { b.onclick = () => b.closest('tr').remove(); });
+  conectarQuitar();
+  document.getElementById('btnAgregarIng').onclick = () => { tbody.insertAdjacentHTML('beforeend', filaIng({})); conectarQuitar(); tbody.lastElementChild.querySelector('.ed-ing').focus(); };
+  document.getElementById('btnCancelarEdicion').onclick = () => f ? verFicha(f.receta) : pintarListaFichas();
+  document.getElementById('btnGuardarFicha').onclick = async () => {
+    const btn = document.getElementById('btnGuardarFicha');
+    const lineas = id => document.getElementById(id).value.split('\n').map(t => t.trim()).filter(Boolean);
+    const receta = f ? f.receta : document.getElementById('edNombreReceta').value.trim();
+    const quien = document.getElementById('edQuien').value.trim();
+    const motivo = document.getElementById('edMotivo').value.trim();
+    if(!receta){ avisar('✗ Falta el nombre de la receta.', 'err'); return; }
+    if(!quien){ avisar('✗ Poné quién hace el cambio.', 'err'); return; }
+    if(!motivo){ avisar('✗ Poné el motivo del cambio.', 'err'); return; }
+    const ingredientes = [...tbody.querySelectorAll('tr')].map(tr => ({
+      clasificacion: tr.querySelector('.ed-clasif').value.trim(), ingrediente: tr.querySelector('.ed-ing').value.trim(),
+      cantidad: numDeInput(tr.querySelector('.ed-cant').value), medida: tr.querySelector('.ed-med').value.trim().toUpperCase(),
+      rinde: numDeInput(tr.querySelector('.ed-rinde').value)
+    })).filter(i => i.ingrediente);
+    if(ingredientes.some(i => i.cantidad !== '' && isNaN(i.cantidad)) || ingredientes.some(i => i.rinde !== '' && isNaN(i.rinde))){ avisar('✗ Hay una cantidad que no es un número.', 'err'); return; }
+    const datos = {
+      rindeCantidad: numDeInput(document.getElementById('edRinde').value), rindeUnidad: document.getElementById('edRindeU').value.trim().toUpperCase(),
+      rindeCantidad2: numDeInput(document.getElementById('edRinde2').value), rindeUnidad2: document.getElementById('edRinde2U').value.trim().toUpperCase(),
+      ingredientes, nota: document.getElementById('edNota').value.trim(),
+      procedimiento: lineas('edProc'), datos: lineas('edDatos'), controles: lineas('edCtrl')
+    };
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try{
+      const resp = await postJSON({ action: 'guardarFicha', receta, tipoFicha: document.getElementById('edTipo').value,
+        activa: document.getElementById('edActiva').checked, datos, nombre: quien, motivo, nueva: !f });
+      avisar(`✓ ${resp.receta}: guardada la versión ${resp.version}.`);
+      RECETAS_CACHE = null; borrarMemoria(); // que Cocina y los cálculos lean la ficha nueva
+      await obtenerFichas(true);
+      verFicha(resp.receta);
+    }catch(err){
+      avisar('✗ NO se guardó — ' + err.message, 'err');
+      btn.disabled = false; btn.textContent = 'Guardar versión nueva';
+    }
+  };
+}
+
+async function verHistorialFicha(nombre){
+  const cont = document.getElementById('fichasCont');
+  cont.innerHTML = `<p class="loading">Buscando el historial…</p>`;
+  try{
+    const r = await fetch(`${APPS_SCRIPT_URL}?action=historialFicha&receta=${encodeURIComponent(nombre)}`);
+    const data = await r.json();
+    if(data.error) throw new Error(data.error);
+    const vs = data.versiones || [];
+    cont.innerHTML = `
+      <button type="button" class="btn secondary" id="btnVolverFicha" style="margin-bottom:10px;">← Volver a la ficha</button>
+      <h2 style="margin:0 0 8px;">Historial: ${escHtml(nombre)}</h2>
+      <table class="prod">
+        <thead><tr><th>Versión</th><th>Fecha</th><th>Quién</th><th>Motivo</th><th></th></tr></thead>
+        <tbody>${vs.map((v, i) => `<tr>
+          <td><strong>v${v.version}</strong>${i === 0 ? ' <span style="font-size:11.5px;color:var(--herb);">actual</span>' : ''}${v.activa ? '' : ' <span style="font-size:11.5px;color:var(--alert);">inactiva</span>'}</td>
+          <td>${fmtFecha(v.fecha)} ${escHtml(v.hora)}</td><td>${escHtml(v.nombre)}</td><td>${escHtml(v.motivo)}</td>
+          <td style="white-space:nowrap;"><button type="button" class="btn secondary btn-ver-version" data-i="${i}" style="font-size:12px;padding:4px 9px;">Ver</button>
+          ${i > 0 ? `<button type="button" class="btn secondary btn-volver-version" data-i="${i}" style="font-size:12px;padding:4px 9px;">Volver a esta versión</button>` : ''}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <div id="detalleVersion" style="margin-top:14px;"></div>`;
+    document.getElementById('btnVolverFicha').onclick = () => verFicha(nombre);
+    cont.querySelectorAll('.btn-ver-version').forEach(b => { b.onclick = () => {
+      const v = vs[Number(b.dataset.i)];
+      document.getElementById('detalleVersion').innerHTML = `<h3 style="margin:0;">Versión ${v.version}</h3><p style="font-size:12.5px;color:var(--ink-soft);margin:2px 0 0;">${fmtFecha(v.fecha)} ${escHtml(v.hora)} · ${escHtml(v.nombre)} — ${escHtml(v.motivo)}</p>` + htmlContenidoFicha(v);
+      document.getElementById('detalleVersion').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }; });
+    // volver a una versión: abre el editor con esa versión cargada; al guardar queda como versión nueva (con motivo)
+    cont.querySelectorAll('.btn-volver-version').forEach(b => { b.onclick = () => pedirCodigoFichas(() => editarFicha(nombre, vs[Number(b.dataset.i)])); });
+  }catch(err){
+    cont.innerHTML = `<div class="msg err" style="display:block;">No se pudo buscar el historial: ${escHtml(err.message)}</div>`;
+  }
+}
+
+// DESCARGAR EN EXCEL: una solapa por ficha (respaldo; ya no se importa)
+async function descargarFichasExcel(){
+  try{
+    const fichas = await obtenerFichas();
+    const wb = XLSX.utils.book_new();
+    const usados = {};
+    fichas.filter(f => f.activa || FICHAS_UI.inactivas).forEach(f => {
+      const d = f.datos || {};
+      const filas = [
+        ['Nombre de la receta', f.receta], ['Tipo', etiquetaTipoFicha(f.tipoFicha)], ['Estado', f.activa ? 'Activa' : 'Inactiva'],
+        ['Versión', `${f.version} · ${fmtFecha(f.fecha)} · ${f.nombre} — ${f.motivo}`],
+        ['Rinde', d.rindeCantidad, d.rindeUnidad, d.rindeCantidad2 || '', d.rindeUnidad2 || ''], [],
+        ['CLASIFICACIÓN', 'INGREDIENTE', 'CANTIDAD', 'MEDIDA', 'RINDE'],
+        ...(d.ingredientes || []).map(i => [i.clasificacion, i.ingrediente, i.cantidad, i.medida, i.rinde]), []
+      ];
+      if(d.nota) filas.push(['NOTA', d.nota], []);
+      filas.push(['PROCEDIMIENTO'], ...(d.procedimiento || []).map((p, i) => [i + 1, p]), []);
+      filas.push(['DATOS'], ...(d.datos || []).map(p => ['', p]), []);
+      filas.push(['CONTROLES'], ...(d.controles || []).map(p => ['', p]));
+      const ws = XLSX.utils.aoa_to_sheet(filas);
+      ws['!cols'] = [{ wch: 20 }, { wch: 60 }, { wch: 10 }, { wch: 9 }, { wch: 9 }];
+      let n = f.receta.replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 28).trim() || 'Ficha';
+      const base = n; let k = 2;
+      while(usados[n.toUpperCase()]){ n = `${base.slice(0, 25)} ${k++}`; }
+      usados[n.toUpperCase()] = true;
+      XLSX.utils.book_append_sheet(wb, ws, n);
+    });
+    XLSX.writeFile(wb, `Fichas tecnicas ${hoyISO()}.xlsx`);
+  }catch(err){
+    avisar('✗ No se pudo descargar: ' + err.message, 'err');
+  }
+}
+
+// VER RECETA (solo lectura) desde Registrar producción — Cocina y Postres
+async function abrirVerReceta(nombre){
+  let fondo = document.getElementById('verRecetaFondo');
+  if(!fondo){
+    fondo = document.createElement('div');
+    fondo.id = 'verRecetaFondo';
+    fondo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px;';
+    fondo.onclick = e => { if(e.target === fondo) fondo.remove(); };
+    document.body.appendChild(fondo);
+  }
+  fondo.innerHTML = `<div style="background:#fff;border-radius:8px;max-width:760px;width:100%;padding:16px 18px;" id="verRecetaCaja"><p class="loading">Buscando la receta…</p></div>`;
+  const caja = document.getElementById('verRecetaCaja');
+  try{
+    await obtenerFichas();
+    const f = buscarFicha(nombre);
+    if(!f){ caja.innerHTML = `<p>No encontré la ficha de ${escHtml(nombre)}.</p><button type="button" class="btn secondary" onclick="document.getElementById('verRecetaFondo').remove()">Cerrar</button>`; return; }
+    caja.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h2 style="margin:0;">${escHtml(f.receta)}</h2>
+        <button type="button" class="btn secondary" onclick="document.getElementById('verRecetaFondo').remove()">Cerrar</button>
+      </div>
+      <p style="font-size:12px;color:var(--ink-soft);margin:2px 0 0;">Versión ${f.version} · ${fmtFecha(f.fecha)} · ${escHtml(f.nombre)}</p>
+      ${htmlContenidoFicha(f)}`;
+  }catch(err){
+    caja.innerHTML = `<p>No se pudo buscar la receta: ${escHtml(err.message)}</p><button type="button" class="btn secondary" onclick="document.getElementById('verRecetaFondo').remove()">Cerrar</button>`;
+  }
 }
 
 // tipo de ficha -> a qué lista de nombres ya existentes se compara cada
