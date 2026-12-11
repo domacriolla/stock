@@ -2815,7 +2815,7 @@ function htmlAvisoEnvioEspecial(pedidos, local, modo){
   const nota = modo === 'recepcion' ? 'Viene en el envío de hoy, sumado a lo normal. Controlalo al recibir.'
     : `Ya está sumado a la orden de envío (marcado "pedido especial").${temprano ? ' <strong>Ojo: lo piden antes de que salga el reparto — sale aparte, a la hora pedida.</strong>' : ' Que llegue antes de la hora pedida.'}`;
   return `<div class="aviso-especial hoy"><div class="ae-tit">${tit}</div>${peds.map(p =>
-    `<div class="ae-linea">${modo === 'recepcion' ? '' : `Local <strong>${nombre(p.local)}</strong> — `}para las <strong>${escHtml(p.hora)} hs</strong>: ${p.items.map(x => `<strong>${escHtml(x.producto)}</strong> ${ent(x.cantidad)}${modo !== 'recepcion' && x.elabora ? ` <span class="gris-txt">(${origenEspecial(x.elabora)})</span>` : ''}`).join(' · ')}${p.obs ? ` <span class="gris-txt">· ${escHtml(p.obs)}</span>` : ''}${p.quien ? ` <span class="gris-txt">(pidió ${escHtml(p.quien)})</span>` : ''}</div>`).join('')}
+    `<div class="ae-linea">${modo === 'recepcion' ? '' : `Local <strong>${nombre(p.local)}</strong> — `}para las <strong>${escHtml(p.hora)} hs</strong>: ${p.items.map(x => `<strong>${escHtml(x.producto)}</strong> ${ent(x.cantidad)} un.${modo !== 'recepcion' && x.elabora ? ` <span class="gris-txt">(${origenEspecial(x.elabora)})</span>` : ''}`).join(' · ')}${p.obs ? ` <span class="gris-txt">· ${escHtml(p.obs)}</span>` : ''}${p.quien ? ` <span class="gris-txt">(pidió ${escHtml(p.quien)})</span>` : ''}</div>`).join('')}
     <div class="ae-nota">${nota}</div></div>`;
 }
 // sectorNombre: 'Producción' | 'Postres'
@@ -6436,7 +6436,7 @@ async function renderPedidosEspeciales(){
       <div class="field-row"><label>Hora en el local</label><input type="time" id="peHora" value="20:00"></div>
     </div>
     <div class="field-row" style="max-width:620px;"><label>Observaciones (opcional)</label><input type="text" id="peObs" placeholder="Ej.: cumpleaños, retira el cliente a las 21"></div>
-    <table class="lotes" id="peItems" style="max-width:620px;"><thead><tr><th>Producto</th><th class="col-cant">Cantidad</th><th class="col-del"></th></tr></thead><tbody></tbody></table>
+    <table class="lotes" id="peItems" style="max-width:620px;"><thead><tr><th>Producto</th><th class="col-cant">Cantidad (unidades)</th><th class="col-del"></th></tr></thead><tbody></tbody></table>
     <div class="actions" style="margin-top:8px;"><button type="button" class="btn secondary" id="peAgregar">+ Agregar producto</button>
       <button type="button" class="btn" id="peGuardar" style="margin-left:8px;">Guardar pedido</button></div>
     <div class="msg" id="peMsg"></div>
@@ -6447,7 +6447,7 @@ async function renderPedidosEspeciales(){
   const opciones = () => '<option value="">— Elegir —</option>' + ['Empanadas Horno', 'Empanadas Frito', 'Copetín', 'Postres', 'Dips'].filter(g => productos[g]).map(g => `<optgroup label="${g}">${productos[g].map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('')}</optgroup>`).join('');
   const agregarFila = () => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><select class="pe-prod" style="min-width:230px;">${opciones()}</select></td><td><input type="number" min="1" step="1" class="pe-cant" style="width:90px;"></td><td class="col-del"><button type="button" class="del-btn" title="Quitar">✕</button></td>`;
+    tr.innerHTML = `<td><select class="pe-prod" style="min-width:230px;">${opciones()}</select></td><td style="white-space:nowrap;"><input type="number" min="1" step="1" class="pe-cant" style="width:90px;"> un.</td><td class="col-del"><button type="button" class="del-btn" title="Quitar">✕</button></td>`;
     tr.querySelector('.del-btn').onclick = () => tr.remove();
     tbody.appendChild(tr);
   };
@@ -6467,7 +6467,7 @@ async function renderPedidosEspeciales(){
       if(!lista.length){ cont.innerHTML = '<div class="empty">No hay pedidos especiales cargados para los próximos días.</div>'; return; }
       cont.innerHTML = `<table class="prod"><thead><tr><th>Para</th><th>Local</th><th>Productos</th><th>Pidió</th><th></th></tr></thead><tbody>${lista.map(p => `
         <tr class="${p.estado === 'Cancelado' ? 'pe-cancelado' : ''}"><td><strong>${diaCorto(p.fechaEntrega)}</strong> ${p.horaEntrega} hs</td><td>${NOMBRE_LOCAL_VISTA[p.local] || p.local}</td>
-        <td>${p.items.map(x => `${escHtml(x.producto)} <strong>${ent(x.cantidad)}</strong>${x.elabora && p.estado !== 'Cancelado' ? `<div class="gris-txt" style="font-size:11.5px;">${x.elabora.sector === 'postres' ? 'Postres lo hace' : x.elabora.sector === 'dips' ? 'Cocina hace el dip' : 'Producción lo arma'} el ${diaCorto(x.elabora.fechaArmado)}${x.elabora.fechaPreparado ? ` · preparado de carne el ${diaCorto(x.elabora.fechaPreparado)}` : ''}${x.elabora.sector === 'produccion' && x.elabora.fechaCocina && x.elabora.fechaCocina !== x.elabora.fechaArmado ? ` · Cocina el ${diaCorto(x.elabora.fechaCocina)}` : ''}${x.elabora.modo === 'urgencia' ? ' · <span class="mal-txt">no entra en una tanda: sale como urgencia</span>' : x.elabora.modo === 'previo' ? ' · el día anterior a la entrega' : ''}${x.elabora.alertaEnfriar ? ' · <span class="mal-txt">revisar si se llega a enfriar</span>' : ''}</div>` : ''}`).join('<br>')}${p.observaciones ? `<div class="gris-txt" style="font-size:12px;">${escHtml(p.observaciones)}</div>` : ''}</td>
+        <td>${p.items.map(x => `${escHtml(x.producto)} <strong>${ent(x.cantidad)} un.</strong>${x.elabora && p.estado !== 'Cancelado' ? `<div class="gris-txt" style="font-size:11.5px;">${x.elabora.sector === 'postres' ? 'Postres lo hace' : x.elabora.sector === 'dips' ? 'Cocina hace el dip' : 'Producción lo arma'} el ${diaCorto(x.elabora.fechaArmado)}${x.elabora.fechaPreparado ? ` · preparado de carne el ${diaCorto(x.elabora.fechaPreparado)}` : ''}${x.elabora.sector === 'produccion' && x.elabora.fechaCocina && x.elabora.fechaCocina !== x.elabora.fechaArmado ? ` · Cocina el ${diaCorto(x.elabora.fechaCocina)}` : ''}${x.elabora.modo === 'urgencia' ? ' · <span class="mal-txt">no entra en una tanda: sale como urgencia</span>' : x.elabora.modo === 'previo' ? ' · el día anterior a la entrega' : ''}${x.elabora.alertaEnfriar ? ' · <span class="mal-txt">revisar si se llega a enfriar</span>' : ''}</div>` : ''}`).join('<br>')}${p.observaciones ? `<div class="gris-txt" style="font-size:12px;">${escHtml(p.observaciones)}</div>` : ''}</td>
         <td style="font-size:12px;">${escHtml(p.responsable)}<br><span class="gris-txt">${fmtFecha(p.fechaCarga).slice(0, 5)} ${p.horaCarga}</span></td>
         <td>${p.estado === 'Cancelado' ? '<span class="gris-txt">Cancelado</span>' : `<button type="button" class="btn secondary pe-cancelar" data-id="${p.id}" style="font-size:12px;padding:5px 9px;">Cancelar</button>`}</td></tr>`).join('')}</tbody></table>`;
       cont.querySelectorAll('.pe-cancelar').forEach(b => b.onclick = async () => {
