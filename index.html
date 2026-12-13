@@ -214,8 +214,8 @@
   .btn-borrar-fecha{background:none;border:1px solid var(--line);color:var(--ink-soft);border-radius:3px;font-size:12px;line-height:1;padding:5px 6px;cursor:pointer;}
   .btn-borrar-fecha:hover{color:var(--alert);border-color:var(--alert);}
   .btn-borrar-fecha:disabled{display:none;}
-  .btn-vaciar-fila{background:none;border:1px solid var(--line);color:var(--ink-soft);border-radius:3px;font-size:11.5px;padding:4px 7px;cursor:pointer;margin-left:6px;}
-  .btn-vaciar-fila:hover{color:var(--alert);border-color:var(--alert);}
+  .btn-vaciar-fila,.btn-vaciar-masa,.btn-quitar-adicional{background:none;border:1px solid var(--line);color:var(--ink-soft);border-radius:3px;font-size:11.5px;padding:4px 7px;cursor:pointer;margin-left:6px;}
+  .btn-vaciar-fila:hover,.btn-vaciar-masa:hover,.btn-quitar-adicional:hover{color:var(--alert);border-color:var(--alert);}
   /* paneles fijos automáticos (encabezado arriba + primera columna) */
   .tabla-fija.auto tbody td:first-child{min-width:0;}
   .tabla-fija table.prod{margin-top:0;}
@@ -1226,7 +1226,7 @@ function filaTieneDatos(tr){
 function bloquearFilasEnviadas(contenedor){
   [...contenedor.querySelectorAll('tr')].forEach(tr => {
     [...tr.querySelectorAll('input,select')].forEach(el => el.disabled = true);
-    [...tr.querySelectorAll('.btn-guardar-item,.btn-editar-item,.btn-guardar-disco,.btn-editar-disco,.add-lote-btn,.del-btn')].forEach(b => b.style.display = 'none');
+    [...tr.querySelectorAll('.btn-guardar-item,.btn-editar-item,.btn-guardar-disco,.btn-editar-disco,.add-lote-btn,.del-btn,.btn-borrar-fecha')].forEach(b => b.style.display = 'none');
   });
 }
 // barra con los botones de guardado: la ayuda queda al final del contenido y
@@ -1993,7 +1993,7 @@ async function renderLocal(bloque){
     tr.innerHTML = `
       <td>${esExtra ? `<span class="item-extra">↳ otro lote</span>` : nombre + etiquetaUnidad(nombre, bloque === 'locales' ? 'porciones' : 'kg')}</td>
       <td>${bloque === 'locales' && ENVIO_EN_KILOS[nombre] ? htmlMuzzaDoble(ENVIO_EN_KILOS[nombre], 'porciones', g.cantidad, 'inp-cant') : `<input type="number" min="0" step="${bloque !== 'locales' && ENVIO_EN_KILOS[nombre] ? '0.01' : pasoProd(nombre)}" class="inp-cant" placeholder="—" value="${g.cantidad != null && g.cantidad !== '' ? g.cantidad : ''}">`}</td>
-      <td><input type="date" class="inp-venc" value="${g.vencimiento || ''}"></td>
+      <td>${celdaFechaBorrable('inp-venc', g.vencimiento, '')}</td>
       <td class="col-add">${esExtra ? '' : '<button type="button" class="add-lote-btn" title="Agregar otro vencimiento para este producto">+</button>'}</td>
       <td class="col-del">${esExtra ? '<button type="button" class="del-btn" title="Quitar">✕</button>' : ''}</td>
       <td class="no-print celda-estado" style="white-space:nowrap;"></td>
@@ -3628,6 +3628,9 @@ async function pintarRegistroCocinaSector(){
   );
   const totalesGuardados = {};
   ((trazaResp && !trazaResp.error && trazaResp.totales) || []).forEach(t => { totalesGuardados[normalizarFicha(t.receta)] = t; });
+  // hora de inicio y fin de cada receta (13/12/2026)
+  const horasGuardadas = {};
+  ((trazaResp && !trazaResp.error && trazaResp.horas) || []).forEach(t => { horasGuardadas[normalizarFicha(t.receta)] = t; });
   // DIVIDIR PREPARACIÓN (05/11/2026): rellenos que hoy se hacen en 2 partes
   const divisiones = {};
   ((trazaResp && !trazaResp.error && trazaResp.divisiones) || []).forEach(d => { divisiones[normalizarFicha(d.receta)] = Number(d.kgPrimero) || 0; });
@@ -3728,7 +3731,7 @@ async function pintarRegistroCocinaSector(){
     h.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
     h.innerHTML = op.editable ? `
       <span>${nombreReceta}${subtitulo || ''} <span class="kg-hacer no-print">¿${unidadHoy === 'UN' ? 'Cuántas unidades' : 'Cuántos kg'} vas a hacer? <input type="number" min="0" step="${unidadHoy === 'UN' ? '1' : '0.1'}" class="inp-cant-hacer" value="${Math.round(cantidadHoy * 100) / 100}" ${finalizada ? 'disabled' : ''}> ${unidadTxt}</span>${rinde > 0 ? `<span style="font-size:11.5px;font-weight:400;color:var(--ink-soft);margin-left:6px;">(1 receta de ficha = ${cantIng(rinde)} ${unidadTxt})</span>` : ''}</span>
-      <span class="no-print"><button type="button" class="btn secondary btn-ver-receta" style="font-size:12px;padding:5px 9px;">Ver receta</button></span>`
+      <span class="no-print"><button type="button" class="btn secondary btn-ver-receta" style="font-size:12px;padding:5px 9px;">Ver receta</button>${op.adicional && !finalizada ? '<button type="button" class="btn-quitar-adicional" title="Quitar esta receta (agregada por error)">✕ Quitar</button>' : ''}</span>`
       : `
       <span>${op.titulo ? op.titulo : `${nombreReceta} — ${cantIng(cantidadHoy)} ${unidadTxt} ${subtitulo === ' — adicional' ? '(1 receta de ficha)' : 'calculados hoy'}`}${subtitulo || ''}</span>
       <span class="no-print"><button type="button" class="btn secondary btn-ver-receta" style="font-size:12px;padding:5px 9px;margin-right:6px;">Ver receta</button>${finalizada
@@ -3765,6 +3768,27 @@ async function pintarRegistroCocinaSector(){
     };
     const btnReabrir = h.querySelector('.btn-reabrir-receta');
     if(btnReabrir) btnReabrir.onclick = () => reabrirReceta(nombreReceta, fecha);
+    // QUITAR una receta adicional agregada por error (13/12/2026): si tenía
+    // algo guardado hoy, se borra de la planilla (insumos, total y horas).
+    const btnQuitar = h.querySelector('.btn-quitar-adicional');
+    if(btnQuitar) btnQuitar.onclick = async () => {
+      const pieEl = bloque.querySelector('.pie-receta');
+      const guardados = [...bloque.querySelectorAll('tr[data-relleno]')].filter(tr => tr.dataset.guardado).map(tr => tr.dataset.ingrediente);
+      const hayGuardado = guardados.length > 0 || !!(pieEl && pieEl.dataset.guardado);
+      const hayDatos = [...bloque.querySelectorAll('tbody input, .pie-receta input, .pie-receta select')].some(el => el.value && String(el.value).trim() !== '');
+      if((hayGuardado || hayDatos) && !confirm(`¿Quitar "${nombreReceta}"? ${hayGuardado ? 'Se borra todo lo que se guardó hoy de esta receta.' : 'Se borra lo que cargaste.'}`)) return;
+      if(hayGuardado){
+        btnQuitar.disabled = true;
+        try{
+          await postJSON({ action: 'registrarTrazabilidadCocinaLote', fecha, receta: nombreReceta, items: [], borrar: guardados,
+            total: { cantidad: '', unidad: unidadTxt, responsable: '' }, horas: { horaInicio: '', horaFin: '' } });
+        }catch(err){ btnQuitar.disabled = false; avisar('✗ No se pudo quitar: ' + err.message, 'err'); return; }
+      }
+      bloque.remove();
+      MOSTRADAS_COCINA.delete(normalizarFicha(nombreReceta));
+      if(cont._refrescarAd) cont._refrescarAd();
+      avisar(`✓ "${nombreReceta}" quitada.`);
+    };
 
     if(infoOllasHtml){
       const divOllas = document.createElement('div');
@@ -3834,6 +3858,7 @@ async function pintarRegistroCocinaSector(){
 
     // total de relleno (o unidades) que SALIÓ de esta receta hoy
     const totalGuardado = totalesGuardados[normalizarFicha(nombreReceta)];
+    const horaGuardada = horasGuardadas[normalizarFicha(nombreReceta)] || {};
     const pie = document.createElement('div');
     pie.className = 'pie-receta';
     pie.innerHTML = `
@@ -3841,13 +3866,17 @@ async function pintarRegistroCocinaSector(){
       <input type="number" min="0" step="0.01" class="inp-total-receta" style="width:110px;" value="${totalGuardado ? totalGuardado.cantidad : ''}" ${finalizada ? 'disabled' : ''}>
       <label style="display:inline-block;margin:0 0 0 10px;font-size:13px;color:var(--ink);font-weight:600;">Hecha por</label>
       <select class="inp-responsable-receta" style="min-width:150px;" ${finalizada ? 'disabled' : ''}>${opcionesEmpleadosSeleccion(empleadosCocina, totalGuardado ? (totalGuardado.responsable || '') : '')}</select>
+      <span class="horas-receta" style="display:inline-flex;align-items:center;gap:6px;margin-left:10px;flex-wrap:wrap;vertical-align:middle;">
+        <label style="display:inline-block;margin:0;font-size:13px;color:var(--ink);font-weight:600;">Hora inicio</label>${celdaHora('inp-coc-hini', horaGuardada.horaInicio, 'Empezó', finalizada ? 'disabled' : '')}
+        <label style="display:inline-block;margin:0 0 0 6px;font-size:13px;color:var(--ink);font-weight:600;">Hora fin</label>${celdaHora('inp-coc-hfin', horaGuardada.horaFin, 'Terminó', finalizada ? 'disabled' : '')}
+      </span>
       <span class="celda-estado"></span>
       ${finalizada ? '' : `
         <span class="botones-receta no-print">
           <button type="button" class="btn secondary btn-prov-receta">Guardado provisorio</button>
           <button type="button" class="btn btn-enviar-receta">Guardar y enviar final</button>
         </span>`}`;
-    if(totalGuardado){ pie.dataset.guardado = '1'; ponerSello(pie, null); }
+    if(totalGuardado || horaGuardada.horaInicio || horaGuardada.horaFin){ pie.dataset.guardado = '1'; ponerSello(pie, null); }
     bloque.appendChild(pie);
     if(!finalizada){
       pie.querySelector('.btn-prov-receta').onclick = () => guardarReceta(bloque, unidadTxt, fecha, false);
@@ -3996,7 +4025,7 @@ async function pintarRegistroCocinaSector(){
     const rinde = rindeEnUnidad(cab.Receta, unidad) || 1;
     const guardadoTotal = totalesGuardados[normalizarFicha(cab.Receta)];
     const cant = guardadoTotal && Number(guardadoTotal.cantidad) > 0 ? Number(guardadoTotal.cantidad) : rinde;
-    bloqueRegistroReceta(cab.Receta, cant, unidad, ' — adicional', '', contAdicional, { editable: true });
+    bloqueRegistroReceta(cab.Receta, cant, unidad, ' — adicional', '', contAdicional, { editable: true, adicional: true });
   };
   // en Postres solo las fichas de postre; en Cocina todas menos los postres
   const esFichaPostre = c => normalizarFicha(c.TipoFicha) === 'POSTRE';
@@ -4014,6 +4043,7 @@ async function pintarRegistroCocinaSector(){
   selWrap.innerHTML = `<select id="selAgregarReceta"><option value="">— Elegí una receta para agregar —</option>${opcionesAd()}</select>
     <button type="button" class="btn secondary" id="btnAgregarReceta">+ Agregar</button>`;
   cont.appendChild(selWrap);
+  cont._refrescarAd = () => { selWrap.querySelector('#selAgregarReceta').innerHTML = `<option value="">— Elegí una receta para agregar —</option>${opcionesAd()}`; };
   selWrap.querySelector('#btnAgregarReceta').onclick = () => {
     const nombre = selWrap.querySelector('#selAgregarReceta').value;
     const cab = recetas.cabecera.find(c => c.Receta === nombre);
@@ -4091,6 +4121,8 @@ async function guardarReceta(bloque, unidadTxt, fecha, enviar){
   const totalVal = pie.querySelector('.inp-total-receta').value;
   const selResp = pie.querySelector('.inp-responsable-receta');
   const responsable = selResp ? selResp.value : '';
+  const inpHi = pie.querySelector('.inp-coc-hini'), inpHf = pie.querySelector('.inp-coc-hfin');
+  const horaInicio = inpHi ? inpHi.value : '', horaFin = inpHf ? inpHf.value : '';
   if(enviar && !(Number(totalVal) > 0)){
     avisar(`✗ Falta el "Total elaborado hoy" de ${receta}.`, 'err');
     pie.querySelector('.inp-total-receta').focus();
@@ -4101,6 +4133,14 @@ async function guardarReceta(bloque, unidadTxt, fecha, enviar){
     if(selResp) selResp.focus();
     return;
   }
+  // hora de inicio y fin: obligatorias al enviar final (13/12/2026)
+  if(enviar && (!horaInicio || !horaFin)){
+    avisar(`✗ Falta la hora de ${!horaInicio ? 'inicio' : 'fin'} de "${receta}" (botones Empezó / Terminó).`, 'err');
+    const f = !horaInicio ? inpHi : inpHf; if(f) f.focus();
+    return;
+  }
+  const horasMal = horasRaras([{ sabor: receta, horaInicio, horaFin }], 'de preparación');
+  if(horasMal.length && !confirm(`OJO — revisá estas horas:\n\n${horasMal.join('\n')}\n\n¿Guardar igual? (Cancelar para corregir)`)) return;
   if(enviar && !confirm(`¿Guardar y enviar final "${receta}"? Se bloquea su tabla y entra al informe de Totales del día.`)) return;
   const btn = pie.querySelector(enviar ? '.btn-enviar-receta' : '.btn-prov-receta');
   const textoOriginal = btn.textContent;
@@ -4109,6 +4149,7 @@ async function guardarReceta(bloque, unidadTxt, fecha, enviar){
     fecha, receta, items,
     borrar: vaciadas.map(tr => tr.dataset.ingrediente),
     total: { cantidad: totalVal, unidad: unidadTxt, responsable },
+    horas: { horaInicio, horaFin },
     responsable
   };
   try{
@@ -4120,7 +4161,7 @@ async function guardarReceta(bloque, unidadTxt, fecha, enviar){
     } else {
       conDato.forEach(marcarFilaGuardada);
       vaciadas.forEach(marcarFilaBorrada);
-      if(totalVal){ pie.dataset.guardado = '1'; ponerSello(pie, hora); } else { marcarFilaBorrada(pie); }
+      if(totalVal || horaInicio || horaFin){ pie.dataset.guardado = '1'; ponerSello(pie, hora); } else { marcarFilaBorrada(pie); }
       pie.classList.remove('fila-pendiente');
       avisar(`✓ Guardado provisorio de "${receta}" · ${hora} — ${items.length} insumo(s)${totalVal ? `, total ${totalVal} ${unidadTxt}` : ''}.`);
       msg.className = 'msg ok';
@@ -4502,7 +4543,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('.btn-borrar-fecha');
   if(!b || b.disabled) return;
   const inp = b.parentElement.querySelector('input');
-  if(!inp || !inp.value) return;
+  if(!inp || !inp.value || inp.disabled) return;
   inp.value = '';
   inp.dispatchEvent(new Event('input', { bubbles: true }));
   inp.dispatchEvent(new Event('change', { bubbles: true }));
@@ -4536,7 +4577,7 @@ document.addEventListener('click', (e) => {
 });
 // horas que casi seguro están mal: fin antes que inicio, antes de las 5 de la
 // mañana o más de 4 horas para un solo sabor. items = [{ sabor, horaInicio, horaFin }]
-function horasRaras(items){
+function horasRaras(items, verbo){
   const min = h => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
   const out = [];
   items.forEach(it => {
@@ -4545,7 +4586,7 @@ function horasRaras(items){
     if(i !== null && i < 300) motivos.push(`empezó ${it.horaInicio} (de madrugada)`);
     if(f !== null && f < 300) motivos.push(`terminó ${it.horaFin} (de madrugada)`);
     if(i !== null && f !== null && f <= i) motivos.push(`terminó (${it.horaFin}) antes de empezar (${it.horaInicio})`);
-    else if(i !== null && f !== null && f - i > 240) motivos.push(`${Math.floor((f - i) / 60)} h ${(f - i) % 60} min armando (más de 4 horas)`);
+    else if(i !== null && f !== null && f - i > 240) motivos.push(`${Math.floor((f - i) / 60)} h ${(f - i) % 60} min ${verbo || 'armando'} (más de 4 horas)`);
     if(motivos.length) out.push(`• ${it.sabor}: ${motivos.join(', ')}`);
   });
   return out;
@@ -5071,7 +5112,7 @@ async function pintarRegistroDiscosSector(){
         <td>${esc(i.insumo)}</td>
         <td><input type="text" class="inp-marca" value="${val(g.marca != null && g.marca !== '' ? g.marca : i.marca)}"></td>
         <td><input type="text" class="inp-lote" value="${val(g.lote)}"></td>
-        <td><input type="date" class="inp-venc-ins" value="${val(g.vencimiento)}"></td></tr>`; }).join('')}
+        <td>${celdaFechaBorrable('inp-venc-ins', val(g.vencimiento), '')}</td></tr>`; }).join('')}
     </tbody></table></div>`;
 
   // 2) MASAS (amasijo), una columna por masa como en la planilla. Se ven 6
@@ -5104,6 +5145,7 @@ async function pintarRegistroDiscosSector(){
       ${filaMasa('Peso final masa (kg)', n => celdaMasa(n, 'inp-peso-masa', 'number', masaGuardada[n] && masaGuardada[n].pesoFinal, 'min="0" step="any"'))}
       ${filaMasa('Pastones de Horno que salieron', n => celdaMasa(n, 'inp-pas-h', 'number', masaGuardada[n] && masaGuardada[n].pastonesHorno, 'min="0" step="1"'))}
       ${filaMasa('Pastones de Frito que salieron', n => celdaMasa(n, 'inp-pas-f', 'number', masaGuardada[n] && masaGuardada[n].pastonesFrito, 'min="0" step="1"'))}
+      <tr class="no-print"><td></td>${MASAS_DISCOS.map(n => `<td data-col="${n}"${oculto(n)}><button type="button" class="btn-vaciar-masa" data-masa="${n}" title="Borrar todo lo cargado en esta masa">✕ Vaciar</button></td>`).join('')}</tr>
     </tbody></table></div>
     <div class="fila-agregar no-print" id="agregarMasaDiscos" style="margin-top:6px;${visibles >= MASAS_DISCOS.length ? 'display:none;' : ''}">
       <button type="button" class="btn secondary">+ Masa</button> <span class="gris-txt" style="font-size:12px;">(hasta ${MASAS_DISCOS.length})</span>
@@ -5160,6 +5202,22 @@ async function pintarRegistroDiscosSector(){
   if(cbEmp) cbEmp.onchange = () => {
     form.querySelectorAll('#tablaEmpasteDiscos .inp-emp-ing').forEach(inp => { inp.disabled = cbEmp.checked; if(cbEmp.checked) inp.value = inp.dataset.receta; });
   };
+  // ✕ Vaciar una masa cargada por error (13/12/2026): se borra todo lo de esa
+  // columna y vuelve a "Receta"; al guardar, esa masa ya no se guarda.
+  form.querySelectorAll('.btn-vaciar-masa').forEach(b => {
+    b.onclick = () => {
+      const n = b.dataset.masa;
+      if(!confirm(`¿Vaciar la masa ${n}? Se borran todos sus datos (al guardar, esa masa ya no queda registrada).`)) return;
+      form.querySelectorAll(`#tablaMasasDiscos [data-masa="${n}"]`).forEach(el => {
+        if(el.tagName === 'BUTTON') return;
+        if(el.type === 'checkbox'){ el.checked = true; return; }
+        if(el.classList.contains('inp-ing-masa')){ el.value = el.dataset.receta; el.disabled = true; return; }
+        el.value = '';
+      });
+      const el = form.querySelector(`#tablaMasasDiscos input[data-masa="${n}"]`);
+      if(el) el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+  });
   // + Masa: muestra la siguiente columna (hasta 15)
   const btnMasa = form.querySelector('#agregarMasaDiscos button');
   if(btnMasa) btnMasa.onclick = () => {
@@ -5187,7 +5245,7 @@ async function pintarRegistroDiscosSector(){
   // ya enviado: todo bloqueado + Reabrir; si no, los 2 botones finales
   if(estado.cierre){
     form.querySelectorAll('input,select,textarea').forEach(el => el.disabled = true);
-    form.querySelectorAll('#agregarCorteDiscos, #agregarMasaDiscos, .btn-quitar-corte').forEach(el => el.style.display = 'none');
+    form.querySelectorAll('#agregarCorteDiscos, #agregarMasaDiscos, .btn-quitar-corte, .btn-borrar-fecha, .btn-vaciar-masa').forEach(el => el.style.display = 'none');
     cont.insertBefore(cartelEnviado(estado.cierre, 'Registro de discos', estado.cierre.puedeReabrir === false ? null : async () => {
       if(!confirm('¿Reabrir el registro de discos de este día? Se va a destrabar para corregir.')) return;
       try{
@@ -5217,7 +5275,7 @@ function filaCorteDiscos(c, fecha, fechaPastonHorno){
   tr.className = 'fila-corte';
   tr.innerHTML = `
     <td><select class="inp-c-tipo" style="min-width:150px;">${TIPOS_CORTE.map(t => `<option value="${t}" ${tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
-    <td><input type="date" class="inp-c-fecha" value="${val(c.fechaPaston || fechaDef)}" style="min-width:140px;"></td>
+    <td>${celdaFechaBorrable('inp-c-fecha', val(c.fechaPaston || fechaDef), '')}</td>
     <td><select class="inp-c-masa" style="min-width:60px;"><option value="">—</option>${MASAS_DISCOS.map(n => `<option value="${n}" ${String(c.masa) === String(n) ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
     <td><select class="inp-c-resp" style="min-width:110px;">${opcionesEmpleadosSeleccion(EMPLEADOS_REGISTRO, c.responsable || '')}</select></td>
     <td><input type="number" min="0" step="1" class="inp-c-pastones" value="${val(c.pastones)}" style="width:70px;"></td>
@@ -7315,15 +7373,44 @@ function pedirCodigoFichas(siguiente){
 }
 
 // editar una ficha (nombre = null: ficha nueva). base: datos de partida (ej. una versión anterior)
+// CATÁLOGO DE INGREDIENTES (11/12/2026, Carolina): el ingrediente se elige
+// de la lista (los que ya están en las fichas + las fichas de Preparados) y
+// la clasificación y la medida se completan solas. Así no aparecen variantes
+// ("Mostaza", "MOST", …). Un producto nuevo lo puede agregar solo Carolina
+// (código de Configuración). Más adelante la lista sale del listado maestro.
+const CLASIFICACIONES_FICHA = ['CARNES', 'FIAMBRES', 'QUESOS', 'LÁCTEOS Y HUEVOS', 'VERDURAS Y FRUTAS', 'ENVASADOS Y CONSERVAS', 'SALSAS Y ADEREZOS',
+  'SECOS Y HARINAS', 'CONDIMENTOS Y ESPECIAS', 'ACEITES, GRASAS Y LÍQUIDOS', 'CONGELADOS', 'PREPARADOS'];
+const esClasifOficial = c => CLASIFICACIONES_FICHA.indexOf(String(c || '').trim().toUpperCase()) !== -1;
+function catalogoIngredientes(){
+  const m = {};
+  const entrada = k => (m[k] = m[k] || { nombres: {}, clasifs: {}, medidas: {} });
+  (FICHAS_CACHE || []).forEach(f => ((f.datos || {}).ingredientes || []).forEach(i => {
+    const nom = String(i.ingrediente || '').trim(), k = normalizarFicha(nom);
+    if(!k) return;
+    const e = entrada(k);
+    e.nombres[nom] = (e.nombres[nom] || 0) + 1;
+    const c = String(i.clasificacion || '').trim().toUpperCase(); if(esClasifOficial(c)) e.clasifs[c] = (e.clasifs[c] || 0) + 1; // solo las del listado (no "LÍQUIDOS", "OTROS"…)
+    const md = String(i.medida || '').trim().toUpperCase(); if(md) e.medidas[md] = (e.medidas[md] || 0) + 1;
+  }));
+  (FICHAS_CACHE || []).filter(f => f.tipoFicha === 'Preparado').forEach(f => { entrada(normalizarFicha(f.receta)).preparado = f.receta; });
+  // el más usado; si empatan, el que está escrito con minúsculas
+  const masUsado = o => Object.keys(o).sort((a, b) => (o[b] - o[a]) || ((/[a-zá-ú]/.test(b) ? 1 : 0) - (/[a-zá-ú]/.test(a) ? 1 : 0)))[0] || '';
+  return Object.keys(m).map(k => {
+    const e = m[k];
+    return { clave: k, nombre: masUsado(e.nombres) || e.preparado, clasificacion: e.preparado ? 'PREPARADOS' : (masUsado(e.clasifs) || ''), medida: masUsado(e.medidas) || 'KG' };
+  }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
 function editarFicha(nombre, base){
   const f = nombre ? buscarFicha(nombre) : null;
   const d = JSON.parse(JSON.stringify((base && base.datos) || (f && f.datos) || { ingredientes: [], procedimiento: [], datos: [], controles: [] }));
   const activa = base ? base.activa : (f ? f.activa : true);
   const tipo = (base && base.tipoFicha) || (f && f.tipoFicha) || 'Relleno';
   const cont = document.getElementById('fichasCont');
+  const CATALOGO = catalogoIngredientes();
+  const delCatalogo = nom => CATALOGO.find(x => x.clave === normalizarFicha(nom));
   const filaIng = i => `<tr class="fila-ing-ed">
-      <td><input type="text" class="ed-clasif" value="${escHtml(i.clasificacion || '')}" list="listaClasifFicha" style="min-width:110px;"></td>
-      <td><input type="text" class="ed-ing" value="${escHtml(i.ingrediente || '')}" style="min-width:150px;"></td>
+      <td><input type="text" class="ed-clasif" value="${escHtml(i.clasificacion || '')}" list="listaClasifFicha" readonly tabindex="-1" style="min-width:110px;background:#f4f1ec;color:var(--ink-soft);"></td>
+      <td><input type="text" class="ed-ing" value="${escHtml(i.ingrediente || '')}" list="listaIngFicha" placeholder="Buscar ingrediente…" autocomplete="off" style="min-width:170px;"><div class="ed-ing-msg" style="font-size:11.5px;color:var(--alert);"></div></td>
       <td><input type="text" inputmode="decimal" class="ed-cant" value="${fmtNumFicha(i.cantidad)}" style="width:80px;"></td>
       <td><input type="text" class="ed-med" value="${escHtml(i.medida || '')}" list="listaMedidaFicha" style="width:70px;"></td>
       <td><input type="text" inputmode="decimal" class="ed-rinde" value="${fmtNumFicha(i.rinde)}" style="width:80px;"></td>
@@ -7333,7 +7420,8 @@ function editarFicha(nombre, base){
     <button type="button" class="btn secondary" id="btnCancelarEdicion" style="margin-bottom:10px;">← Cancelar</button>
     <h2 style="margin:0 0 4px;">${f ? `Editar: ${escHtml(f.receta)}` : 'Nueva ficha'}</h2>
     ${base ? `<p style="font-size:12.5px;color:var(--ink-soft);">Partiendo de la versión ${base.version} (${fmtFecha(base.fecha)} · ${escHtml(base.nombre)}).</p>` : ''}
-    <datalist id="listaClasifFicha">${clasifs.map(c => `<option value="${escHtml(c)}">`).join('')}</datalist>
+    <datalist id="listaClasifFicha">${CLASIFICACIONES_FICHA.map(c => `<option value="${escHtml(c)}">`).join('')}</datalist>
+    <datalist id="listaIngFicha">${CATALOGO.map(x => `<option value="${escHtml(x.nombre)}">${escHtml(x.clasificacion)}</option>`).join('')}</datalist>
     <datalist id="listaMedidaFicha">${['KG', 'GR', 'L', 'ML', 'UN'].map(c => `<option value="${c}">`).join('')}</datalist>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:10px 0;">
       ${f ? '' : `<div><label>Nombre de la receta</label><input type="text" id="edNombreReceta" style="min-width:220px;"></div>`}
@@ -7364,9 +7452,36 @@ function editarFicha(nombre, base){
       <div class="actions" style="margin-top:10px;"><button type="button" class="btn" id="btnGuardarFicha">Guardar versión nueva</button></div>
     </div>`;
   const tbody = document.getElementById('edIngs');
-  const conectarQuitar = () => tbody.querySelectorAll('.btn-quitar-ing').forEach(b => { b.onclick = () => b.closest('tr').remove(); });
-  conectarQuitar();
-  document.getElementById('btnAgregarIng').onclick = () => { tbody.insertAdjacentHTML('beforeend', filaIng({})); conectarQuitar(); tbody.lastElementChild.querySelector('.ed-ing').focus(); };
+  // al elegir un ingrediente de la lista: nombre como está en la lista + clasificación y medida solas
+  const resolverFila = (tr, alElegir) => {
+    const inpIng = tr.querySelector('.ed-ing'), inpCl = tr.querySelector('.ed-clasif'), inpMed = tr.querySelector('.ed-med'), msg = tr.querySelector('.ed-ing-msg');
+    const nom = inpIng.value.trim();
+    const it = nom ? delCatalogo(nom) : null;
+    msg.textContent = ''; inpIng.style.borderColor = '';
+    if(it){
+      if(alElegir){ inpIng.value = it.nombre; if(it.clasificacion) inpCl.value = it.clasificacion; if(!inpMed.value.trim()) inpMed.value = it.medida; }
+      else if(it.clasificacion && !esClasifOficial(inpCl.value)) inpCl.value = it.clasificacion; // ej. "LÍQUIDOS" -> "LÁCTEOS Y HUEVOS"
+      if(esClasifOficial(inpCl.value)){ inpCl.readOnly = true; inpCl.style.background = '#f4f1ec'; }
+      else { inpCl.readOnly = false; inpCl.style.background = ''; msg.textContent = 'Elegí su clasificación de la lista.'; } // producto sin clasificación del listado
+    } else if(nom){
+      inpIng.style.borderColor = 'var(--alert)';
+      if(configHabilitada()){ inpCl.readOnly = false; inpCl.style.background = ''; msg.textContent = 'Producto nuevo: poné su clasificación.'; }
+      else { inpCl.readOnly = true; inpCl.style.background = '#f4f1ec'; msg.textContent = 'No está en la lista: elegilo de las opciones.'; }
+    }
+  };
+  const conectarFilas = () => {
+    tbody.querySelectorAll('.btn-quitar-ing').forEach(b => { b.onclick = () => b.closest('tr').remove(); });
+    tbody.querySelectorAll('tr').forEach(tr => {
+      const inp = tr.querySelector('.ed-ing');
+      if(inp.dataset.conectado) return;
+      inp.dataset.conectado = '1';
+      inp.addEventListener('change', () => resolverFila(tr, true));
+      inp.addEventListener('blur', () => resolverFila(tr, true));
+      resolverFila(tr, false);
+    });
+  };
+  conectarFilas();
+  document.getElementById('btnAgregarIng').onclick = () => { tbody.insertAdjacentHTML('beforeend', filaIng({})); conectarFilas(); tbody.lastElementChild.querySelector('.ed-ing').focus(); };
   document.getElementById('btnCancelarEdicion').onclick = () => f ? verFicha(f.receta) : pintarListaFichas();
   document.getElementById('btnGuardarFicha').onclick = async () => {
     const btn = document.getElementById('btnGuardarFicha');
@@ -7383,6 +7498,16 @@ function editarFicha(nombre, base){
       rinde: numDeInput(tr.querySelector('.ed-rinde').value)
     })).filter(i => i.ingrediente);
     if(ingredientes.some(i => i.cantidad !== '' && isNaN(i.cantidad)) || ingredientes.some(i => i.rinde !== '' && isNaN(i.rinde))){ avisar('✗ Hay una cantidad que no es un número.', 'err'); return; }
+    const sinClasif = ingredientes.filter(i => delCatalogo(i.ingrediente) && !esClasifOficial(i.clasificacion));
+    if(sinClasif.length){ avisar('✗ Elegí la clasificación de: ' + sinClasif.map(i => i.ingrediente).join(', '), 'err'); return; }
+    ingredientes.forEach(i => { i.clasificacion = String(i.clasificacion || '').trim().toUpperCase(); });
+    const nuevos = ingredientes.filter(i => !delCatalogo(i.ingrediente));
+    if(nuevos.length){
+      if(!configHabilitada()){ avisar('✗ No está en la lista: ' + nuevos.map(i => i.ingrediente).join(', ') + '. Elegilo de las opciones (los productos nuevos los agrega Carolina).', 'err'); return; }
+      if(nuevos.some(i => !esClasifOficial(i.clasificacion))){ avisar('✗ Elegí la clasificación del producto nuevo de la lista: ' + nuevos.filter(i => !esClasifOficial(i.clasificacion)).map(i => i.ingrediente).join(', '), 'err'); return; }
+      nuevos.forEach(i => { i.clasificacion = i.clasificacion.trim().toUpperCase(); });
+      if(!confirm('Producto nuevo: ' + nuevos.map(i => i.ingrediente).join(', ') + '. ¿Lo agregás?')) return;
+    }
     const datos = {
       rindeCantidad: numDeInput(document.getElementById('edRinde').value), rindeUnidad: document.getElementById('edRindeU').value.trim().toUpperCase(),
       rindeCantidad2: numDeInput(document.getElementById('edRinde2').value), rindeUnidad2: document.getElementById('edRinde2U').value.trim().toUpperCase(),
