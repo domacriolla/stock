@@ -76,6 +76,8 @@
   label{font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;}
 
   .field-row{margin-bottom:18px;max-width:320px;}
+  .reg-tip{appearance:none;border:1px solid var(--line);background:#e9dfcc;color:var(--ink-soft);width:18px;height:18px;border-radius:50%;font-size:10.5px;font-weight:700;font-family:Georgia,serif;line-height:1;padding:0;cursor:pointer;margin-left:6px;vertical-align:1px;}
+  .reg-lista-motivos{margin-top:8px;padding:8px 10px;background:#fdf6e3;border:1px solid #e6cf8f;border-radius:8px;font-size:12.5px;line-height:1.5;max-width:420px;}
 
   table.lotes{width:100%;border-collapse:collapse;margin-top:10px;}
   table.lotes th{
@@ -796,6 +798,7 @@ function lugarDelDispositivo(){
   if(SECTOR_A_LOCAL[s]) return SECTOR_A_LOCAL[s];
   if(s === 'cocina') return 'Fábrica - Cocina';
   if(s === 'discos') return 'Fábrica - Discos';
+  if(s === 'postres') return 'Fábrica - Postres';
   if(s === 'produccion') return 'Fábrica - Producción';
   return '';
 }
@@ -979,7 +982,7 @@ async function iniciarApp(){
   revisarDispositivoAlAbrir();
 }
 
-const LOCALES = ['Centro', 'Patagonia', 'Zelarrayan', 'Fábrica - Producción', 'Fábrica - Cocina', 'Fábrica - Discos'];
+const LOCALES = ['Centro', 'Patagonia', 'Zelarrayan', 'Fábrica - Producción', 'Fábrica - Cocina', 'Fábrica - Discos', 'Fábrica - Postres'];
 // LUNES FRANCO de Producción (desde el 19/10/2026): ese día no se arman
 // empanadas y el molde de canasta del martes lo hace Cocina.
 const DIA_FRANCO_PRODUCCION = 'Lunes';
@@ -1067,6 +1070,19 @@ async function datoReferencia(action){
   return pedirReferencia(action);
 }
 
+// preparados que SOLO usan fichas de Postre (ej. Salsa de frutos rojos del
+// Cheesecake): se cargan en Fábrica - Postres, no en Cocina (14/12/2026).
+// Misma regla que preparadosDePostres() en Code.gs.
+function preparadosDePostresCli(rec){
+  const norm = t => String(t == null ? '' : t).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const tipo = {};
+  (rec.cabecera || []).forEach(r => { tipo[norm(r.Receta)] = String(r.TipoFicha).trim(); });
+  return (rec.cabecera || []).filter(r => String(r.TipoFicha).trim() === 'Preparado').map(r => String(r.Receta).trim()).filter(Boolean)
+    .filter(n => {
+      const padres = (rec.detalle || []).filter(d => norm(d.Ingrediente) === norm(n)).map(d => tipo[norm(d.Receta)]);
+      return padres.length > 0 && padres.every(t => t === 'Postre');
+    }).sort(compararTexto);
+}
 async function obtenerRecetas(){
   if(RECETAS_CACHE) return RECETAS_CACHE;
   const data = await datoReferencia('listarRecetas');
@@ -1095,6 +1111,8 @@ function irA(pantalla){
   if(pantalla === 'tiempos') renderTiempos();
   if(pantalla === 'envios') renderEnvios();
   if(pantalla === 'recepcion') renderRecepcion();
+  if(pantalla === 'bajasLocal') renderBajasLocal();
+  if(pantalla === 'desperdiciosLocal') renderDesperdiciosLocal();
   if(pantalla === 'historial') renderHistorialEnvios();
   if(pantalla === 'pedidosEspeciales') renderPedidosEspeciales();
   if(pantalla === 'registro') renderRegistroProduccion();
@@ -1391,7 +1409,7 @@ function renderHome(){
         ${conInformes ? tarjetaHome('informePedido', 'Pedido vs hecho', 'Día por día: lo que pidió la app y lo que hicieron Cocina, Producción y Discos.') : ''}
         ${conInformes ? tarjetaHome('informeEnviosRecepcion', 'Envíos y recepción', 'Pidió, envió y recibió cada local, con quién preparó, repartió y recibió.') : ''}
         ${conInformes ? tarjetaHome('informeTiempos', 'Tiempos de máquina', 'Personal, tiempos, unidades por hora, relleno y calidad del registro.') : ''}
-        ${tarjetaHome('informeStockFabrica', 'Stock de fábrica', 'Última carga de Producción, Cocina y Discos, con semáforo de vencimientos.')}
+        ${tarjetaHome('informeStockFabrica', 'Stock de fábrica', 'Última carga de Producción, Cocina, Discos y Postres, con semáforo de vencimientos.')}
         ${conInformes ? tarjetaHome('informeInsumos', 'Consumo de insumos', 'Consumo real de insumos de Cocina por día.') : ''}
         ${tarjetaHome('trazabilidad', 'Consultar trazabilidad', 'Por fecha de armado y sabor: relleno, discos, máquina, personal y reparto.')}
       </div>
@@ -1404,6 +1422,8 @@ function renderHome(){
       ${tarjetaHome('recepcion', 'Recibir envío de fábrica', 'Empanadas, dips, postres, huevos y toppings: cuánto llegó realmente.', false, { principal: true })}
       ${tarjetaHome('misPedidos', 'Recibir insumos e ingredientes', 'Confirmar lo que llegó de tus pedidos de insumos e ingredientes.', true, { idNum: 'numHomeRecibir' })}
       ${tarjetaHome('stockLocales', 'Cargar stock de cierre', 'Registrar cuánto queda de cada sabor a la noche, con su vencimiento.')}
+      ${tarjetaHome('bajasLocal', 'Bajas en apps', 'Cada vez que se da de baja un producto en las apps de delivery.', true)}
+      ${tarjetaHome('desperdiciosLocal', 'Vencimientos y desperdicios', 'Lo que se tira, se vence o se descarta, con motivo y destino.', true)}
     </div>
     <h3 class="home-seccion">Pedidos</h3>
     <div class="home-grid">
@@ -1438,6 +1458,8 @@ function renderHome(){
     <div class="home-grid">
       ${tarjetaHome('stockLocales', 'Cargar stock del local', 'Registrar cuánto queda de cada sabor, con su fecha de vencimiento.')}
       ${tarjetaHome('recepcion', 'Confirmar recepción', 'Registrar cuánto llegó realmente de lo que fábrica despachó hoy.')}
+      ${tarjetaHome('bajasLocal', 'Bajas en apps', 'Cada vez que se da de baja un producto en las apps de delivery.', true)}
+      ${tarjetaHome('desperdiciosLocal', 'Vencimientos y desperdicios', 'Lo que se tira, se vence o se descarta, con motivo y destino.', true)}
       ${tarjetaHome('pedirInsumos', 'Pedir insumos o ingredientes', 'Insumos los martes; ingredientes domingo y miércoles.', false)}
       ${tarjetaHome('misPedidos', 'Recibir insumos e ingredientes', 'Confirmar lo que llegó de los pedidos de insumos e ingredientes.', false, { idNum: 'numHomeRecibir' })}
       ${tarjetaHome('pedidosEspeciales', 'Pedidos especiales', 'Pedir empanadas, copetín o postres para un día y hora (mínimo de un día para el otro).')}
@@ -1468,7 +1490,7 @@ function renderHome(){
       ${tarjetaHome('informeEnviosRecepcion', 'Envíos y recepción', 'Pidió, envió y recibió cada local, con quién preparó, repartió y recibió.')}
       ${tarjetaHome('historial', 'Historial de envíos', 'Comparar lo enviado contra lo recibido, por local y sabor.')}
       ${tarjetaHome('informeStock', 'Stock por local', 'Última carga de stock de cada local, con semáforo de vencimientos.')}
-      ${tarjetaHome('informeStockFabrica', 'Stock de fábrica', 'Última carga de Producción, Cocina y Discos, con semáforo de vencimientos.')}
+      ${tarjetaHome('informeStockFabrica', 'Stock de fábrica', 'Última carga de Producción, Cocina, Discos y Postres, con semáforo de vencimientos.')}
       ${tarjetaHome('informeTiempos', 'Tiempos de máquina', 'Personal, tiempos, unidades por hora, relleno y calidad del registro.')}
       ${tarjetaHome('informeInsumos', 'Consumo de insumos', 'Consumo real de insumos de Cocina por día.')}
       ${tarjetaHome('trazabilidad', 'Consultar trazabilidad', 'Por fecha de armado y sabor: relleno, discos, máquina, personal y reparto.')}
@@ -1736,7 +1758,7 @@ function opcionesEmpleadosSeleccion(empleados, seleccionado){
    guarda todo junto con un solo botón (solo los productos que cambiaron).
    Los preparados congelados son solo registro (no cambian ningún cálculo).
    --------------------------------------------------------------------- */
-const GRUPO_CONGELADO_TITULO = { 'Rellenos': 'Rellenos', 'Preparados': 'Preparados', 'Copetín': 'Copetín', 'Cajita Criolla': 'Cajita Criolla', 'Toppings': 'Toppings', 'Masas': 'Masas de cookies' };
+const GRUPO_CONGELADO_TITULO = { 'Rellenos': 'Rellenos', 'Preparados': 'Preparados', 'Copetín': 'Copetín', 'Cajita Criolla': 'Cajita Criolla', 'Toppings': 'Toppings', 'Masas': 'Masas de cookies', 'Preparados de postres': 'Preparados de postres' };
 function htmlUltimaCongelado(it){
   if(!it.cargado) return '<span class="gris-txt">sin cargar</span>';
   const fmt = n => it.unidad === 'kg' || it.unidad === 'L' ? dec(n) : ent(n);
@@ -1790,7 +1812,7 @@ async function renderStockCongelado(){
     const tr = document.createElement('tr');
     tr.dataset.clave = it.sector + '|' + it.producto;
     if(esExtra) tr.classList.add('cong-extra');
-    const conElab = it.grupo === 'Rellenos' || it.grupo === 'Preparados';
+    const conElab = it.grupo === 'Rellenos' || it.grupo === 'Preparados' || it.grupo === 'Preparados de postres';
     const l = lote || {};
     tr.innerHTML = `
       <td>${esExtra ? '<span class="item-extra">↳ otro lote</span>' : `<strong>${it.producto}</strong> <span class="unidad-prod">(${it.unidad})</span><div class="cong-antes"></div>`}</td>
@@ -1832,7 +1854,7 @@ async function renderStockCongelado(){
       const id = `cong-g-${gi}`;
       const h = document.createElement('h4'); h.className = 'cat-heading'; h.id = id; h.textContent = GRUPO_CONGELADO_TITULO[g] || g; cont.appendChild(h);
       const a = document.createElement('a'); a.href = `#${id}`; a.textContent = GRUPO_CONGELADO_TITULO[g] || g; nav.appendChild(a);
-      const conElab = g === 'Rellenos' || g === 'Preparados';
+      const conElab = g === 'Rellenos' || g === 'Preparados' || g === 'Preparados de postres';
       const table = document.createElement('table');
       table.className = 'lotes tabla-congelados';
       table.innerHTML = `<thead><tr><th>Producto</th><th class="col-cant">Cantidad</th><th class="col-venc">Vencimiento</th><th>${conElab ? 'Elaboración' : ''}</th><th class="col-add"></th><th>Última carga</th></tr></thead><tbody></tbody>`;
@@ -1966,6 +1988,7 @@ async function renderLocal(bloque){
   function modoDeLocal(local){
     if(local === 'Fábrica - Cocina') return 'relleno';
     if(local === 'Fábrica - Discos') return 'disco';
+    if(local === 'Fábrica - Postres') return 'postres';
     return 'sabor';
   }
   function esFabrica(local){ return local.startsWith('Fábrica'); }
@@ -2047,7 +2070,7 @@ async function renderLocal(bloque){
     const fecha = document.getElementById('fechaCarga').value;
     document.getElementById('barraStock').style.display = '';
     const modo = modoDeLocal(local);
-    const labelCantidad = modo === 'relleno' ? 'Kilos' : modo === 'disco' ? 'Docenas' : 'Cantidad';
+    const labelCantidad = modo === 'relleno' || modo === 'postres' ? 'Kilos' : modo === 'disco' ? 'Docenas' : 'Cantidad';
     const nav = document.getElementById('catNav');
     cont.className = 'loading'; cont.textContent = 'Cargando…';
     nav.innerHTML = '';
@@ -2109,8 +2132,10 @@ async function renderLocal(bloque){
       const extras = [['Rellenos', 'Relleno', rellenos.slice().sort(compararTexto)]];
       try{
         const rec = await obtenerRecetas();
+        const dePostres = preparadosDePostresCli(rec);
         [['Preparado', 'Preparados', 'Preparado'], ['Dip', 'Salsas para dips', 'Salsa']].forEach(([tipo, titulo, col]) => {
-          const l = (rec.cabecera || []).filter(r => String(r.TipoFicha).trim() === tipo).map(r => String(r.Receta).trim()).filter(Boolean).sort(compararTexto);
+          const l = (rec.cabecera || []).filter(r => String(r.TipoFicha).trim() === tipo).map(r => String(r.Receta).trim()).filter(Boolean)
+            .filter(n => dePostres.indexOf(n) === -1).sort(compararTexto);
           if(l.length) extras.push([titulo, col, l]);
         });
       }catch(err){ /* sin fichas: solo rellenos */ }
@@ -2122,6 +2147,14 @@ async function renderLocal(bloque){
         cont.appendChild(tablaDe(unidadCol, col, lista, guardadosPorItem));
         const a = document.createElement('a'); a.href = `#${id}`; a.textContent = titulo; nav.appendChild(a);
       });
+    } else if(modo === 'postres'){
+      // 14/12/2026 (Carolina): los preparados que solo usan los postres
+      // (ej. Salsa de frutos rojos), en kg. Solo registro.
+      let lista = [];
+      try{ lista = preparadosDePostresCli(await obtenerRecetas()); }catch(err){ lista = []; }
+      if(document.getElementById('selLocal').value !== local || document.getElementById('fechaCarga').value !== fecha) return;
+      const h = document.createElement('h4'); h.className = 'cat-heading'; h.textContent = 'Preparados de postres'; cont.appendChild(h);
+      cont.appendChild(tablaDe(labelCantidad, 'Preparado', lista, guardadosPorItem));
     } else {
       cont.appendChild(tablaDe(labelCantidad, 'Tipo de disco', TIPOS_DISCO, guardadosPorItem));
     }
@@ -6130,6 +6163,221 @@ function imprimirOrdenEnvio(panel, local, fecha){
   document.body.classList.add('print-envio');
   window.print();
   document.body.classList.remove('print-envio');
+}
+
+/* ---------------------------------------------------------------------
+   REGISTROS DE LOS LOCALES (14/12/2026, Carolina) — reemplazan los Excel
+   de bajas y de vencimientos de cada local:
+   - Bajas en apps: cuando se da de baja un sabor en las apps de delivery.
+   - Vencimientos y desperdicios: un solo registro, con motivo (con su
+     descripción) y destino.
+   Cualquier producto: clasificación + producto de la lista, o "Otro" a mano.
+   --------------------------------------------------------------------- */
+const OTRO_PRODUCTO = '__otro__';
+let REG_LOCAL_RESPONSABLE = '';
+function horaActualHHMM(){
+  return new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(/^24/, '00');
+}
+function htmlCabeceraRegistroLocal(titulo){
+  return `
+    <button class="back" onclick="irA('home')">← Volver</button>
+    <header class="top"><h1>${titulo}</h1></header>
+    <div class="field-row">
+      <label>Local</label>
+      <select id="regLocal">${LOCALES_VENTA.map(l => `<option value="${l}"${opcionSel(l, localDelDispositivo())}>${l}</option>`).join('')}</select>
+    </div>
+    <div class="field-row">
+      <label>¿Quién carga?</label>
+      <input type="text" id="regResponsable" placeholder="Nombre y apellido" value="${escHtml(REG_LOCAL_RESPONSABLE)}">
+    </div>
+    <div class="field-row">
+      <label>Fecha</label>
+      <input type="date" id="regFecha" value="${fechaCierreISO()}">
+    </div>`;
+}
+// clasificación -> producto (con "Otro" escrito a mano)
+function htmlSelectorProducto(catalogo){
+  return `
+    <div class="field-row">
+      <label>Clasificación</label>
+      <select id="regClasif"><option value="">— Elegir —</option>${Object.keys(catalogo).map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('')}</select>
+    </div>
+    <div class="field-row">
+      <label>Producto</label>
+      <select id="regProducto" disabled><option value="">— Elegí la clasificación —</option></select>
+      <input type="text" id="regProductoOtro" placeholder="Escribí el producto" style="display:none;margin-top:6px;">
+      <div id="regNumeroBaja" style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;"></div>
+    </div>`;
+}
+function conectarSelectorProducto(catalogo, alCambiar){
+  const selC = document.getElementById('regClasif'), selP = document.getElementById('regProducto'), otro = document.getElementById('regProductoOtro');
+  selC.onchange = () => {
+    const lista = catalogo[selC.value] || [];
+    selP.disabled = !selC.value;
+    selP.innerHTML = selC.value
+      ? '<option value="">— Elegir —</option>' + lista.map(p => `<option value="${escHtml(p.producto)}">${escHtml(p.nombre)}</option>`).join('') + `<option value="${OTRO_PRODUCTO}">Otro (escribirlo)</option>`
+      : '<option value="">— Elegí la clasificación —</option>';
+    otro.style.display = 'none'; otro.value = '';
+    if(alCambiar) alCambiar();
+  };
+  selP.onchange = () => {
+    otro.style.display = selP.value === OTRO_PRODUCTO ? '' : 'none';
+    if(selP.value === OTRO_PRODUCTO) otro.focus();
+    if(alCambiar) alCambiar();
+  };
+}
+function productoElegido(catalogo){
+  const c = document.getElementById('regClasif').value, v = document.getElementById('regProducto').value;
+  if(v === OTRO_PRODUCTO) return { clasificacion: c, producto: document.getElementById('regProductoOtro').value.trim(), nombre: document.getElementById('regProductoOtro').value.trim() };
+  const p = (catalogo[c] || []).find(x => x.producto === v);
+  return { clasificacion: c, producto: v, nombre: p ? p.nombre : v, numeroBaja: p ? p.numeroBaja : null };
+}
+function limpiarSelectorProducto(){
+  const selP = document.getElementById('regProducto');
+  selP.value = '';
+  document.getElementById('regProductoOtro').style.display = 'none';
+  document.getElementById('regProductoOtro').value = '';
+}
+function datosBaseRegistroLocal(){
+  const responsable = document.getElementById('regResponsable').value.trim();
+  REG_LOCAL_RESPONSABLE = responsable;
+  return { local: document.getElementById('regLocal').value, fecha: document.getElementById('regFecha').value, responsable };
+}
+async function leerRegistrosLocal(){
+  const local = document.getElementById('regLocal').value, fecha = document.getElementById('regFecha').value;
+  const r = await fetch(`${APPS_SCRIPT_URL}?action=registrosLocalDia&local=${encodeURIComponent(local)}&fecha=${fecha}`);
+  const data = await r.json();
+  if(data.error) throw new Error(data.error);
+  return data;
+}
+function nombreRegistro(catalogo, clasif, producto){
+  const p = (catalogo[clasif] || []).find(x => x.producto === producto);
+  return (p ? p.nombre : producto) + (clasif === 'Empanada horno' ? ' (horno)' : clasif === 'Empanada frita' ? ' (frita)' : '');
+}
+async function quitarRegistroLocalUI(tipo, id, texto, recargar){
+  if(!confirm(`¿Quitar ${texto}? (Se cargó por error.)`)) return;
+  try{
+    await postJSON({ action: 'quitarRegistroLocal', tipo, id, local: document.getElementById('regLocal').value });
+    avisar(`✓ Quitado · ${horaCorta()} — ${texto}.`);
+    recargar();
+  }catch(err){ avisar('✗ No se pudo quitar — ' + err.message, 'err'); }
+}
+
+// ---------- BAJAS EN APPS
+async function renderBajasLocal(){
+  app.innerHTML = htmlCabeceraRegistroLocal('Bajas en apps') + `<div id="regCuerpo" class="loading">Cargando…</div>`;
+  let data;
+  async function cargar(){
+    const cuerpo = document.getElementById('regCuerpo');
+    try{ data = await leerRegistrosLocal(); }
+    catch(err){ cuerpo.className = ''; cuerpo.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}. <button class="btn secondary" id="regReintentar">Reintentar</button></div>`; document.getElementById('regReintentar').onclick = cargar; return; }
+    pintar();
+  }
+  function pintar(){
+    const cuerpo = document.getElementById('regCuerpo');
+    cuerpo.className = '';
+    cuerpo.innerHTML = htmlSelectorProducto(data.catalogo) + `
+      <div class="field-row"><label>Hora de la baja</label><input type="time" id="regHora" value="${horaActualHHMM()}"></div>
+      <div class="field-row"><label>Unidades que quedaban</label><input type="number" id="regUnidades" min="0" step="1" inputmode="numeric"></div>
+      <div class="actions"><button class="btn" id="regGuardar">Guardar baja</button></div>
+      <h3 style="margin-top:22px;">Bajas cargadas — ${escHtml(document.getElementById('regLocal').value)} · ${fmtFecha(data.fecha)}</h3>
+      ${data.bajas.length ? `<table class="prod"><thead><tr><th>Hora</th><th>Producto</th><th class="num">Quedaban</th><th>Quién</th><th></th></tr></thead><tbody>
+        ${data.bajas.map(b => `<tr><td>${escHtml(b.hora)}</td><td>${escHtml(nombreRegistro(data.catalogo, b.clasificacion, b.producto))}</td><td class="num">${ent(b.unidades)}</td><td>${escHtml(b.responsable || '')}</td><td><button type="button" class="btn secondary btn-quitar-reg" data-id="${escHtml(b.id)}" data-txt="${escHtml(nombreRegistro(data.catalogo, b.clasificacion, b.producto) + ' ' + b.hora)}" style="font-size:12px;padding:3px 8px;">✕</button></td></tr>`).join('')}
+      </tbody></table>` : '<p class="gris-txt">Todavía no hay bajas cargadas este día.</p>'}`;
+    conectarSelectorProducto(data.catalogo, () => {
+      const p = productoElegido(data.catalogo);
+      document.getElementById('regNumeroBaja').textContent = p.numeroBaja ? `Se da de baja con ${p.numeroBaja} o menos.` : '';
+    });
+    cuerpo.querySelectorAll('.btn-quitar-reg').forEach(b => b.onclick = () => quitarRegistroLocalUI('baja', b.dataset.id, b.dataset.txt, cargar));
+    document.getElementById('regGuardar').onclick = async () => {
+      const base = datosBaseRegistroLocal(), p = productoElegido(data.catalogo);
+      const hora = document.getElementById('regHora').value, unidades = document.getElementById('regUnidades').value;
+      if(!base.responsable){ avisar('✗ Falta indicar quién carga (arriba).', 'err'); document.getElementById('regResponsable').focus(); return; }
+      if(!p.clasificacion || !p.producto){ avisar('✗ Elegí la clasificación y el producto.', 'err'); return; }
+      if(!hora){ avisar('✗ Falta la hora de la baja.', 'err'); return; }
+      if(unidades === '' || Number(unidades) < 0){ avisar('✗ Poné cuántas unidades quedaban (0 si no quedaba ninguna).', 'err'); document.getElementById('regUnidades').focus(); return; }
+      const btn = document.getElementById('regGuardar'); btn.disabled = true; btn.textContent = 'Guardando...';
+      try{
+        await postJSON(Object.assign(base, { action: 'guardarBajaLocal', clasificacion: p.clasificacion, producto: p.producto, hora, unidades: Number(unidades) }));
+        avisar(`✓ Guardado · ${horaCorta()} — baja de ${p.nombre} (${hora}).`);
+        await cargar();
+      }catch(err){ btn.disabled = false; btn.textContent = 'Guardar baja'; avisar('✗ NO se guardó — ' + err.message, 'err'); }
+    };
+  }
+  document.getElementById('regLocal').onchange = cargar;
+  document.getElementById('regFecha').onchange = cargar;
+  cargar();
+}
+
+// ---------- VENCIMIENTOS Y DESPERDICIOS
+async function renderDesperdiciosLocal(){
+  app.innerHTML = htmlCabeceraRegistroLocal('Vencimientos y desperdicios') + `<div id="regCuerpo" class="loading">Cargando…</div>`;
+  let data;
+  async function cargar(){
+    const cuerpo = document.getElementById('regCuerpo');
+    try{ data = await leerRegistrosLocal(); }
+    catch(err){ cuerpo.className = ''; cuerpo.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}. <button class="btn secondary" id="regReintentar">Reintentar</button></div>`; document.getElementById('regReintentar').onclick = cargar; return; }
+    pintar();
+  }
+  function descMotivo(n){ const m = data.motivos.find(x => x.nombre === n); return m ? m.descripcion : ''; }
+  function pintar(){
+    const cuerpo = document.getElementById('regCuerpo');
+    cuerpo.className = '';
+    cuerpo.innerHTML = htmlSelectorProducto(data.catalogo) + `
+      <div class="field-row"><label>Cantidad</label><input type="number" id="regCantidad" min="0" step="1" inputmode="numeric"></div>
+      <div class="field-row">
+        <label>Motivo <button type="button" class="reg-tip" id="regTipMotivo" aria-label="Qué significa cada motivo">i</button></label>
+        <select id="regMotivo"><option value="">— Elegir —</option>${data.motivos.map(m => `<option value="${escHtml(m.nombre)}" title="${escHtml(m.descripcion)}">${escHtml(m.nombre)}</option>`).join('')}</select>
+        <div id="regDescMotivo" style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;"></div>
+        <div id="regListaMotivos" class="reg-lista-motivos" style="display:none;">${data.motivos.map(m => `<div><strong>${escHtml(m.nombre)}:</strong> ${escHtml(m.descripcion)}</div>`).join('')}</div>
+      </div>
+      <div class="field-row"><label>Vencimiento del lote (si lo sabés)</label><input type="date" id="regVenc"></div>
+      <div class="field-row"><label>Destino</label><select id="regDestino"><option value="">— Elegir —</option>${data.destinos.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join('')}</select></div>
+      <div class="field-row"><label>Observación <span id="regObsOblig" class="mal-txt" style="display:none;">(obligatoria con "Otro")</span></label><input type="text" id="regObs" placeholder="Opcional"></div>
+      <div class="actions"><button class="btn" id="regGuardar">Guardar</button></div>
+      <h3 style="margin-top:22px;">Cargado — ${escHtml(document.getElementById('regLocal').value)} · ${fmtFecha(data.fecha)}</h3>
+      ${data.desperdicios.length ? `<table class="prod"><thead><tr><th>Producto</th><th class="num">Cant.</th><th>Motivo</th><th>Destino</th><th>Vence</th><th>Quién</th><th></th></tr></thead><tbody>
+        ${data.desperdicios.map(d => `<tr><td>${escHtml(nombreRegistro(data.catalogo, d.clasificacion, d.producto))}${d.observacion ? `<div style="font-size:11.5px;color:var(--ink-soft);">${escHtml(d.observacion)}</div>` : ''}</td><td class="num">${ent(d.cantidad)}</td><td title="${escHtml(descMotivo(d.motivo))}">${escHtml(d.motivo)}</td><td>${escHtml(d.destino)}</td><td>${d.vencimiento ? fmtFecha(d.vencimiento).slice(0, 5) : '—'}</td><td>${escHtml(d.responsable || '')}</td><td><button type="button" class="btn secondary btn-quitar-reg" data-id="${escHtml(d.id)}" data-txt="${escHtml(ent(d.cantidad) + ' de ' + nombreRegistro(data.catalogo, d.clasificacion, d.producto))}" style="font-size:12px;padding:3px 8px;">✕</button></td></tr>`).join('')}
+      </tbody></table>` : '<p class="gris-txt">Todavía no hay nada cargado este día.</p>'}`;
+    conectarSelectorProducto(data.catalogo);
+    const selM = document.getElementById('regMotivo'), selD = document.getElementById('regDestino');
+    const actualizarMotivo = () => {
+      const d = descMotivo(selM.value);
+      document.getElementById('regDescMotivo').textContent = d;
+      selM.title = d;
+      document.getElementById('regTipMotivo').title = d || 'Tocá para ver qué significa cada motivo';
+      const oblig = selM.value === 'Otro' || selD.value === 'Otro';
+      document.getElementById('regObsOblig').style.display = oblig ? '' : 'none';
+      document.getElementById('regObs').placeholder = oblig ? 'Explicá qué pasó' : 'Opcional';
+    };
+    selM.onchange = actualizarMotivo; selD.onchange = actualizarMotivo;
+    document.getElementById('regTipMotivo').onclick = () => {
+      const l = document.getElementById('regListaMotivos');
+      l.style.display = l.style.display === 'none' ? '' : 'none';
+    };
+    actualizarMotivo();
+    cuerpo.querySelectorAll('.btn-quitar-reg').forEach(b => b.onclick = () => quitarRegistroLocalUI('desperdicio', b.dataset.id, b.dataset.txt, cargar));
+    document.getElementById('regGuardar').onclick = async () => {
+      const base = datosBaseRegistroLocal(), p = productoElegido(data.catalogo);
+      const cantidad = document.getElementById('regCantidad').value, motivo = selM.value, destino = selD.value;
+      const obs = document.getElementById('regObs').value.trim(), venc = document.getElementById('regVenc').value;
+      if(!base.responsable){ avisar('✗ Falta indicar quién carga (arriba).', 'err'); document.getElementById('regResponsable').focus(); return; }
+      if(!p.clasificacion || !p.producto){ avisar('✗ Elegí la clasificación y el producto.', 'err'); return; }
+      if(!(Number(cantidad) > 0)){ avisar('✗ Poné la cantidad.', 'err'); document.getElementById('regCantidad').focus(); return; }
+      if(!motivo){ avisar('✗ Elegí el motivo.', 'err'); return; }
+      if(!destino){ avisar('✗ Elegí el destino.', 'err'); return; }
+      if((motivo === 'Otro' || destino === 'Otro') && !obs){ avisar('✗ Con "Otro" hay que escribir la observación.', 'err'); document.getElementById('regObs').focus(); return; }
+      const btn = document.getElementById('regGuardar'); btn.disabled = true; btn.textContent = 'Guardando...';
+      try{
+        await postJSON(Object.assign(base, { action: 'guardarDesperdicio', clasificacion: p.clasificacion, producto: p.producto, cantidad: Number(cantidad), motivo, destino, observacion: obs, vencimiento: venc }));
+        avisar(`✓ Guardado · ${horaCorta()} — ${cantidad} de ${p.nombre} (${motivo}).`);
+        await cargar();
+      }catch(err){ btn.disabled = false; btn.textContent = 'Guardar'; avisar('✗ NO se guardó — ' + err.message, 'err'); }
+    };
+  }
+  document.getElementById('regLocal').onchange = cargar;
+  document.getElementById('regFecha').onchange = cargar;
+  cargar();
 }
 
 /* ---------------------------------------------------------------------
