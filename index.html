@@ -136,7 +136,7 @@
      las tablas largas y los informes mensuales (Pedido vs hecho, Envíos y
      recepción, Tiempos de máquina) ===== */
   .home-bloque{margin-top:6px;}
-  .home-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0 4px;}
+  .home-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:22px 0 4px;}
   .home-tab{background:var(--card,#fff);border:1.5px solid var(--line);border-radius:12px;padding:14px 8px;font-size:15px;font-weight:700;color:var(--crust-dark);cursor:pointer;font-family:inherit;}
   .home-tab.activa{background:var(--crust,#7a4a2e);border-color:var(--crust,#7a4a2e);color:#fff;}
   @media (max-width:640px){.home-tabs{grid-template-columns:1fr 1fr;}}
@@ -352,6 +352,22 @@
   .tabla-congelados td.cong-ultima{font-size:12.5px;min-width:130px;}
   .tabla-congelados tr.cong-cambio td{background:#fdf3d6;}
   .tabla-congelados .cong-antes{font-size:11px;color:#8a5a00;font-weight:600;}
+  .inv-caja{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;}
+  .inv-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end;margin-top:12px;} .inv-fila > div{min-width:0;} .inv-fila label{font-size:12.5px;display:block;margin-bottom:4px;} .inv-fila input,.inv-fila select{width:100%;}
+  @media(max-width:600px){.inv-fila > div{grid-column:auto !important;}} .inv-total{font-size:18px;font-weight:700;margin:14px 0 0;} tr.inv-rec td{background:#fdeccd !important;}
+  .dif-fondo{position:fixed;inset:0;background:rgba(40,25,15,.55);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;}
+  .dif-caja{background:#fffdf9;border-radius:12px;padding:20px;max-width:560px;width:100%;max-height:88vh;overflow:auto;}
+  .dif-caja h3{margin:0 0 12px;font-size:20px;} .dif-botones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+  table.lotes tr.recontar td{background:#fdeccd !important;}
+  tr.fila-friz td{background:#e9f1f7;color:#2e5d7a;font-size:13.5px;}
+  tr.fila-friz .friz-vencido{color:var(--alert);font-weight:600;}
+  tr.fila-friz button,.btn-frizar{font-size:12px;padding:4px 9px;border:1px solid #9fbfd6;background:#fff;color:#2e5d7a;border-radius:6px;cursor:pointer;white-space:nowrap;}
+  tr.panel-friz td{background:#f6fafc;padding:10px 12px;border:1px solid #9fbfd6;}
+  tr.panel-friz .friz-campos{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
+  tr.panel-friz label{display:block;font-size:12px;margin:0 0 3px;}
+  tr.panel-friz input[type=number]{width:90px;}
+  .stock-actual td.friz{color:#2e5d7a;} .stock-actual td.tot{font-weight:700;} .stock-actual tr.sa-det td{font-size:12.5px;color:var(--ink-soft);background:#faf7f2;}
+  .stock-actual tr.sa-fila{cursor:pointer;}
   .envio-fija{position:sticky;top:0;z-index:20;background:var(--bg);padding:4px 0 6px;margin:0 0 4px;}
   .envio-fija .local-fijo{position:static;margin:2px 0 6px;padding:7px 12px;font-size:16px;}
   .envio-fija .cat-nav{margin:0;gap:5px;}
@@ -1105,6 +1121,11 @@ function irA(pantalla){
   if(pantalla === 'stockLocales') renderLocal('locales');
   if(pantalla === 'stockFabrica') renderLocal('fabrica');
   if(pantalla === 'stockCongelado') renderStockCongelado();
+  if(pantalla === 'stockActual') renderStockActual();
+  if(pantalla === 'inventario') renderInventario();
+  if(pantalla === 'compras') renderCompras();
+  if(pantalla === 'recibirMercaderia') renderRecibirMercaderia();
+  if(pantalla === 'revisarInventario') renderRevisarInventario();
   if(pantalla === 'local') renderLocal('locales');
   if(pantalla === 'fabrica') renderFabrica();
   if(pantalla === 'planificacion') renderPlanificacion();
@@ -1371,6 +1392,7 @@ function renderHome(){
   const ajustes = (todo) => `
     <h3 class="home-seccion">${todo ? 'Configuración' : 'Este equipo'}</h3>
     <div class="home-grid">
+      ${todo ? tarjetaHome('stockActual', 'Stock actual', 'Todo lo que hay en fábrica, en el freezer y en cada local. Solo para mirar.') : ''}
       ${todo ? tarjetaHome('fichas', 'Fichas técnicas', 'Recetas, procedimientos e historial de cambios (Rellenos, Preparados, Postres, Dips, Edición Limitada).') : ''}
       ${todo ? tarjetaHome('planificacion', 'Editar venta proyectada', 'Actualizar, por local, cuánto se espera vender de cada sabor cada día de la semana.') : ''}
       ${todo ? tarjetaHome('catalogoPedidos', 'Catálogo de insumos e ingredientes', 'Lo que los locales pueden pedir (con clave para editar).', true) : ''}
@@ -1401,8 +1423,7 @@ function renderHome(){
       <div class="home-sub"><span class="num-paso">2</span>Registros</div>
       <div class="home-grid">
         ${tarjetaHome('registro', 'Registrar producción', 'Cocina, Producción, Postres y Discos: quién, cuánto, máquina, horas y trazabilidad.')}
-        ${tarjetaHome('stockFabrica', 'Cargar stock de fábrica', 'Stock del día de Producción, Cocina (rellenos en kilos) y Discos.')}
-        ${tarjetaHome('stockCongelado', '❄ Stock congelado', 'Freezer: rellenos, preparados, copetín, cajitas, toppings y masas de cookies. Queda la última carga.')}
+        ${tarjetaHome('stockFabrica', 'Registro de stock diario', 'Al final del turno: Cocina, Producción, Discos y Postres, con lo del freezer.')}
       </div>
       <div class="home-sub"><span class="num-paso">3</span>${conInformes ? 'Informes' : 'Consultas'}</div>
       <div class="home-grid compacta">
@@ -1474,14 +1495,30 @@ function renderHome(){
       <div class="home-sub"><span class="num-paso">2</span>Registro</div>
       <div class="home-grid">
         ${tarjetaHome('registro', 'Registrar producción', 'Cocina, Producción, Postres y Discos: quién, cuánto, máquina, horas y trazabilidad.')}
-        ${tarjetaHome('stockFabrica', 'Cargar stock de fábrica', 'Stock del día de Producción, Cocina (rellenos en kilos) y Discos.')}
-        ${tarjetaHome('stockCongelado', '❄ Stock congelado', 'Freezer: rellenos, preparados, copetín, cajitas, toppings y masas de cookies. Queda la última carga.')}
       </div>
       <div class="home-sub"><span class="num-paso">3</span>Despacho</div>
       <div class="home-grid">
         ${tarjetaHome('envios', '🚚 Envío diario', 'Empanadas, dips, postres, huevos y toppings: cuánto mandarle hoy a cada local.')}
         ${tarjetaHome('despachoIngredientes', '🥫 Ingredientes', 'Preparar los pedidos de ingredientes de los locales (lunes y jueves).', false, { idNum: 'numHomeIng' })}
         ${tarjetaHome('despachoInsumos', '📦 Insumos', 'Preparar los pedidos de insumos de los locales (miércoles).', false, { idNum: 'numHomeIns' })}
+      </div>
+    </div>`;
+    const pStock = `
+    <div class="home-bloque">
+      <div class="home-sub"><span class="num-paso">1</span>Contar</div>
+      <div class="home-grid">
+        ${tarjetaHome('stockFabrica', 'Registro de stock diario', 'Al final del turno: Cocina, Producción, Discos y Postres, con lo del freezer.')}
+        ${tarjetaHome('inventario', 'Inventario semanal', 'Contar todo, lugar por lugar: freezers, cámaras, estanterías, altillo y galpón.')}
+      </div>
+      ${COMPRAS_ACTIVO ? `<div class="home-sub"><span class="num-paso">2</span>Compras</div>
+      <div class="home-grid">
+        ${tarjetaCodigo('compras', 'Cargar una compra', 'Lo que se pidió a cada proveedor y cuándo llega.')}
+        ${tarjetaHome('recibirMercaderia', 'Recibir mercadería', 'Lo que llegó: cantidad, vencimiento, dónde se guarda y lo que se rechaza.')}
+      </div>` : ''}
+      <div class="home-sub"><span class="num-paso">${COMPRAS_ACTIVO ? 3 : 2}</span>Controlar (con código)</div>
+      <div class="home-grid">
+        ${tarjetaCodigo('revisarInventario', 'Revisar inventario', 'Lo que contaron contra lo que debería haber. Mandar a recontar y exportar.')}
+        ${tarjetaCodigo('stockActual', 'Stock actual', 'Todo lo que hay hoy en fábrica, en el freezer y en cada local. Solo para mirar.')}
       </div>
     </div>`;
     const pInformes = `
@@ -1514,11 +1551,12 @@ function renderHome(){
     <nav class="home-tabs" id="homeTabs">
       <button type="button" class="home-tab" data-solapa="locales" onclick="abrirSolapaHome('locales')">🏪 Locales</button>
       <button type="button" class="home-tab" data-solapa="fabrica" onclick="abrirSolapaHome('fabrica')">🏭 Fábrica</button>
+      <button type="button" class="home-tab" data-solapa="stock" onclick="abrirSolapaHome('stock')">📦 Stock</button>
       <button type="button" class="home-tab" data-solapa="informes" onclick="abrirSolapaHome('informes')">📊 Informes</button>
       <button type="button" class="home-tab" data-solapa="config" onclick="abrirSolapaHome('config')">🔒 Configuración</button>
     </nav>
     <div id="homeSinSolapa" class="home-sin-solapa">Elegí una solapa.</div>
-    ${panel('locales', pLocales)}${panel('fabrica', pFabrica)}${panel('informes', pInformes)}
+    ${panel('locales', pLocales)}${panel('fabrica', pFabrica)}${panel('stock', pStock)}${panel('informes', pInformes)}
     <div class="home-panel" id="homePanel_configClave" style="display:none;">
       <div class="config-clave">
         <label for="inpConfigClave"><strong>Código de Configuración</strong></label>
@@ -1535,6 +1573,12 @@ function renderHome(){
 }
 // solapas del inicio (28/11/2026). La de Configuración pide el código de
 // Carolina una vez por sesión (Carolina eligió que lo pida la pantalla).
+// CÓDIGO DE INVENTARIO (16/12/2026, Carolina): para el encargado y quienes ella
+// capacite. Abre "Revisar inventario" y "Stock actual". Se escribe entre las
+// comillas; si queda vacío, solo entra el código de Configuración.
+const CODIGO_INVENTARIO = '';
+// Compras y recepción: se prenden cuando estén listas (poner true)
+const COMPRAS_ACTIVO = false;
 const CODIGO_CONFIGURACION = '2404';
 let SOLAPA_HOME = '';
 function configHabilitada(){ try{ return sessionStorage.getItem('domaConfigOk') === '1'; }catch(e){ return false; } }
@@ -1921,6 +1965,319 @@ async function renderStockCongelado(){
   cargar();
 }
 
+// los 4 copetines que son las mismas empanadas de la Cajita Criolla (15/12/2026)
+const COPETIN_YA_EN_CAJITA = ['Jamon y queso H COPETIN', 'Hamburguesa H COPETIN', 'Choclo H COPETIN', 'Pollo y cheddar H COPETIN'];
+
+/* ---------------------------------------------------------------------
+   STOCK ACTUAL (15/12/2026, Carolina): todo lo que hay, solo para mirar.
+   Fábrica + freezer + los 3 locales, un renglón por producto.
+   --------------------------------------------------------------------- */
+const SA_UI = { grupo: '', frizado: false, ceros: false, busca: '' };
+// tarjeta del inicio que pide código (el de inventario o el de Configuración)
+function inventarioHabilitado(){ if(configHabilitada()) return true; try{ return sessionStorage.getItem('domaInvOk') === '1'; }catch(e){ return false; } }
+function tarjetaCodigo(destino, titulo, texto){
+  return `<button class="home-card" onclick="irConCodigo('${destino}')"><h2>🔒 ${titulo}</h2><p>${texto}</p></button>`;
+}
+function irConCodigo(destino){
+  if(inventarioHabilitado()){ irA(destino); return; }
+  const f = document.createElement('div'); f.className = 'dif-fondo no-print';
+  f.innerHTML = `<form class="dif-caja" role="dialog" aria-modal="true" style="max-width:340px;"><h3>Código</h3><input id="invCodigo" type="password" autocomplete="off" aria-label="Código" style="width:100%;font-size:16px;padding:10px 12px;border:1px solid #d8cbb5;border-radius:6px;"><div class="mal-txt" id="invCodigoMsg" style="font-size:13px;margin-top:6px;"></div><div class="dif-botones"><button class="btn">Entrar</button><button type="button" class="btn secondary" id="invCodigoNo">Cancelar</button></div></form>`;
+  document.body.appendChild(f);
+  const i = f.querySelector('#invCodigo'); i.focus();
+  f.querySelector('#invCodigoNo').onclick = () => f.remove();
+  f.querySelector('form').onsubmit = e => {
+    e.preventDefault(); const v = i.value.trim();
+    if(v && v === CODIGO_CONFIGURACION){ try{ sessionStorage.setItem('domaConfigOk', '1'); }catch(err){} }
+    else if(v && CODIGO_INVENTARIO && v === CODIGO_INVENTARIO){ try{ sessionStorage.setItem('domaInvOk', '1'); }catch(err){} }
+    else { f.querySelector('#invCodigoMsg').textContent = 'Código incorrecto.'; i.value = ''; i.focus(); return; }
+    f.remove(); irA(destino);
+  };
+}
+// ---------------------------------------------------------------------------
+// INVENTARIO (16/12/2026, Carolina): se elige el lugar y se carga todo lo que
+// hay ahí. Cada producto se guarda al tocar "Agregar". No muestra lo que
+// debería haber.
+// ---------------------------------------------------------------------------
+const INV_UI = { lugar: '', quien: '' };
+const numInv = t => { const v = String(t == null ? '' : t).trim().replace(',', '.'); return v === '' ? '' : Number(v); };
+async function renderInventario(){
+  app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>Inventario semanal</h1></header><div id="invCont" class="loading">Cargando…</div>`;
+  let d, empleados, editando = null;
+  const leer = async () => { d = await fetch(`${APPS_SCRIPT_URL}?action=obtenerInventario&fecha=${hoyISO()}`).then(x => x.json()); if(d.error) throw new Error(d.error); };
+  try{ [empleados] = await Promise.all([obtenerEmpleados(), leer()]); }
+  catch(err){ const c = document.getElementById('invCont'); if(c){ c.className = ''; c.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
+  const cont = document.getElementById('invCont'); if(!cont) return;
+  cont.className = '';
+  const $ = id => document.getElementById(id);
+  const textoLugar = l => { const e = d.estadoLugares[l]; return !e ? '' : e.estado === 'Terminado' ? ' · ✓ terminado' : e.estado === 'Recontar' ? ' · recontar' : ` · contando ${e.quien}`; };
+  const tomar = async (accion, forzar) => {
+    if(!INV_UI.quien){ avisar('✗ Falta indicar quién cuenta.', 'err'); $('invQuien').focus(); return; }
+    try{
+      const r = await postJSON({ action: 'lugarInventario', fecha: hoyISO(), lugar: INV_UI.lugar, responsable: INV_UI.quien, accion, forzar });
+      if(r.ocupado) avisar(`✗ Lo está contando ${r.ocupado}.`, 'err');
+      else if(accion === 'terminar'){ avisar(`✓ ${INV_UI.lugar}: terminado.`); INV_UI.lugar = ''; editando = null; }
+      await leer(); pintar();
+    }catch(err){ avisar('✗ ' + err.message, 'err'); }
+  };
+  const pintar = () => {
+    const el = d.estadoLugares[INV_UI.lugar] || {}, mio = el.estado === 'Contando' && el.quien === INV_UI.quien && !!INV_UI.quien;
+    const filas = d.conteos.filter(c => c.lugar === INV_UI.lugar);
+    const clas = [...new Set(d.productos.map(p => p.clasificacion))];
+    cont.innerHTML = `
+      <div class="field-row"><label>¿Quién cuenta?</label><select id="invQuien">${opcionesEmpleadosSeleccion(empleados, INV_UI.quien)}</select></div>
+      <div class="field-row"><label>¿Qué lugar estás contando?</label><select id="invLugar" style="max-width:100%;"><option value="">Elegí el lugar</option>${d.lugares.map(l => `<option value="${escHtml(l)}" ${l === INV_UI.lugar ? 'selected' : ''}>${escHtml(l + textoLugar(l))}</option>`).join('')}</select></div>
+      ${!INV_UI.lugar ? '' : `${mio ? `
+      <div class="inv-caja">
+        <div class="inv-fila" style="margin-top:0;">
+          <div><label>Clasificación</label><select id="invClas"><option value="">Todas</option>${clas.map(c => `<option>${escHtml(c)}</option>`).join('')}</select></div>
+          <div style="grid-column:span 2;"><label>Producto</label><select id="invProd"></select></div>
+        </div>
+        <p id="invDetalle" style="margin:8px 0 0;font-size:14px;"></p>
+        <div class="inv-fila">
+          <div><label>Presentación</label><select id="invPres">${d.presentaciones.map(p => `<option>${p}</option>`).join('')}</select></div>
+          <div><label>¿Cuántos hay?</label><input type="text" id="invCant" inputmode="decimal"></div>
+          <div id="invTraeW"><label id="invTraeL">Cada uno trae</label><input type="text" id="invTrae" inputmode="decimal"></div>
+          <div id="invSueltoW"><label id="invSueltoL">Suelto o abierto</label><input type="text" id="invSuelto" inputmode="decimal"></div>
+          <div id="invObsW" style="display:none;"><label id="invObsL" for="invObs">Marca</label><input type="text" id="invObs" list="invObsOp" autocomplete="off"><datalist id="invObsOp"></datalist></div>
+          <div id="invVenceW"><label>Vence</label><input id="invVence" type="date"></div>
+        </div>
+        <label style="display:inline-flex;gap:8px;align-items:center;margin-top:12px;"><input type="checkbox" id="invFriz" ${/freezer/i.test(INV_UI.lugar) ? 'checked' : ''}> ❄ Frizado</label>
+        <label style="display:inline-flex;gap:8px;align-items:center;margin:12px 0 0 22px;"><input type="checkbox" id="invNoVence"> No vence</label>
+        <p class="inv-total" id="invTotal"></p>
+        <div class="actions"><button class="btn" id="invAgregar">Agregar</button></div>
+      </div>` : `<div class="inv-caja">${el.estado === 'Contando' ? `<p style="margin:0 0 10px;">Lo está contando <strong>${escHtml(el.quien)}</strong>. Elegí otro lugar.</p><button class="btn secondary" id="invForzar">Lo sigo yo</button>` : `<button class="btn" id="invTomar">${el.estado === 'Terminado' ? 'Volver a abrir este lugar' : el.estado === 'Recontar' ? 'Empezar el recuento' : 'Empezar a contar este lugar'}</button>`}</div>`}
+      <h3>${escHtml(INV_UI.lugar)}</h3>
+      ${filas.length ? `<div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Cómo está</th><th class="num">Total</th><th></th></tr></thead><tbody>${filas.map(c => `<tr class="${c.estado === 'Recontar' ? 'inv-rec' : ''}"><td><strong>${escHtml(c.producto)}</strong>${c.frizado ? ' ❄' : ''}${c.observacion ? `<div class="gris-txt" style="font-size:12.5px;">${escHtml(c.observacion)}</div>` : ''}</td><td>${c.estado === 'Recontar' ? 'Volver a contar' : `${c.presentacion !== 'Unidad' && c.cantidad ? `${escHtml(c.presentacion)}: ${dec(c.cantidad)} × ${dec(c.trae)} ${escHtml(c.unidad)}${c.suelto ? ` + ${dec(c.suelto)} suelto` : ''}` : ''}`}</td><td class="num">${c.estado === 'Recontar' ? '' : `${dec(c.total)} ${escHtml(c.unidad)}`}</td><td style="white-space:nowrap;">${!mio ? '' : `<button type="button" class="btn secondary" data-ed="${c.id}">${c.estado === 'Recontar' ? 'Contar' : 'Cambiar'}</button> <button type="button" class="btn secondary" data-q="${c.id}" aria-label="Quitar">✕</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="gris-txt">Todavía no cargaste nada en este lugar.</p>'}`}
+      ${mio ? `<div class="actions" style="margin-top:22px;"><button class="btn" id="invFin">Terminé este lugar</button></div>` : ''}`;
+    $('invQuien').onchange = e => { INV_UI.quien = e.target.value; editando = null; pintar(); };
+    $('invLugar').onchange = e => { INV_UI.lugar = e.target.value; editando = null; pintar(); };
+    if($('invFin')) $('invFin').onclick = () => tomar('terminar');
+    if($('invTomar')) $('invTomar').onclick = () => tomar('tomar');
+    if($('invForzar')) $('invForzar').onclick = () => tomar('tomar', true);
+    if(!mio) return;
+    const prod = () => d.productos.find(p => p.producto === $('invProd').value);
+    const llenar = () => { const c = $('invClas').value; $('invProd').innerHTML = '<option value="">Elegí el producto</option>' + clas.filter(x => !c || x === c).map(x => `<optgroup label="${escHtml(x)}">${d.productos.filter(p => p.clasificacion === x).map(p => `<option value="${escHtml(p.producto)}">${escHtml(p.producto + (p.detalle ? ' · ' + p.detalle : ''))}</option>`).join('')}</optgroup>`).join(''); };
+    const total = () => {
+      const p = prod(), u = p ? p.unidad : '', uni = $('invPres').value === 'Unidad';
+      $('invTraeW').style.display = $('invSueltoW').style.display = uni ? 'none' : '';
+      $('invTraeL').textContent = `Cada uno trae${u ? ` (${u})` : ''}`; $('invSueltoL').textContent = `Suelto o abierto${u ? ` (${u})` : ''}`;
+      const t = (Number(numInv($('invCant').value)) || 0) * (uni ? 1 : Number(numInv($('invTrae').value)) || 0) + (uni ? 0 : Number(numInv($('invSuelto').value)) || 0);
+      $('invTotal').textContent = p && t > 0 ? `Total: ${dec(t)} ${u}` : '';
+    };
+    const verObs = () => { // marca o corte, en los productos que lo piden
+      const p = prod(), pide = p && p.observacion;
+      $('invDetalle').innerHTML = p && p.detalle ? `<strong>${escHtml(p.detalle)}.</strong>${p.opciones.length ? ' Hoy: ' + escHtml(p.opciones.join(', ')) + '.' : ''}` : '';
+      $('invObsW').style.display = pide ? '' : 'none'; $('invObsL').textContent = pide || '';
+      $('invObsOp').innerHTML = pide ? p.opciones.map(o => `<option value="${escHtml(o)}">`).join('') : '';
+    };
+    const verVence = () => { $('invVenceW').style.display = $('invNoVence').checked ? 'none' : ''; };
+    $('invNoVence').onchange = verVence;
+    llenar(); total();
+    $('invClas').onchange = () => { llenar(); verObs(); total(); };
+    $('invProd').onchange = () => { $('invObs').value = ''; verObs(); const u = d.ultimaPresentacion[$('invProd').value]; if(u){ $('invPres').value = u.presentacion; $('invTrae').value = u.trae; } const p = prod(); $('invNoVence').checked = !!p && d.sinVencimiento.indexOf(p.clasificacion) !== -1; verVence(); total(); };
+    ['invPres', 'invCant', 'invTrae', 'invSuelto'].forEach(i => { $(i).oninput = total; $(i).onchange = total; });
+    $('invAgregar').onclick = async () => {
+      if(!INV_UI.quien){ avisar('✗ Falta indicar quién cuenta.', 'err'); $('invQuien').focus(); return; }
+      if(!prod()){ avisar('✗ Elegí el producto.', 'err'); $('invProd').focus(); return; }
+      if($('invCant').value.trim() === '' && $('invSuelto').value.trim() === ''){ avisar('✗ Poné cuántos hay.', 'err'); $('invCant').focus(); return; }
+      const b = $('invAgregar'); b.disabled = true; b.textContent = 'Guardando…';
+      try{
+        const uni = $('invPres').value === 'Unidad', nombre = $('invProd').value;
+        const r = await postJSON({ action: 'guardarConteoInventario', fecha: hoyISO(), id: editando, lugar: INV_UI.lugar, responsable: INV_UI.quien, producto: nombre, presentacion: $('invPres').value, cantidad: numInv($('invCant').value), trae: uni ? 1 : numInv($('invTrae').value), suelto: uni ? '' : numInv($('invSuelto').value), vencimiento: $('invVence').value, noVence: $('invNoVence').checked, observacion: prod().observacion ? $('invObs').value.trim() : '', frizado: $('invFriz').checked });
+        editando = null; avisar(`✓ ${nombre}: ${dec(r.total)} ${r.unidad}`); await leer(); pintar();
+      }catch(err){ b.disabled = false; b.textContent = 'Agregar'; avisar('✗ ' + err.message, 'err'); }
+    };
+    cont.querySelectorAll('[data-q]').forEach(b => { b.onclick = async () => { try{ await postJSON({ action: 'quitarConteoInventario', fecha: hoyISO(), id: b.dataset.q }); await leer(); pintar(); }catch(err){ avisar('✗ ' + err.message, 'err'); } }; });
+    cont.querySelectorAll('[data-ed]').forEach(b => { b.onclick = () => {
+      const c = d.conteos.find(x => x.id === b.dataset.ed); editando = c.id;
+      $('invClas').value = ''; llenar(); $('invProd').value = c.producto; verObs(); $('invObs').value = c.observacion || ''; $('invPres').value = c.presentacion; $('invTrae').value = c.trae; $('invNoVence').checked = c.vencimiento === 'No vence'; $('invVence').value = c.vencimiento === 'No vence' ? '' : c.vencimiento; verVence(); $('invFriz').checked = c.frizado;
+      $('invCant').value = c.estado === 'Recontar' ? '' : c.cantidad; $('invSuelto').value = c.estado === 'Recontar' || !c.suelto ? '' : c.suelto;
+      $('invAgregar').textContent = 'Guardar'; total(); $('invCant').focus();
+    }; });
+  };
+  pintar();
+  // lo que van haciendo los demás, sin tocar lo que se está escribiendo
+  const reloj = setInterval(async () => {
+    if(!document.body.contains(cont)){ clearInterval(reloj); return; }
+    const antes = d; try{ await leer(); }catch(err){ d = antes; return; }
+    const sel = $('invLugar'); if(sel && document.activeElement !== sel) [...sel.options].forEach(o => { if(o.value) o.textContent = o.value + textoLugar(o.value); });
+  }, 30000);
+}
+// ---------------------------------------------------------------------------
+// COMPRAS Y RECEPCIÓN DE MERCADERÍA (16/12/2026, Carolina)
+// ---------------------------------------------------------------------------
+function htmlAgregarProducto(d){
+  const clas = [...new Set(d.productos.map(p => p.clasificacion))];
+  return `<div class="inv-fila" style="margin-top:0;"><div style="grid-column:span 2;"><label>Producto</label><select id="agProd"><option value="">Elegí el producto</option>${clas.map(x => `<optgroup label="${escHtml(x)}">${d.productos.filter(p => p.clasificacion === x).map(p => `<option value="${escHtml(p.producto)}">${escHtml(p.producto)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div><label>Presentación</label><select id="agPres">${d.presentaciones.map(p => `<option>${p}</option>`).join('')}</select></div>
+    <div><label>Cantidad</label><input type="text" id="agCant" inputmode="decimal"></div>
+    <div id="agTraeW"><label id="agTraeL">Cada uno trae</label><input type="text" id="agTrae" inputmode="decimal"></div></div>
+    <div class="actions"><button type="button" class="btn secondary" id="agOk">+ Agregar producto</button></div>`;
+}
+function conectarAgregarProducto(d, alAgregar){
+  const $ = id => document.getElementById(id), prod = () => d.productos.find(p => p.producto === $('agProd').value);
+  const ver = () => { const p = prod(); $('agTraeW').style.display = $('agPres').value === 'Unidad' ? 'none' : ''; $('agTraeL').textContent = `Cada uno trae${p ? ` (${p.unidad})` : ''}`; };
+  $('agProd').onchange = () => { const u = d.ultimaPresentacion[$('agProd').value]; if(u){ $('agPres').value = u.presentacion; $('agTrae').value = u.trae; } ver(); };
+  $('agPres').onchange = ver; ver();
+  $('agOk').onclick = () => {
+    const p = prod(), uni = $('agPres').value === 'Unidad', cantidad = numInv($('agCant').value), trae = uni ? 1 : numInv($('agTrae').value);
+    if(!p){ avisar('✗ Elegí el producto.', 'err'); return; }
+    if(!(cantidad > 0)){ avisar('✗ Falta la cantidad.', 'err'); $('agCant').focus(); return; }
+    if(!(trae > 0)){ avisar('✗ Falta cuánto trae cada uno.', 'err'); $('agTrae').focus(); return; }
+    alAgregar({ producto: p.producto, clasificacion: p.clasificacion, unidad: p.unidad, presentacion: $('agPres').value, cantidad, trae });
+  };
+}
+const textoPres = i => i.presentacion === 'Unidad' ? `${dec(i.cantidad)} ${escHtml(i.unidad)}` : `${escHtml(i.presentacion)}: ${dec(i.cantidad)} × ${dec(i.trae)} ${escHtml(i.unidad)}`;
+async function leerCompras(){ const d = await fetch(`${APPS_SCRIPT_URL}?action=obtenerCompras&fecha=${hoyISO()}`).then(x => x.json()); if(d.error) throw new Error(d.error); return d; }
+async function renderCompras(){
+  if(!inventarioHabilitado()){ irA('home'); return; }
+  app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>Cargar una compra</h1></header><div id="coCont" class="loading">Cargando…</div>`;
+  let d, emp; try{ [d, emp] = await Promise.all([leerCompras(), obtenerEmpleados()]); }catch(err){ const c = document.getElementById('coCont'); if(c){ c.className = ''; c.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
+  const cont = document.getElementById('coCont'); if(!cont) return; cont.className = '';
+  const f = { quien: '', prov: '', llega: '', items: [] }, $ = id => document.getElementById(id);
+  const pintar = () => {
+    cont.innerHTML = `
+      <div class="inv-caja"><div class="inv-fila" style="margin-top:0;"><div><label>¿Quién carga?</label><select id="coQuien">${opcionesEmpleadosSeleccion(emp, f.quien)}</select></div><div><label>Proveedor</label><input type="text" id="coProv" list="coProvs" value="${escHtml(f.prov)}"><datalist id="coProvs">${d.proveedores.map(p => `<option value="${escHtml(p)}">`).join('')}</datalist></div><div><label>¿Cuándo llega?</label><input type="date" id="coLlega" value="${f.llega}"></div></div></div>
+      <div class="inv-caja">${htmlAgregarProducto(d)}
+        ${f.items.length ? `<table class="prod"><thead><tr><th>Producto</th><th>Compra</th><th class="num">Total</th><th></th></tr></thead><tbody>${f.items.map((i, n) => `<tr><td><strong>${escHtml(i.producto)}</strong></td><td>${textoPres(i)}</td><td class="num">${dec(i.cantidad * i.trae)} ${escHtml(i.unidad)}</td><td><button type="button" class="btn secondary" data-x="${n}" aria-label="Quitar">✕</button></td></tr>`).join('')}</tbody></table><div class="actions"><button class="btn" id="coOk">Guardar compra</button></div>` : ''}</div>
+      <h3>Pendientes de llegar</h3>${d.pendientes.length ? d.pendientes.map(p => `<div class="inv-caja"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><strong>${escHtml(p.proveedor)}</strong><span class="gris-txt">${p.llega ? 'llega el ' + fmtFecha(p.llega).slice(0, 5) : 'sin fecha'}</span><button type="button" class="btn secondary" style="margin-left:auto;" data-an="${p.id}">Anular</button></div><p style="margin:8px 0 0;font-size:14px;">${p.items.map(i => `${escHtml(i.producto)} ${dec(i.total)} ${escHtml(i.unidad)}`).join(' · ')}</p></div>`).join('') : '<p class="gris-txt">No hay compras pendientes.</p>'}`;
+    const tomar = () => { f.quien = $('coQuien').value; f.prov = $('coProv').value; f.llega = $('coLlega').value; };
+    conectarAgregarProducto(d, it => { tomar(); f.items.push(it); pintar(); });
+    cont.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { tomar(); f.items.splice(Number(b.dataset.x), 1); pintar(); }; });
+    cont.querySelectorAll('[data-an]').forEach(b => { b.onclick = async () => { if(!confirm('¿Anular esta compra?')) return; try{ await postJSON({ action: 'anularCompra', fecha: hoyISO(), id: b.dataset.an }); tomar(); d = await leerCompras(); pintar(); }catch(err){ avisar('✗ ' + err.message, 'err'); } }; });
+    if($('coOk')) $('coOk').onclick = async () => { tomar(); try{ await postJSON({ action: 'guardarCompra', fecha: hoyISO(), responsable: f.quien, proveedor: f.prov, llega: f.llega, items: f.items }); avisar('✓ Compra guardada.'); f.prov = ''; f.llega = ''; f.items = []; d = await leerCompras(); pintar(); }catch(err){ avisar('✗ ' + err.message, 'err'); } };
+  };
+  pintar();
+}
+async function renderRecibirMercaderia(){
+  app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>Recibir mercadería</h1></header><div id="reCont" class="loading">Cargando…</div>`;
+  let d, emp; try{ [d, emp] = await Promise.all([leerCompras(), obtenerEmpleados()]); }catch(err){ const c = document.getElementById('reCont'); if(c){ c.className = ''; c.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
+  const cont = document.getElementById('reCont'); if(!cont) return; cont.className = '';
+  const f = { quien: '', cual: '', prov: '', remito: '', items: [] }, $ = id => document.getElementById(id);
+  const preparar = i => Object.assign({ lugar: '', vencimiento: '', noVence: d.sinVencimiento.indexOf(i.clasificacion) !== -1, rechazado: '', motivo: '' }, i);
+  const pintar = () => {
+    cont.innerHTML = `
+      <div class="field-row"><label>¿Quién recibe?</label><select id="reQuien">${opcionesEmpleadosSeleccion(emp, f.quien)}</select></div>
+      <div class="field-row"><label>¿Qué llegó?</label><select id="reCual" style="max-width:100%;"><option value="">Elegí la compra</option>${d.pendientes.map(p => `<option value="${p.id}" ${p.id === f.cual ? 'selected' : ''}>${escHtml(p.proveedor)}${p.llega ? ' · ' + fmtFecha(p.llega).slice(0, 5) : ''} (${p.items.length})</option>`).join('')}<option value="otra" ${f.cual === 'otra' ? 'selected' : ''}>Llegó algo que no está en la lista</option></select></div>
+      ${!f.cual ? '' : `<div class="inv-caja"><div class="inv-fila" style="margin-top:0;"><div><label>Proveedor</label><input type="text" id="reProv" list="reProvs" value="${escHtml(f.prov)}"><datalist id="reProvs">${d.proveedores.map(p => `<option value="${escHtml(p)}">`).join('')}</datalist></div><div><label>Remito o factura</label><input type="text" id="reRem" value="${escHtml(f.remito)}"></div></div></div>
+      ${f.items.map((i, n) => `<div class="inv-caja" data-n="${n}"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;"><strong style="font-size:17px;">${escHtml(i.producto)}</strong><span class="gris-txt">${i.pedido ? 'Compra: ' + textoPres(i.pedido) : ''}</span>${i.itemId ? '' : `<button type="button" class="btn secondary" style="margin-left:auto;" data-x="${n}" aria-label="Quitar">✕</button>`}</div>
+        <div class="inv-fila"><div><label>Llegó (${escHtml(i.presentacion === 'Unidad' ? i.unidad : i.presentacion.toLowerCase())})</label><input type="text" inputmode="decimal" class="r-cant" value="${i.cantidad}"></div>${i.presentacion === 'Unidad' ? '' : `<div><label>Cada uno trae (${escHtml(i.unidad)})</label><input type="text" inputmode="decimal" class="r-trae" value="${String(i.trae).replace('.', ',')}"></div>`}
+          <div class="r-vw" ${i.noVence ? 'style="display:none;"' : ''}><label>Vence</label><input type="date" class="r-venc" value="${i.vencimiento}"></div><div style="grid-column:span 2;"><label>¿Dónde se guarda?</label><select class="r-lugar"><option value="">Elegí el lugar</option>${d.lugares.map(l => `<option ${l === i.lugar ? 'selected' : ''}>${escHtml(l)}</option>`).join('')}</select></div></div>
+        <div class="inv-fila"><div><label>Se rechazó</label><input type="text" inputmode="decimal" class="r-rech" value="${i.rechazado}" placeholder="0"></div><div style="grid-column:span 2;"><label>Motivo del rechazo</label><input type="text" class="r-mot" value="${escHtml(i.motivo)}"></div><label style="display:inline-flex;gap:8px;align-items:center;"><input type="checkbox" class="r-nov" style="width:auto;" ${i.noVence ? 'checked' : ''}> No vence</label></div></div>`).join('')}
+      <details class="inv-caja" ${f.cual === 'otra' && !f.items.length ? 'open' : ''}><summary>+ Llegó otro producto</summary><div style="margin-top:12px;">${htmlAgregarProducto(d)}</div></details>
+      ${f.items.length ? '<div class="actions"><button class="btn" id="reOk">Confirmar recepción</button></div>' : ''}`}
+      ${d.recibidas.length ? `<h3 style="margin-top:26px;">Últimas recepciones</h3><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Fecha</th><th>Proveedor</th><th>Producto</th><th class="num">Entró</th><th>Lugar</th><th>Rechazado</th></tr></thead><tbody>${d.recibidas.map(r => `<tr><td>${fmtFecha(r.fecha).slice(0, 5)}</td><td>${escHtml(r.proveedor)}</td><td>${escHtml(r.producto)}</td><td class="num">${dec(r.total)} ${escHtml(r.unidad)}</td><td style="font-size:12.5px;">${escHtml(r.lugar)}</td><td style="font-size:12.5px;">${r.rechazado ? `<span class="mal-txt">${dec(r.rechazado)}</span> ${escHtml(r.motivo)}` : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+    const tomar = () => {
+      f.quien = $('reQuien').value; if($('reProv')){ f.prov = $('reProv').value; f.remito = $('reRem').value; }
+      cont.querySelectorAll('[data-n]').forEach(x => { const i = f.items[Number(x.dataset.n)], v = c => { const e = x.querySelector(c); return e ? e.value : ''; }; i.cantidad = numInv(v('.r-cant')) || 0; if(x.querySelector('.r-trae')) i.trae = numInv(v('.r-trae')); i.vencimiento = v('.r-venc'); i.lugar = x.querySelector('.r-lugar').selectedIndex ? v('.r-lugar') : ''; i.rechazado = numInv(v('.r-rech')); i.motivo = v('.r-mot'); i.noVence = x.querySelector('.r-nov').checked; });
+    };
+    $('reCual').onchange = e => { f.quien = $('reQuien').value; f.cual = e.target.value; const p = d.pendientes.find(x => x.id === f.cual); f.prov = p ? p.proveedor : ''; f.remito = ''; f.items = p ? p.items.map(i => Object.assign(preparar(i), { pedido: i })) : []; pintar(); };
+    if(!f.cual) return;
+    cont.querySelectorAll('.r-nov').forEach(c => { c.onchange = () => { c.closest('[data-n]').querySelector('.r-vw').style.display = c.checked ? 'none' : ''; }; });
+    cont.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { tomar(); f.items.splice(Number(b.dataset.x), 1); pintar(); }; });
+    conectarAgregarProducto(d, it => { tomar(); f.items.push(preparar(it)); pintar(); });
+    if($('reOk')) $('reOk').onclick = async () => { tomar(); const b = $('reOk'); b.disabled = true; try{ await postJSON({ action: 'recibirMercaderia', fecha: hoyISO(), responsable: f.quien, proveedor: f.prov, remito: f.remito, items: f.items.map(i => ({ itemId: i.itemId, producto: i.producto, presentacion: i.presentacion, cantidad: i.cantidad, trae: i.trae, vencimiento: i.vencimiento, noVence: i.noVence, lugar: i.lugar, rechazado: i.rechazado, motivo: i.motivo })) }); avisar('✓ Recepción guardada. Ya suma al stock.'); f.cual = ''; f.items = []; d = await leerCompras(); pintar(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); } };
+  };
+  pintar();
+}
+// ---------- REVISAR INVENTARIO (encargado, con código)
+async function renderRevisarInventario(){
+  if(!inventarioHabilitado()){ irA('home'); return; }
+  app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>Revisar inventario</h1></header><div id="revCont" class="loading">Cargando…</div>`;
+  let d, hist, empleados;
+  try{ [d, hist, empleados] = await Promise.all([fetch(`${APPS_SCRIPT_URL}?action=revisarInventario&fecha=${hoyISO()}`).then(x => x.json()), fetch(`${APPS_SCRIPT_URL}?action=historialInventario&fecha=${hoyISO()}`).then(x => x.json()), obtenerEmpleados()]); if(d.error || hist.error) throw new Error(d.error || hist.error); }
+  catch(err){ const c = document.getElementById('revCont'); if(c){ c.className = ''; c.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
+  const cont = document.getElementById('revCont'); if(!cont) return;
+  cont.className = '';
+  const n1 = n => n === null ? '' : dec(n), signo = n => n === null ? '—' : n ? `<strong class="${n < 0 ? 'mal-txt' : ''}">${n > 0 ? '+' : '−'}${dec(Math.abs(n))}</strong>` : '0';
+  const htmlHist = !hist.inventarios.length ? '' : `<h3 style="margin-top:30px;">Inventarios anteriores</h3>${hist.inventarios.map(h => `<details class="inv-caja"><summary><strong>${fmtFecha(h.inicio.slice(0, 10))}</strong> · ${h.items.length} productos · ${h.items.filter(i => i.diferencia).length} con diferencia · revisó ${escHtml(h.por)}</summary><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Dónde</th><th class="num">Contaron</th><th class="num">Recuento</th><th class="num">Debería haber</th><th class="num">Diferencia</th><th>Contó</th></tr></thead><tbody>${h.items.map(i => `<tr><td>${escHtml(i.producto)}</td><td style="font-size:12.5px;">${escHtml(i.lugares).replace(/ \/ /g, '<br>')}</td><td class="num">${n1(i.primero)} ${escHtml(i.unidad)}</td><td class="num">${i.recuento === null ? '—' : dec(i.recuento)}</td><td class="num">${i.debe === null ? '—' : dec(i.debe)}</td><td class="num">${signo(i.diferencia)}</td><td style="font-size:12.5px;">${escHtml(i.contaron)}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}`;
+  if(!d.inicio){ cont.innerHTML = '<div class="empty">No hay un inventario para revisar.</div>' + htmlHist; return; }
+  const u = i => i.unidad ? ' ' + escHtml(i.unidad) : '';
+  let solo = true;
+  const pintar = () => {
+    const l = d.items.filter(i => i.contado !== null && (!solo || i.diferencia || i.recontar || i.primero !== null)), clas = [...new Set(l.map(i => i.clasificacion))];
+    const sin = d.items.filter(i => i.contado === null);
+    cont.innerHTML = `
+      <p style="margin:0 0 6px;">Inventario del <strong>${fmtFecha(d.inicio.slice(0, 10)).slice(0, 5)}</strong> · ${d.lugares.filter(x => x.estado === 'Terminado').length} de ${d.lugares.length} lugares terminados</p>
+      <details style="margin:0 0 14px;"><summary>Ver lugares</summary><table class="prod"><tbody>${d.lugares.map(x => `<tr><td>${escHtml(x.lugar)}</td><td>${x.estado === 'Terminado' ? '✓ Terminado' : x.estado === 'Recontar' ? 'Para recontar' : x.estado || '<span class="gris-txt">Sin empezar</span>'}</td><td>${escHtml(x.quien)}</td></tr>`).join('')}</tbody></table></details>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn ${solo ? '' : 'secondary'}" data-v="1">Con diferencia</button><button type="button" class="btn ${solo ? 'secondary' : ''}" data-v="0">Todo lo contado</button></div>
+      ${l.length ? clas.map(c => `<h4 class="cat-heading">${escHtml(c)}</h4><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Dónde</th><th class="num">Contaron</th><th class="num">Debería haber</th><th class="num">Diferencia</th><th>Recontar</th></tr></thead><tbody>${l.filter(i => i.clasificacion === c).map(i => `<tr class="${i.recontar ? 'inv-rec' : ''}"><td><strong>${escHtml(i.producto)}</strong>${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}</td><td style="font-size:12.5px;">${i.lugares.map(x => `${escHtml(x.lugar)}${x.observacion ? ' · ' + escHtml(x.observacion) : ''}${x.frizado ? ' ❄' : ''}: ${dec(x.total)}`).join('<br>')}</td><td class="num">${i.recontar ? '<span class="gris-txt">recontando</span>' : dec(i.contado) + u(i)}${i.primero !== null ? `<div class="gris-txt" style="font-size:12px;">antes ${dec(i.primero)}</div>` : ''}</td><td class="num">${i.debe === null ? '—' : dec(i.debe) + u(i)}</td><td class="num">${i.diferencia === null ? '—' : i.diferencia ? `<strong class="${i.diferencia < 0 ? 'mal-txt' : ''}">${i.diferencia > 0 ? '+' : '−'}${dec(Math.abs(i.diferencia))}</strong>` : '0'}</td><td><input type="checkbox" class="rev-ck" data-p="${escHtml(i.producto)}" ${i.diferencia && i.primero === null ? 'checked' : ''} aria-label="Recontar ${escHtml(i.producto)}" style="width:22px;height:22px;"></td></tr>`).join('')}</tbody></table></div>`).join('') : '<div class="empty">No hay diferencias en lo que contaron.</div>'}
+      ${sin.length ? `<details style="margin-top:16px;"><summary>Sin contar: ${sin.length} productos que deberían estar</summary><p style="font-size:13px;">${sin.map(i => `${escHtml(i.producto)} ${dec(i.debe)}${u(i)}`).join(' · ')}</p></details>` : ''}
+      <div class="actions no-print" style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;"><button class="btn" id="revRec">Mandar a recontar</button><button class="btn secondary" id="revXls">Descargar en Excel</button></div>
+      <div class="inv-caja no-print"><label for="revQuien">¿Quién revisa?</label><select id="revQuien" style="margin:6px 0 12px;">${opcionesEmpleadosSeleccion(empleados, '')}</select><div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn" id="revOk">Aceptar y corregir el stock</button><button class="btn secondary" id="revNo">Descartar este inventario</button></div></div>${htmlHist}`;
+    document.getElementById('revNo').onclick = async () => {
+      if(!confirm('¿Descartar este inventario? Lo contado no se usa y el stock no cambia.')) return;
+      try{ await postJSON({ action: 'descartarInventario', fecha: hoyISO() }); avisar('✓ Inventario descartado.'); renderRevisarInventario(); }catch(err){ avisar('✗ ' + err.message, 'err'); }
+    };
+    document.getElementById('revOk').onclick = async () => {
+      const q = document.getElementById('revQuien').value;
+      if(!q){ avisar('✗ Falta indicar quién revisa.', 'err'); return; }
+      const faltan = d.lugares.filter(x => x.estado !== 'Terminado').length;
+      if(!confirm(faltan ? `Faltan contar ${faltan} lugares. Queda guardado lo contado, pero el freezer no se corrige. ¿Aceptar igual?` : '¿Aceptar el inventario? El stock queda con lo contado.')) return;
+      try{ const r = await postJSON({ action: 'aceptarInventario', fecha: hoyISO(), responsable: q }); avisar(`✓ Inventario cerrado: ${r.productos} productos.`); renderRevisarInventario(); }catch(err){ avisar('✗ ' + err.message, 'err'); }
+    };
+    cont.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { solo = b.dataset.v === '1'; pintar(); }; });
+    document.getElementById('revRec').onclick = async () => {
+      const p = [...cont.querySelectorAll('.rev-ck:checked')].map(x => x.dataset.p);
+      if(!p.length){ avisar('✗ Marcá qué hay que recontar.', 'err'); return; }
+      try{ await postJSON({ action: 'recontarInventario', fecha: hoyISO(), productos: p }); avisar(`✓ ${p.length} para volver a contar.`); renderRevisarInventario(); }catch(err){ avisar('✗ ' + err.message, 'err'); }
+    };
+    document.getElementById('revXls').onclick = () => {
+      const f = [['Clasificación', 'Producto', 'Dónde', 'Contaron', 'Debería haber', 'Diferencia', 'Unidad']].concat(d.items.map(i => [i.clasificacion, i.producto, i.lugares.map(x => x.lugar + (x.observacion ? ' (' + x.observacion + ')' : '') + ': ' + x.total).join(' / '), i.contado === null ? 'sin contar' : i.contado, i.debe === null ? '' : i.debe, i.diferencia === null || i.contado === null ? '' : i.diferencia, i.unidad]));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(f), 'Inventario'); XLSX.writeFile(wb, `INVENTARIO_${d.inicio.slice(0, 10)}.xlsx`);
+    };
+  };
+  pintar();
+}
+
+async function renderStockActual(){
+  if(!inventarioHabilitado()){ irA('home'); return; }
+  app.innerHTML = `
+    <button class="back" onclick="irA('home')">← Volver</button>
+    <div class="fab-toolbar"><header class="top" style="margin:0;"><h1>Stock actual</h1></header>
+      <button class="btn secondary no-print" style="margin-left:auto;" onclick="window.print()">🖶 Imprimir</button></div>
+    <div id="saCont" class="loading">Cargando…</div>`;
+  let d;
+  try{
+    d = await fetch(`${APPS_SCRIPT_URL}?action=obtenerStockActual&fecha=${hoyISO()}`).then(x => x.json());
+    if(d.error) throw new Error(d.error);
+  }catch(err){ const c = document.getElementById('saCont'); if(c){ c.className = ''; c.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
+  const cont = document.getElementById('saCont'); if(!cont) return;
+  cont.className = '';
+  const grupos = [...new Set(d.items.map(i => i.grupo))];
+  if(SA_UI.grupo && grupos.indexOf(SA_UI.grupo) === -1) SA_UI.grupo = '';
+  const corto = l => l.replace('Fábrica - ', '');
+  cont.innerHTML = `
+    <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;">Última carga: ${d.cargas.map(c => `<strong>${escHtml(NOMBRE_LOCAL_VISTA[c.lugar] || corto(c.lugar))}</strong> ${c.fecha ? fmtFecha(c.fecha).slice(0, 5) + (c.hora ? ' ' + c.hora : '') : `<span class="mal-txt">sin carga de hoy ni de anoche</span>`}`).join(' · ')}</p>
+    <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px;">
+      <input type="text" id="saBusca" placeholder="Buscar producto…" value="${escHtml(SA_UI.busca)}" style="max-width:200px;padding:9px 11px;">
+      <select id="saGrupo" style="max-width:200px;"><option value="">Todo</option>${grupos.map(g => `<option value="${escHtml(g)}" ${g === SA_UI.grupo ? 'selected' : ''}>${escHtml(g)}</option>`).join('')}</select>
+      <label style="display:inline-flex;gap:6px;align-items:center;margin:0;font-size:13px;"><input type="checkbox" id="saFriz" ${SA_UI.frizado ? 'checked' : ''}> Solo frizado</label>
+      <label style="display:inline-flex;gap:6px;align-items:center;margin:0;font-size:13px;"><input type="checkbox" id="saCeros" ${SA_UI.ceros ? 'checked' : ''}> Ver lo que está en 0</label>
+    </div><div id="saTabla"></div>`;
+  const num = (i, n) => !n ? '<span class="gris-txt">—</span>' : (['kg', 'L'].indexOf(i.unidad) !== -1 ? dec(n) : dec(n));
+  const man = sumarDiasISO(d.fecha, 1);
+  const pintar = () => {
+    const q = normalizarFicha(SA_UI.busca);
+    const l = d.items.filter(i => (!SA_UI.grupo || i.grupo === SA_UI.grupo) && (!SA_UI.frizado || i.frizado > 0) && (SA_UI.ceros || i.total > 0 || i.vencido > 0) && (!q || normalizarFicha(i.producto).indexOf(q) !== -1));
+    document.getElementById('saTabla').innerHTML = l.length ? grupos.filter(g => l.some(i => i.grupo === g)).map(g => {
+      const conLoc = d.items.some(i => i.grupo === g && Object.keys(i.locales).length);
+      return `<h4 class="cat-heading">${escHtml(g)}</h4><div style="overflow-x:auto;"><table class="prod stock-actual"><thead><tr><th>Producto</th><th class="num">Fábrica</th><th class="num">❄ Frizado</th>${conLoc ? d.locales.map(x => `<th class="num">${escHtml(NOMBRE_LOCAL_VISTA[x] || x)}</th>`).join('') : ''}<th class="num">Total</th><th class="num">Vence antes</th></tr></thead><tbody>
+        ${l.filter(i => i.grupo === g).map(i => `<tr class="sa-fila" data-i="${d.items.indexOf(i)}"><td>${escHtml(g === 'Copetín' ? i.producto.replace(/ COPETIN$/i, '') : i.producto)}${i.vencido > 0 ? ` <span class="mal-txt" style="font-size:12px;">${dec(i.vencido)} vencido</span>` : ''}${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}${i.contadoEl ? `<div class="gris-txt" style="font-size:12px;">contado ${fmtFecha(i.contadoEl).slice(0, 5)}</div>` : ''}</td><td class="num">${num(i, i.sector)}</td><td class="num friz">${num(i, i.frizado)}</td>${conLoc ? d.locales.map(x => `<td class="num">${num(i, i.locales[x])}</td>`).join('') : ''}<td class="num tot">${dec(i.total)} ${escHtml(i.unidad)}</td><td class="num"${i.vence && i.vence <= man ? ' style="color:var(--alert);font-weight:600;"' : ''}>${i.vence ? fmtFecha(i.vence).slice(0, 5) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+    }).join('') : '<div class="empty">No hay nada con ese filtro.</div>';
+    document.querySelectorAll('#saTabla .sa-fila').forEach(tr => { tr.onclick = () => {
+      if(tr.nextElementSibling && tr.nextElementSibling.classList.contains('sa-det')){ tr.nextElementSibling.remove(); return; }
+      const i = d.items[Number(tr.dataset.i)];
+      tr.insertAdjacentHTML('afterend', `<tr class="sa-det"><td colspan="${tr.children.length}">${i.lotes.map(x => `${x.frizado && !x.inventario ? '❄ Freezer' : (x.frizado ? '❄ ' : '') + escHtml(NOMBRE_LOCAL_VISTA[x.donde] || corto(x.donde))}: <strong>${dec(x.cantidad)} ${escHtml(i.unidad)}</strong>${x.observacion ? ' · ' + escHtml(x.observacion) : ''}${x.vencimiento ? ' · vence ' + fmtFecha(x.vencimiento) : ''}${x.recibido ? ' · recibido ' + fmtFecha(x.recibido).slice(0, 5) : ''}${x.contado ? ' · contado ' + fmtFecha(x.contado).slice(0, 5) : ''}${x.vencimiento && x.vencimiento < d.fecha ? ' <span class="mal-txt">VENCIDO</span>' : ''}`).join('<br>') || 'Sin stock.'}${i.frizadoAl ? `<br>Freezer al ${fmtFecha(i.frizadoAl)}` : ''}</td></tr>`);
+    }; });
+  };
+  document.getElementById('saBusca').oninput = e => { SA_UI.busca = e.target.value; pintar(); };
+  document.getElementById('saGrupo').onchange = e => { SA_UI.grupo = e.target.value; pintar(); };
+  document.getElementById('saFriz').onchange = e => { SA_UI.frizado = e.target.checked; pintar(); };
+  document.getElementById('saCeros').onchange = e => { SA_UI.ceros = e.target.checked; pintar(); };
+  pintar();
+}
+
 const CATEGORIAS_SOLO_CONGELADO = ['CAJITA CRIOLLA', 'COPETIN', 'TOPPINGS'];
 function normalizarCat(c){ return String(c || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 async function renderLocal(bloque){
@@ -1930,7 +2287,7 @@ async function renderLocal(bloque){
   const opcionesSector = LOCALES.filter(l => l.startsWith('Fábrica') === esBloqueFabrica);
   app.innerHTML = `
     <button class="back" onclick="irA('home')">← Volver</button>
-    <header class="top"><h1>${esBloqueFabrica ? 'Cargar stock de fábrica' : 'Cargar stock del local'}</h1></header>
+    <header class="top"><h1>${esBloqueFabrica ? 'Registro de stock diario' : 'Cargar stock del local'}</h1></header>
 
     <div class="field-row">
       <label>${esBloqueFabrica ? '¿De qué sector estás cargando este stock?' : '¿Dónde estás cargando este stock?'}</label>
@@ -1955,7 +2312,7 @@ async function renderLocal(bloque){
       producto tiene más de un vencimiento, usá el botón <strong>+</strong> de esa fila.
     </p>
 
-    ${esBloqueFabrica ? `<p class="msg" style="display:block;font-size:12.5px;max-width:560px;">❄ Copetín, cajitas, toppings y todo lo del freezer se cargan en <a href="#" onclick="irA('stockCongelado');return false;"><strong>Stock congelado</strong></a>.</p>` : ''}
+    ${esBloqueFabrica ? `<p class="msg" style="display:block;font-size:12.5px;max-width:560px;"><strong>❄ Frizar</strong>: pasa al freezer. <strong>Sacar</strong>: sale del freezer. Lo frizado queda guardado hasta que lo saquen.</p>` : ''}
     <div id="catNav" class="cat-nav"></div>
     <div id="cartelStock"></div>
     <div id="tablaLotesContainer" class="loading">Cargando…</div>
@@ -2019,8 +2376,11 @@ async function renderLocal(bloque){
       <td>${celdaFechaBorrable('inp-venc', g.vencimiento, '')}</td>
       <td class="col-add">${esExtra ? '' : '<button type="button" class="add-lote-btn" title="Agregar otro vencimiento para este producto">+</button>'}</td>
       <td class="col-del">${esExtra ? '<button type="button" class="del-btn" title="Quitar">✕</button>' : ''}</td>
+      ${frizDe(nombre) ? `<td class="no-print">${esExtra ? '' : '<button type="button" class="btn-frizar">❄ Frizar</button>'}</td>` : ''}
       <td class="no-print celda-estado" style="white-space:nowrap;"></td>
     `;
+    const bF = tr.querySelector('.btn-frizar');
+    if(bF) bF.onclick = () => abrirPanelFriz(nombre, 'Frizar');
     if(esExtra){
       tr.querySelector('.del-btn').onclick = () => {
         if(tr.dataset.guardado) borradosStock.push({ sabor: nombre, vencimiento: tr.dataset.vencGuardado });
@@ -2050,6 +2410,7 @@ async function renderLocal(bloque){
         <th class="col-venc">Vencimiento</th>
         <th class="col-add"></th>
         <th class="col-del"></th>
+        ${items.some(frizDe) ? '<th class="no-print"></th>' : ''}
         <th class="no-print"></th>
       </tr></thead>
       <tbody></tbody>`;
@@ -2061,8 +2422,126 @@ async function renderLocal(bloque){
       } else {
         guardados.forEach((g, i) => tbody.appendChild(filaProducto(nombre, i > 0, g)));
       }
+      if(frizDe(nombre)) pintarFriz(nombre, tbody);
     });
     return table;
+  }
+
+  /* FREEZER dentro de Registrar stock (15/12/2026, Carolina): lo frizado va en
+     un renglón celeste debajo del producto. "❄ Frizar" y "Sacar" se guardan en
+     el momento (moverFreezer) y acomodan la cantidad del día que está escrita
+     en la pantalla, para que nada se cuente dos veces. */
+  const SECTOR_FREEZER = { 'Fábrica - Cocina': 'Cocina', 'Fábrica - Producción': 'Producción', 'Fábrica - Postres': 'Postres' };
+  const GRUPOS_SOLO_FREEZER = ['Copetín', 'Toppings', 'Masas']; // no tienen carga del día: viven en el freezer
+  let FRIZ = {}; // producto -> lo que hay en el freezer
+  let sacadosEnPantalla = []; // ids de lo sacado hoy que ya está sumado en la pantalla (se marca al guardar)
+  function frizDe(nombre){ return esBloqueFabrica ? FRIZ[nombre] : null; }
+  function nomFriz(it){ return it.grupo === 'Copetín' ? it.producto.replace(/ COPETIN$/i, '') : it.producto; }
+  const decFriz = it => it.unidad === 'kg' || it.unidad === 'L';
+  const numFriz = (it, n) => decFriz(it) ? dec(n) : ent(n);
+  function filasFriz(nombre){ return [...cont.querySelectorAll('tr.fila-friz')].filter(tr => tr.dataset.friz === nombre); }
+  function cerrarPanelesFriz(){ cont.querySelectorAll('tr.panel-friz').forEach(tr => tr.remove()); }
+  function pintarFriz(nombre, tbody){
+    const it = FRIZ[nombre], solo = GRUPOS_SOLO_FREEZER.indexOf(it.grupo) !== -1;
+    const viejas = filasFriz(nombre);
+    const hay = (Number(it.vigente) || 0) + (Number(it.vencido) || 0);
+    const tb = tbody || (viejas[0] && viejas[0].parentElement) || ([...cont.querySelectorAll('tr[data-item]')].find(tr => tr.dataset.item === nombre) || {}).parentElement;
+    if(!tb) return;
+    const deItem = [...tb.querySelectorAll('tr[data-item]')].filter(tr => tr.dataset.item === nombre);
+    let ref = viejas.length ? viejas[0].previousElementSibling : (deItem.length ? deItem[deItem.length - 1] : null);
+    const primera = !ref && viejas.length; // era la primera fila de la tabla
+    viejas.forEach(tr => tr.remove());
+    if(!solo && !(hay > 0)) return;
+    const tr = document.createElement('tr');
+    tr.className = 'fila-friz'; tr.dataset.friz = nombre;
+    const lotes = (it.lotes || []).map(l => `${numFriz(it, l.cantidad)} ${it.unidad}${l.vencimiento ? ` · vence ${fmtFecha(l.vencimiento)}` : ''}${l.vencimiento && l.vencimiento < hoyISO() ? ' <span class="friz-vencido">VENCIDO</span>' : ''}`).join('<br>');
+    tr.innerHTML = `<td>${solo ? `<strong>${escHtml(nomFriz(it))}</strong>` : '❄ Frizado'}</td>
+      <td colspan="${solo ? 1 : 4}">${hay > 0 ? lotes : '0'}</td>
+      <td class="no-print" colspan="2" style="white-space:nowrap;">${solo ? '<button type="button" data-t="Frizar">❄ Frizar</button> ' : ''}${hay > 0 ? '<button type="button" data-t="Sacar">Sacar</button> ' : ''}<button type="button" data-t="Corregir">Corregir</button></td>`;
+    tr.querySelectorAll('button').forEach(b => { b.onclick = () => abrirPanelFriz(nombre, b.dataset.t); });
+    if(ref) ref.insertAdjacentElement('afterend', tr); else if(primera) tb.prepend(tr); else tb.appendChild(tr);
+  }
+  function tablaSoloFriz(items){
+    const t = document.createElement('table'); t.className = 'lotes';
+    t.innerHTML = '<thead><tr><th>Producto</th><th>❄ En el freezer</th><th class="no-print" colspan="2"></th></tr></thead><tbody></tbody>';
+    const tb = t.querySelector('tbody');
+    items.forEach(it => pintarFriz(it.producto, tb));
+    return t;
+  }
+  function masMeses(iso, n){ const [a, m, d] = iso.split('-').map(Number); const x = new Date(a, m - 1 + n, d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
+  function abrirPanelFriz(nombre, tipo){
+    const it = FRIZ[nombre], solo = GRUPOS_SOLO_FREEZER.indexOf(it.grupo) !== -1;
+    cerrarPanelesFriz();
+    const fr = filasFriz(nombre), de = [...cont.querySelectorAll('tr[data-item]')].filter(tr => tr.dataset.item === nombre);
+    const ref = fr[0] || de[de.length - 1];
+    const tr = document.createElement('tr'); tr.className = 'panel-friz';
+    const paso = decFriz(it) ? '0.01' : '1';
+    const lote = l => `<div class="friz-campos friz-lote" data-elab="${l.elaboracion || ''}" style="margin-bottom:6px;"><div><label>Cantidad (${it.unidad})</label><input type="number" min="0" step="${paso}" class="fz-cant" value="${l.cantidad != null ? l.cantidad : ''}"></div><div><label>Vence</label><input type="date" class="fz-venc" value="${l.vencimiento || ''}"></div></div>`;
+    tr.innerHTML = `<td colspan="${ref.closest('table').querySelectorAll('th').length + 1}">
+      <div style="font-weight:600;margin-bottom:8px;">${tipo === 'Frizar' ? '❄ Frizar' : tipo === 'Sacar' ? 'Sacar del freezer' : 'Corregir lo que hay en el freezer'}: ${escHtml(nomFriz(it))}</div>
+      ${tipo === 'Corregir' ? `<div class="fz-lotes">${(it.lotes.length ? it.lotes : [{}]).map(lote).join('')}</div><button type="button" class="btn secondary fz-mas" style="font-size:12px;padding:4px 9px;margin-bottom:8px;">+ Otro vencimiento</button>`
+        : `<div class="friz-campos"><div><label>¿Cuánto? (${it.unidad})</label><input type="number" min="0" step="${paso}" class="fz-cant"></div>${tipo === 'Sacar' ? `<button type="button" class="btn secondary fz-todo" style="padding:9px 12px;font-size:13px;">Todo (${numFriz(it, it.vigente)})</button>` : ''}
+           ${tipo === 'Sacar' && !solo ? `<div><label>¿Para qué día?</label><select class="fz-dia" style="min-width:150px;">${[0, 1, 2, 3].map(n => { const f = sumarDiasISO(hoyISO(), n); return `<option value="${f}" ${n === 1 ? 'selected' : ''}>${n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : diaCorto(f)}</option>`; }).join('')}</select></div>` : ''}
+           ${tipo === 'Sacar' && solo ? '' : `<div><label>Vence</label><input type="date" class="fz-venc" value="${tipo === 'Sacar' ? sumarDiasISO(hoyISO(), 2) : /MUZZARELLA|PREPIZZAS/.test(it.producto) ? '' : masMeses(hoyISO(), 3)}"></div>`}</div>`}
+      <div style="margin-top:10px;display:flex;gap:8px;"><button type="button" class="btn fz-ok" style="padding:7px 14px;font-size:13px;">${tipo === 'Corregir' ? 'Guardar' : tipo}</button><button type="button" class="btn secondary fz-no" style="padding:7px 14px;font-size:13px;">Cancelar</button></div></td>`;
+    ['input', 'change'].forEach(e => tr.addEventListener(e, ev => ev.stopPropagation())); // no marca la fila como "sin guardar"
+    ref.insertAdjacentElement('afterend', tr);
+    tr.querySelector('.fz-no').onclick = cerrarPanelesFriz;
+    const dia = tr.querySelector('.fz-dia'); if(dia) dia.onchange = () => { tr.querySelector('.fz-venc').value = sumarDiasISO(dia.value, 1); };
+    const todo = tr.querySelector('.fz-todo'); if(todo) todo.onclick = () => { tr.querySelector('.fz-cant').value = it.vigente; };
+    const mas = tr.querySelector('.fz-mas'); if(mas) mas.onclick = () => tr.querySelector('.fz-lotes').insertAdjacentHTML('beforeend', lote({}));
+    tr.querySelector('.fz-ok').onclick = ev => guardarFriz(it, tipo, tr, ev.target, solo);
+    tr.querySelector('.fz-cant').focus();
+  }
+  async function guardarFriz(it, tipo, tr, btn, solo){
+    const responsable = (document.getElementById('inpResponsable').value || '').trim();
+    if(!responsable){ avisar('✗ Elegí arriba quién está cargando.', 'err'); return; }
+    const datos = { action: 'moverFreezer', sector: it.sector, producto: it.producto, tipo, responsable };
+    let cantidad = 0, vencimiento = '';
+    if(tipo === 'Corregir'){
+      datos.lotes = [...tr.querySelectorAll('.friz-lote')].map(d => ({ cantidad: Number(d.querySelector('.fz-cant').value) || 0, vencimiento: d.querySelector('.fz-venc').value, elaboracion: d.dataset.elab })).filter(l => l.cantidad > 0);
+      if(datos.lotes.some(l => !l.vencimiento)){ avisar('✗ Falta el vencimiento.', 'err'); return; }
+    } else {
+      cantidad = Number(tr.querySelector('.fz-cant').value) || 0;
+      vencimiento = (tr.querySelector('.fz-venc') || {}).value || '';
+      if(!(cantidad > 0)){ avisar('✗ Poné cuánto.', 'err'); return; }
+      if(!vencimiento && !(tipo === 'Sacar' && solo)){ avisar('✗ Falta el vencimiento.', 'err'); return; }
+      Object.assign(datos, { cantidad, vencimiento, paraElDia: (tr.querySelector('.fz-dia') || {}).value || '' });
+    }
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try{
+      const r = await postJSON(datos);
+      FRIZ[it.producto] = r.item;
+      cerrarPanelesFriz();
+      pintarFriz(it.producto);
+      if(!solo && tipo !== 'Corregir'){
+        const bloqueada = !!cont.querySelector('tr[data-item] .inp-cant:disabled');
+        if(bloqueada) setTimeout(pintarTabla, 0); // la carga de hoy ya estaba enviada: se actualizó en la planilla
+        else if(document.getElementById('fechaCarga').value === hoyISO() && r.enStock !== 'Hoy'){
+          acomodarDelDia(it.producto, tipo, cantidad, vencimiento);
+          if(tipo === 'Sacar' && r.id) sacadosEnPantalla.push(r.id);
+        }
+      }
+      avisar(`✓ ${nomFriz(it)}: ${tipo === 'Frizar' ? 'frizado' : tipo === 'Sacar' ? 'sacado del freezer' : 'corregido'} · ${r.hora}`);
+    }catch(err){ avisar('✗ NO se guardó — ' + err.message, 'err'); btn.disabled = false; btn.textContent = tipo === 'Corregir' ? 'Guardar' : tipo; }
+  }
+  // la cantidad del día escrita en la pantalla acompaña el movimiento (si la carga
+  // ya está enviada o no hay nada escrito, no se toca)
+  function acomodarDelDia(nombre, tipo, cantidad, vencimiento){
+    const filas = [...cont.querySelectorAll('tr[data-item]')].filter(tr => tr.dataset.item === nombre);
+    if(!filas.length || filas[0].querySelector('.inp-cant').disabled) return;
+    const poner = (tr, v) => { const i = tr.querySelector('.inp-cant'); i.value = Math.round(v * 100) / 100; i.dispatchEvent(new Event('input', { bubbles: true })); };
+    if(tipo === 'Frizar'){
+      let falta = cantidad;
+      filas.forEach(tr => { const v = Number(tr.querySelector('.inp-cant').value) || 0; if(v > 0 && falta > 0){ const q = Math.min(v, falta); poner(tr, v - q); falta -= q; } });
+      return;
+    }
+    const igual = filas.find(tr => Number(tr.querySelector('.inp-cant').value) > 0 && tr.querySelector('.inp-venc').value === vencimiento);
+    if(igual){ poner(igual, Number(igual.querySelector('.inp-cant').value) + cantidad); return; }
+    let tr = filas.find(x => !(Number(x.querySelector('.inp-cant').value) > 0) && !x.dataset.guardado) || null;
+    if(!tr){ tr = filaProducto(nombre, true); tr.querySelector('.item-extra').textContent = '↳ del freezer'; filas[filas.length - 1].insertAdjacentElement('afterend', tr); }
+    tr.querySelector('.inp-venc').value = vencimiento;
+    poner(tr, cantidad);
   }
 
   async function pintarTabla(){
@@ -2075,16 +2554,27 @@ async function renderLocal(bloque){
     cont.className = 'loading'; cont.textContent = 'Cargando…';
     nav.innerHTML = '';
     borradosStock = [];
+    sacadosEnPantalla = [];
+    let sacados = [];
 
     let guardadosPorItem = {};
     let cierre = null;
     let responsableGuardado = '';
     document.getElementById('cartelStock').innerHTML = '';
     try{
-      const r = await fetch(`${APPS_SCRIPT_URL}?action=obtenerStockCargadoDia&local=${encodeURIComponent(local)}&fecha=${fecha}`);
+      const [r, rf] = await Promise.all([
+        fetch(`${APPS_SCRIPT_URL}?action=obtenerStockCargadoDia&local=${encodeURIComponent(local)}&fecha=${fecha}`),
+        esBloqueFabrica && SECTOR_FREEZER[local] ? fetch(`${APPS_SCRIPT_URL}?action=obtenerStockCongelado&fecha=${hoyISO()}`) : null
+      ]);
       const data = await r.json();
       if(data.error) throw new Error(data.error);
+      const friz = rf ? await rf.json() : { items: [] };
+      if(friz.error) throw new Error(friz.error);
+      if(document.getElementById('selLocal').value !== local || document.getElementById('fechaCarga').value !== fecha) return;
+      FRIZ = {};
+      friz.items.filter(i => i.sector === SECTOR_FREEZER[local]).forEach(i => { FRIZ[i.producto] = i; });
       cierre = data.cierre || null;
+      sacados = data.sacados || [];
       (data.items || []).forEach(it => {
         guardadosPorItem[it.sabor] = guardadosPorItem[it.sabor] || [];
         guardadosPorItem[it.sabor].push(it);
@@ -2112,7 +2602,7 @@ async function renderLocal(bloque){
       const sinCongelados = Object.fromEntries(Object.entries(categorias).filter(([c]) => CATEGORIAS_SOLO_CONGELADO.indexOf(normalizarCat(c)) === -1));
       const cats = local === 'Fábrica - Producción'
         ? Object.assign({}, sinCongelados, { [CATEGORIA_EXTRAS_PRODUCCION]: [NOMBRE_ROLLOS_JYQ, NOMBRE_ROLLOS_JYQ_COPETIN, NOMBRE_MOLDE_CANASTA] })
-        : categorias;
+        : Object.fromEntries(Object.entries(categorias).map(([c, l]) => [c, l.filter(n => COPETIN_YA_EN_CAJITA.indexOf(n) === -1)])); // copetín = cajita: se carga una sola vez
       Object.keys(cats).forEach((cat, i) => {
         const id = `cat-${i}`;
         const h = document.createElement('h4');
@@ -2159,6 +2649,19 @@ async function renderLocal(bloque){
       cont.appendChild(tablaDe(labelCantidad, 'Tipo de disco', TIPOS_DISCO, guardadosPorItem));
     }
 
+    // lo que vive en el freezer (copetín, toppings, masas de cookies)
+    GRUPOS_SOLO_FREEZER.forEach(g => {
+      const items = Object.values(FRIZ).filter(i => i.grupo === g);
+      if(!items.length) return;
+      const id = `cat-friz-${g}`, titulo = GRUPO_CONGELADO_TITULO[g] || g;
+      const h = document.createElement('h4'); h.className = 'cat-heading'; h.id = id; h.textContent = titulo; cont.appendChild(h);
+      cont.appendChild(tablaSoloFriz(items));
+      const a = document.createElement('a'); a.href = `#${id}`; a.textContent = titulo; nav.appendChild(a);
+    });
+
+    // lo que se sacó hoy del freezer ya viene puesto en el stock de fin de turno
+    if(!cierre) sacados.forEach(x => { acomodarDelDia(x.sabor, 'Sacar', Number(x.cantidad) || 0, x.vencimiento); sacadosEnPantalla.push(x.id); });
+
     // carga ya enviada: todo bloqueado, con Reabrir (solo la última)
     const cartel = document.getElementById('cartelStock');
     cartel.innerHTML = '';
@@ -2180,6 +2683,30 @@ async function renderLocal(bloque){
   document.getElementById('fechaCarga').onchange = pintarTabla;
   pintarResponsable('');
   pintarTabla();
+
+  // cartel con lo que no coincide. true = está bien contado; false = volver a contar
+  function mostrarDiferencias(difs){
+    cont.querySelectorAll('tr.recontar').forEach(tr => tr.classList.remove('recontar'));
+    return new Promise(listo => {
+      const n = (d, v) => d.unidad === 'kg' ? dec(v) : ent(v);
+      const f = document.createElement('div'); f.className = 'dif-fondo no-print';
+      f.innerHTML = `<div class="dif-caja" role="dialog" aria-modal="true"><h3>Volvé a contar</h3>
+        <table class="prod"><thead><tr><th>Producto</th><th class="num">Cargaste</th><th class="num">Deberías tener</th></tr></thead><tbody>
+        ${difs.map(d => `<tr><td><strong>${escHtml(d.producto)}</strong></td><td class="num">${n(d, d.cargado)} ${d.unidad}</td><td class="num"><strong>${n(d, d.ideal)} ${d.unidad}</strong></td></tr>`).join('')}</tbody></table>
+        <div class="dif-botones"><button type="button" class="btn" data-r="0">Volver a contar</button><button type="button" class="btn secondary" data-r="1">Está bien contado, enviar</button></div></div>`;
+      document.body.appendChild(f);
+      f.querySelectorAll('button').forEach(b => { b.onclick = () => {
+        f.remove();
+        if(b.dataset.r === '0'){
+          const nombres = new Set(difs.flatMap(d => d.filas));
+          const filas = [...cont.querySelectorAll('tr[data-item]')].filter(tr => nombres.has(tr.dataset.item));
+          filas.forEach(tr => tr.classList.add('recontar'));
+          if(filas[0]) filas[0].scrollIntoView({ block: 'center' });
+        }
+        listo(b.dataset.r === '1');
+      }; });
+    });
+  }
 
   // "Guardado provisorio" y "Guardar y enviar final": guardan TODAS las filas
   // completas, avisan cuáles quedaron a medio completar, y BORRAN de la
@@ -2234,6 +2761,15 @@ async function renderLocal(bloque){
     // todo en 0: no se guarda sin confirmar (una carga en 0 deja al local sin stock para el cálculo)
     if(completas.length >= 5 && completas.every(tr => Number(tr.querySelector('.inp-cant').value) === 0)
       && !confirm(`OJO: los ${completas.length} productos cargados están en 0.\n\nCon esto el sistema va a calcular que ${local} NO tiene stock y va a pedir producir y enviar de más.\n\n¿De verdad no hay nada de stock?`)) return;
+    // CIERRE DE TURNO (15/12/2026): lo contado contra lo que debería haber
+    let diferencias = [];
+    if(enviar && esBloqueFabrica && fecha === hoyISO()){
+      const b = document.getElementById('btnGuardar'), t = b.textContent;
+      b.disabled = true; b.textContent = 'Revisando…';
+      try{ diferencias = (await postJSON({ action: 'compararStock', local, fecha, items })).diferencias || []; }catch(err){ diferencias = []; } // si falla, no frena la carga
+      b.disabled = false; b.textContent = t;
+      if(diferencias.length && !(await mostrarDiferencias(diferencias))) return;
+    }
     if(enviar){
       const conDato = new Set(completas.map(tr => tr.dataset.item));
       const enBlanco = [...new Set(filas.map(tr => tr.dataset.item))].filter(n => !conDato.has(n));
@@ -2249,7 +2785,8 @@ async function renderLocal(bloque){
     const textoOriginal = btn.textContent;
     btn.disabled = true; btn.textContent = 'Guardando...';
     try{
-      const data = await postJSON({ action: 'registrarStock', local, fecha, responsable, items, borrar, enviar: !!enviar });
+      const data = await postJSON({ action: 'registrarStock', local, fecha, responsable, items, borrar, enviar: !!enviar, sacados: sacadosEnPantalla, diferencias });
+      sacadosEnPantalla = [];
       completas.forEach(marcarFilaGuardada);
       vaciadas.forEach(marcarFilaBorrada);
       borradosStock = [];
@@ -2682,7 +3219,7 @@ function pintarProduccion(data){
   // bloque "para mañana" se muestra en la pestaña Cocina
   const prepHtml = esLunesFranco(data.fecha) ? '' : bloquePrepDiaAnterior();
 
-  const tituloSector = `<h2 style="font-size:18px;margin:0 0 6px;">Producción del día — Sector Producción</h2>${htmlAvisosEspeciales(data, 'produccion')}<div id="urgentesProduccion"></div>${htmlProduccionSemanal(data, 'Producción')}`;
+  const tituloSector = `<h2 style="font-size:18px;margin:0 0 6px;">Producción del día — Sector Producción</h2>${htmlAvisosEspeciales(data, 'produccion')}${htmlSacadoFreezer(data, 'Producción')}<div id="urgentesProduccion"></div>${htmlProduccionSemanal(data, 'Producción')}`;
   setTimeout(() => pintarUrgentes('produccion', data.fecha), 0);
 
   if(filas.length === 0){
@@ -2852,6 +3389,13 @@ function htmlAvisoEnvioEspecial(pedidos, local, modo){
     <div class="ae-nota">${nota}</div></div>`;
 }
 // sectorNombre: 'Producción' | 'Postres'
+// lo que Cocina sacó del freezer y hoy está disponible (15/12/2026): rellenos
+// para Producción, preparados para Cocina
+function htmlSacadoFreezer(data, para){
+  const l = ((data && data.sacadoFreezer) || []).filter(x => x.para === para);
+  if(!l.length) return '';
+  return `<div class="sem-card"><h3>❄ Sacado del freezer — disponible</h3><table class="prod"><tbody>${l.map(x => `<tr><td><strong>${escHtml(x.producto)}</strong></td><td class="num"><strong>${dec(x.kg)} kg</strong></td><td class="num">vence ${fmtFecha(x.vence).slice(0, 5)}</td></tr>`).join('')}</tbody></table></div>`;
+}
 function htmlProduccionSemanal(data, sectorNombre){
   const items = ((data && data.semanal) || []).filter(it => it.sector === sectorNombre);
   if(!items.length) return '';
@@ -2863,8 +3407,8 @@ function htmlProduccionSemanal(data, sectorNombre){
       <td class="num">${ent(it.objetivo)}</td>
       <td class="num"><strong>${it.hacer > 0 ? ent(it.hacer) + ' ' + unidad(it) : 'no hace falta'}</strong></td></tr>`).join('');
   return `<div class="sem-card"><h3>❄ Producción semanal — ${String(data.dia || '').toLowerCase()} ${fmtFecha(data.fecha).slice(0, 5)}</h3>
-    <table class="prod"><thead><tr><th>Producto</th><th class="num">${conAyuda('Congelado', 'Lo último que se cargó en Stock congelado (sin lo vencido).')}</th><th class="num">En locales</th><th class="num">${conAyuda('Objetivo', 'Lo que piden los locales en la semana (proyección) + colchón, o el número fijo de la regla.')}</th><th class="num">Hacer hoy</th></tr></thead><tbody>${filas}</tbody></table>
-    <div class="ae-nota">Lo que se hace se congela: cargalo después en ❄ Stock congelado.</div></div>`;
+    <table class="prod"><thead><tr><th>Producto</th><th class="num">${conAyuda('Congelado', 'Lo que hay en el freezer de fábrica (sin lo vencido).')}</th><th class="num">En locales</th><th class="num">${conAyuda('Objetivo', 'Lo que piden los locales en la semana (proyección) + colchón, o el número fijo de la regla.')}</th><th class="num">Hacer hoy</th></tr></thead><tbody>${filas}</tbody></table>
+    <div class="ae-nota">Lo que se hace va al freezer: cargalo después en Registro de stock diario → ❄ Frizar.</div></div>`;
 }
 // Discos: el día ANTES de la producción semanal, discos de copetín (14/11/2026):
 // cajitas y copetín H → Copetín horno; copetín F → Copetín frito
@@ -3150,7 +3694,7 @@ function pintarCocina(data){
   const cont = document.getElementById('contenidoFabrica');
   COCINA_VISTA = { data, ollas: [] };
   const filasRelleno = data.cocina.filter(f => f.kilosDeRelleno > 0);
-  const tituloSector = `<h2 style="font-size:18px;margin:0 0 6px;">Producción del día — Sector Cocina</h2>${htmlAvisosEspeciales(data, 'cocina')}${htmlSemanalMananaCocina(data)}<div id="urgentesCocina"></div>`;
+  const tituloSector = `<h2 style="font-size:18px;margin:0 0 6px;">Producción del día — Sector Cocina</h2>${htmlAvisosEspeciales(data, 'cocina')}${htmlSacadoFreezer(data, 'Cocina')}${htmlSemanalMananaCocina(data)}<div id="urgentesCocina"></div>`;
   setTimeout(() => pintarUrgentes('cocina', data.fecha), 0);
   const bloqueDips = tablaSimpleCocina(data, 'Dips', 'Salsas para dips (dips a reponer, en unidades)');
   const prepLunes = esLunesFranco(data.fecha) ? bloquePrepDiaAnterior() : '';
