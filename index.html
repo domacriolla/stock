@@ -2295,6 +2295,7 @@ function opcionesProductos(d, pr, soloClas){
 }
 function htmlAgregarProducto(d, conPrecio, pr){
   return `<div class="inv-fila" style="margin-top:0;"><div><label>Clasificación</label><select id="agClas"><option value="">Todas</option>${[...new Set(d.productos.map(p => p.clasificacion))].map(c => `<option>${escHtml(c)}</option>`).join('')}</select></div><div style="grid-column:span 2;"><label>Producto</label><select id="agProd">${opcionesProductos(d, pr)}</select></div>
+    ${conPrecio ? '<div id="agStock" aria-live="polite" style="grid-column:1/-1 !important;font-size:15px;display:none;"></div>' : ''}
     <div id="agObsW" style="display:none;"><label id="agObsL">Marca</label><input type="text" id="agObs" list="agObsOp" autocomplete="off"><datalist id="agObsOp"></datalist></div>
     <div><label>Presentación</label><select id="agPres">${d.presentaciones.map(p => `<option>${p}</option>`).join('')}</select></div>
     <div><label>Cantidad</label><input type="text" id="agCant" inputmode="decimal"></div>
@@ -2303,7 +2304,7 @@ function htmlAgregarProducto(d, conPrecio, pr){
     ${conPrecio ? '<p id="agNota" class="gris-txt" style="margin:8px 0 0;font-size:13px;"></p>' : ''}
     <div class="actions"><button type="button" class="btn secondary" id="agOk">+ Agregar producto</button></div>`;
 }
-function conectarAgregarProducto(d, alAgregar, conPrecio, prov){
+function conectarAgregarProducto(d, alAgregar, conPrecio, prov, alElegir){
   const $ = id => document.getElementById(id), prod = () => d.productos.find(p => p.producto === $('agProd').value);
   const opcionesPor = () => {
     if(!conPrecio) return;
@@ -2322,6 +2323,7 @@ function conectarAgregarProducto(d, alAgregar, conPrecio, prov){
     if(u){ $('agPres').value = u.presentacion; $('agTrae').value = String(u.trae).replace('.', ','); }
     $('agObs').value = ''; $('agObsW').style.display = pide ? '' : 'none'; $('agObsL').textContent = pide || ''; $('agObsOp').innerHTML = pide ? p.opciones.map(o => `<option value="${escHtml(o)}">`).join('') : '';
     ver();
+    if(alElegir) alElegir(p ? p.producto : '');
     const up = conPrecio && p && d.ultimoPrecio[p.producto]; if(up && [...$('agPor').options].some(o => o.value === up.por)) $('agPor').value = up.por;
   };
   $('agClas').onchange = () => { const antes = $('agProd').value; $('agProd').innerHTML = opcionesProductos(d, prov ? prov() : null, $('agClas').value); $('agProd').value = antes; if($('agProd').selectedIndex < 0){ $('agProd').value = ''; $('agProd').onchange(); } };
@@ -2347,7 +2349,11 @@ async function renderCompras(){
   let d, emp; try{ [d, emp] = await Promise.all([leerCompras(true), obtenerEmpleados()]); }catch(err){ const c = document.getElementById('coCont'); if(c){ c.className = ''; c.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
   const cont = document.getElementById('coCont'); if(!cont) return; cont.className = '';
   const f = { quien: '', prov: '', llega: '', desde: '', hasta: '', nota: '', items: [] }, $ = id => document.getElementById(id);
-  let ver = 'nueva', filtro = '';
+  let ver = 'nueva', filtro = '', alc = null;
+  // el stock se pide aparte para no demorar la pantalla
+  const verStock = () => { const x = $('agStock'); if(!x) return; const h = htmlStockCompra(alc, $('agProd').value); x.innerHTML = h; x.style.display = h ? '' : 'none'; };
+  const leerStock = () => fetch(`${APPS_SCRIPT_URL}?action=obtenerAbastecimiento&fecha=${hoyISO()}`).then(x => x.json()).then(x => { alc = x; }).catch(() => { alc = { error: true }; }).then(verStock);
+  leerStock();
   if(COMPRA_SUGERIDA){ f.prov = COMPRA_SUGERIDA.prov; f.items = COMPRA_SUGERIDA.items; COMPRA_SUGERIDA = null; }
   const importe = i => i.precio === '' || i.precio == null ? null : i.precio * (i.precioPor === i.unidad ? i.cantidad * i.trae : i.cantidad);
   const suma = l => l.reduce((a, i) => a + (importe(i) || 0), 0), sinPrecio = l => l.filter(i => importe(i) === null).length;
@@ -2386,7 +2392,7 @@ async function renderCompras(){
       <div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Falta llegar</th><th class="num">Total</th><th class="num">Importe</th></tr></thead><tbody>${p.items.map(i => `<tr><td>${conMarca(i)}</td><td>${textoPres(i)}${i.llegado ? `<div class="gris-txt" style="font-size:12px;">ya llegó ${dec(i.llegado)}</div>` : ''}</td><td class="num">${dec(i.total)} ${escHtml(i.unidad)}</td><td class="num">${i.importe === null ? '—' : pesos(i.importe)}</td></tr>`).join('')}</tbody></table></div><p style="margin:10px 0 0;">Total: <strong>${txtTotal(p.items)}</strong> <span class="gris-txt">· cargó ${escHtml(p.por)} el ${fmtFecha(p.fecha).slice(0, 5)}</span></p></div>`).join('') : '<div class="empty">No hay compras pendientes.</div>'; };
   const htmlRec = () => { const l = d.recibidas.filter(r => r.cantidad > 0 && (!filtro || r.proveedor === filtro)); return l.length ? `<div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Fecha</th><th>Proveedor</th><th>Producto</th><th>Llegó</th><th class="num">Precio</th><th class="num">Importe</th><th>Recibió</th><th></th></tr></thead><tbody>${l.map(r => `<tr><td>${fmtFecha(r.fecha).slice(0, 5)} ${r.hora}</td><td>${escHtml(r.proveedor)}${r.remito ? `<div class="gris-txt" style="font-size:12px;">${escHtml(r.remito)}</div>` : ''}</td><td><strong>${conMarca(r)}</strong></td><td>${textoPres(r)}</td><td class="num">${r.precio === null ? '<span class="mal-txt">falta</span>' : `${pesos(r.precio)}<div class="gris-txt" style="font-size:12px;">por ${escHtml(r.precioPor)}</div>`}</td><td class="num">${r.importe === null ? '—' : pesos(r.importe)}</td><td style="font-size:12.5px;">${escHtml(r.responsable)}</td><td style="white-space:nowrap;"><button type="button" class="btn secondary" data-pr="${r.id}">Precio</button> <button type="button" class="btn secondary" data-ar="${r.id}">Anular</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Todavía no se recibió nada.</div>'; };
   const htmlRech = () => { const l = d.recibidas.filter(r => r.rechazado > 0 && (!filtro || r.proveedor === filtro)); return l.length ? `<div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Fecha</th><th>Proveedor</th><th>Producto</th><th class="num">Se rechazó</th><th>Motivo</th><th>Recibió</th></tr></thead><tbody>${l.map(r => `<tr><td>${fmtFecha(r.fecha).slice(0, 5)}</td><td>${escHtml(r.proveedor)}</td><td><strong>${conMarca(r)}</strong></td><td class="num">${dec(r.rechazado)} ${escHtml(r.presentacion === 'Unidad' ? r.unidad : r.presentacion.toLowerCase())}${r.cantidad > 0 ? '<div class="gris-txt" style="font-size:12px;">una parte</div>' : '<div class="gris-txt" style="font-size:12px;">todo</div>'}</td><td>${escHtml(r.motivo)}</td><td style="font-size:12.5px;">${escHtml(r.responsable)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No hay rechazos.</div>'; };
-  const recargar = async () => { d = await leerCompras(true); pintar(); };
+  const recargar = async () => { d = await leerCompras(true); pintar(); leerStock(); };
   const pintar = () => {
     const tab = (v, t) => `<button type="button" class="btn ${ver === v ? '' : 'secondary'}" data-ver="${v}">${t}</button>`;
     cont.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;">${tab('nueva', '+ Nueva compra')}${tab('pend', `Pendientes (${d.pendientes.length})`)}${tab('rec', 'Recibidas')}${tab('rech', 'Rechazadas')}${tab('prov', 'Proveedores')}</div>
@@ -2401,7 +2407,7 @@ async function renderCompras(){
     cont.querySelectorAll('[data-pr]').forEach(b => { b.onclick = () => pedirPrecio(d.recibidas.find(r => r.id === b.dataset.pr), recargar); });
     if(ver !== 'nueva') return;
     $('coProv').onchange = e => { const p = provDe(e.target.value), antes = $('agProd').value; $('coInfo').innerHTML = htmlInfo(p); $('agProd').innerHTML = opcionesProductos(d, p, $('agClas').value); $('agProd').value = antes; };
-    conectarAgregarProducto(d, it => { tomar(); f.items.push(it); pintar(); }, true, () => provDe($('coProv').value));
+    conectarAgregarProducto(d, it => { tomar(); f.items.push(it); pintar(); }, true, () => provDe($('coProv').value), verStock);
     cont.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { tomar(); f.items.splice(Number(b.dataset.x), 1); pintar(); }; });
     $('npOk').onclick = async () => { const n = $('npNombre').value.trim(); tomar(); try{ await postJSON({ action: 'agregarProductoInventario', fecha: hoyISO(), producto: n, clasificacion: $('npClas').value, unidad: $('npUni').value }); avisar(`✓ ${n}: ya está en la lista.`); await recargar(); $('agProd').value = n; $('agProd').onchange(); }catch(err){ avisar('✗ ' + err.message, 'err'); } };
     if($('coOk')) $('coOk').onclick = async () => { tomar(); const b = $('coOk'); b.disabled = true; try{ await postJSON({ action: 'guardarCompra', fecha: hoyISO(), responsable: f.quien, proveedor: f.prov, llega: f.llega, desde: f.desde, hasta: f.hasta, nota: f.nota, items: f.items }); avisar('✓ Compra guardada.'); Object.assign(f, { prov: '', llega: '', desde: '', hasta: '', nota: '', items: [] }); ver = 'pend'; await recargar(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); } };
@@ -2420,6 +2426,33 @@ function pedirPrecio(r, listo){
 // ---------- ¿HASTA CUÁNDO ALCANZA? (16/12/2026, Carolina): lo contado − lo usado,
 // contra lo que se va a usar según la venta proyectada y las fichas técnicas
 let COMPRA_SUGERIDA = null;
+const diaCortoAlc = f => { const x = new Date(f + 'T12:00:00'); return ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][x.getDay()] + ' ' + fmtFecha(f).slice(0, 5); };
+function calcularAlcance(d, i, diasCompra, colchon){
+  const prom = (d.dias.length ? i.uso.reduce((a, x) => a + x, 0) / d.dias.length : 0), otro = i.otro / 7, uso = n => (n < d.dias.length ? i.uso[n] : prom) + otro; // después de la proyección, el promedio
+  const r = { semana: 0, hasta: '', dias: 0, comprar: 0 };
+  for(let n = 0; n < 7; n++) r.semana += uso(n);
+  if(!(r.semana > 0) && !(prom > 0)) return Object.assign(r, { sinUso: true });
+  let q = i.hay, n = 0; while(n < 120 && q - uso(n) >= -0.0001){ q -= uso(n); n++; }
+  r.dias = n; r.hasta = n >= 120 ? 'mas' : n ? sumarDiasISO(d.fecha, n) : 'no';
+  const D = Math.max(1, Number(diasCompra) || 7); let nec = 0; for(let k = 0; k < D; k++) nec += uso(k);
+  nec *= 1 + (Number(colchon) || 0) / 100;
+  const f = nec - i.hay - (i.viene ? i.viene.cantidad : 0);
+  r.comprar = f > 0.005 ? (i.trae ? Math.ceil(f / i.trae.trae - 0.001) : ['kg', 'L'].indexOf(i.unidad) !== -1 ? Math.ceil(f * 10) / 10 : Math.ceil(f)) : 0;
+  r.enPres = !!i.trae; return r;
+}
+// si falta un dato de las fichas no se inventa una fecha: total = no se puede
+// calcular; parte = falta sumar los toppings
+function datoQueFalta(d, i){ const f = d.faltan.filter(x => x.producto === i.producto); return !f.length ? '' : f.some(x => x.modo === 'trae' || x.ingrediente.indexOf('TOPPING') !== 0) ? 'total' : 'parte'; }
+// Compras: lo que hay en fábrica del producto elegido y hasta cuándo alcanza
+function htmlStockCompra(d, producto){
+  if(!producto) return '';
+  if(!d) return '<span class="gris-txt">Buscando el stock…</span>';
+  const i = d.items && d.items.find(x => x.producto === producto); if(!i) return d.error ? '<span class="gris-txt">No se pudo ver el stock.</span>' : '';
+  if(!i.contadoEl) return 'En fábrica: <strong>sin contar todavía</strong>';
+  const c = calcularAlcance(d, i, 7, 0), f = datoQueFalta(d, i), hay = `En fábrica: <strong>${dec(i.hay)} ${escHtml(i.unidad)}</strong>`;
+  if(f === 'total' || c.sinUso) return `${hay} &nbsp;·&nbsp; <span class="gris-txt">${f ? 'falta un dato para saber hasta cuándo alcanza' : 'sin consumo cargado para saber hasta cuándo alcanza'}</span>`;
+  return `${hay} &nbsp;·&nbsp; ${c.hasta === 'no' ? '<strong class="mal-txt">No alcanza para hoy</strong>' : c.hasta === 'mas' ? 'Alcanza para <strong>más de 4 meses</strong>' : `Alcanza hasta el <strong class="${c.dias < 3 ? 'mal-txt' : ''}">${diaCortoAlc(c.hasta)}</strong>`}`;
+}
 const ALC_UI = { prov: '', clas: '', busca: '', dias: '7', colchon: '10', todo: false };
 async function renderAbastecimiento(){
   if(!inventarioHabilitado()){ irA('home'); return; }
@@ -2429,23 +2462,7 @@ async function renderAbastecimiento(){
   try{ await leer(); }catch(err){ if(document.body.contains(cont)){ cont.className = ''; cont.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
   if(!document.body.contains(cont)) return;
   cont.className = '';
-  const diaCorto = f => { const x = new Date(f + 'T12:00:00'); return ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][x.getDay()] + ' ' + fmtFecha(f).slice(0, 5); };
-  const calcular = i => {
-    const prom = (d.dias.length ? i.uso.reduce((a, x) => a + x, 0) / d.dias.length : 0), otro = i.otro / 7, uso = n => (n < d.dias.length ? i.uso[n] : prom) + otro; // después de la proyección, el promedio
-    const r = { semana: 0, hasta: '', dias: 0, comprar: 0 };
-    for(let n = 0; n < 7; n++) r.semana += uso(n);
-    if(!(r.semana > 0) && !(prom > 0)) return Object.assign(r, { sinUso: true });
-    let q = i.hay, n = 0; while(n < 120 && q - uso(n) >= -0.0001){ q -= uso(n); n++; }
-    r.dias = n; r.hasta = n >= 120 ? 'mas' : n ? sumarDiasISO(d.fecha, n) : 'no';
-    const D = Math.max(1, Number(ALC_UI.dias) || 7); let nec = 0; for(let k = 0; k < D; k++) nec += uso(k);
-    nec *= 1 + (Number(ALC_UI.colchon) || 0) / 100;
-    const f = nec - i.hay - (i.viene ? i.viene.cantidad : 0);
-    r.comprar = f > 0.005 ? (i.trae ? Math.ceil(f / i.trae.trae - 0.001) : ['kg', 'L'].indexOf(i.unidad) !== -1 ? Math.ceil(f * 10) / 10 : Math.ceil(f)) : 0;
-    r.enPres = !!i.trae; return r;
-  };
-  // si falta un dato de las fichas no se inventa una fecha: total = no se puede
-  // calcular; parte = falta sumar los toppings
-  const falta = i => { const f = d.faltan.filter(x => x.producto === i.producto); return !f.length ? '' : f.some(x => x.modo === 'trae' || x.ingrediente.indexOf('TOPPING') !== 0) ? 'total' : 'parte'; };
+  const diaCorto = diaCortoAlc, calcular = i => calcularAlcance(d, i, ALC_UI.dias, ALC_UI.colchon), falta = i => datoQueFalta(d, i);
   const filtrados = () => { const q = normalizarFicha(ALC_UI.busca); return d.items.map(i => { const x = Object.assign({ c: calcular(i), f: falta(i) }, i); if(x.f === 'total' || (x.f && x.c.sinUso)){ x.f = 'total'; x.c = { sinUso: true, dias: 0, comprar: 0 }; } return x; }).filter(i => (!ALC_UI.prov || i.proveedores.indexOf(ALC_UI.prov) !== -1) && (!ALC_UI.clas || i.clasificacion === ALC_UI.clas) && (!q || normalizarFicha(i.producto).indexOf(q) !== -1) && (ALC_UI.todo || q || i.f || !i.c.sinUso)); };
   const pintarTabla = () => {
     const l = filtrados().sort((a, b) => (a.c.sinUso ? 1 : 0) - (b.c.sinUso ? 1 : 0) || (a.contadoEl ? 0 : 1) - (b.contadoEl ? 0 : 1) || a.c.dias - b.c.dias || a.producto.localeCompare(b.producto));
