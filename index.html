@@ -352,6 +352,15 @@
   .tabla-congelados td.cong-ultima{font-size:12.5px;min-width:130px;}
   .tabla-congelados tr.cong-cambio td{background:#fdf3d6;}
   .tabla-congelados .cong-antes{font-size:11px;color:#8a5a00;font-weight:600;}
+  .rt-cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px;} .rt-cab input,.rt-cab select{width:auto;} .rt-est{border-radius:16px;padding:5px 12px;font-size:13.5px;font-weight:600;background:#eee6d8;} .rt-est.cont{background:#fdeccd;} .rt-est.ok{background:#dfeedd;} .rt-senal{font-size:13px;color:var(--ink-soft);} .rt-senal.mal{color:var(--alert);font-weight:600;}
+  .rt-linea{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:0 0 14px;} .rt-linea div{background:#fff;border:1px solid var(--line);border-top:4px solid #cfc6b6;border-radius:8px;padding:7px 10px;} .rt-linea div.ok{border-top-color:#3f8a4f;} .rt-linea span{display:block;font-size:12px;color:var(--ink-soft);} .rt-linea strong{font-size:14.5px;font-variant-numeric:tabular-nums;}
+  .rt-pasos{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0;} .rt-pasos button{font-family:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;} .rt-pasos button.ok{color:#2f6b3d;} .rt-pasos button.activo{background:var(--crust);border-color:var(--crust);color:#fff;}
+  .rt-paso{display:none;} .rt-paso.activo{display:block;} .rt-paso h3{margin:0 0 8px;font-size:18px;} .rt-cuenta{font-size:13px;font-weight:400;margin-left:8px;font-family:'Poppins',sans-serif;} .rt-num{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#d88f31;color:#fff;font-weight:700;font-size:15px;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;}
+  .rt-tilde{display:flex;gap:12px;align-items:center;text-align:left;font-family:inherit;font-size:15px;color:var(--ink);background:none;border:none;padding:9px 0;min-height:44px;cursor:pointer;width:100%;} .rt-tilde[disabled]{cursor:default;opacity:1;} .rt-tilde em{font-style:normal;color:var(--ink-soft);font-size:13.5px;} .rt-caja{flex:none;width:28px;height:28px;border:2px solid #9c8a75;border-radius:7px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;} .rt-tilde.on .rt-caja{background:#3f8a4f;border-color:#3f8a4f;}
+  .rt-item{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);} .rt-item:last-child{border-bottom:none;} .rt-txt{flex:1;padding:10px 0;} .rt-dato{display:flex;align-items:center;gap:6px;} .rt-dato input{width:96px;} .rt-grupo{border-bottom:1px solid var(--line);padding:2px 0 10px;} .rt-grupo.ok{opacity:.72;} .rt-det{display:block;margin-left:40px;font-size:13.5px;line-height:1.55;color:var(--ink-soft);} .rt-det b{color:var(--ink);} .rt-det i{font-style:normal;font-size:12px;}
+  .rt-orden{display:flex;gap:12px;align-items:center;padding:7px 0;} .rt-sub{margin:16px 0 6px;font-size:14px;} .rt-bulto{display:grid;grid-template-columns:70px 1fr 1.3fr 1fr auto;gap:8px;margin:0 0 8px;} .rt-bulto > *{min-width:0;width:100%;} .rt-grande{font-size:17px;padding:16px 26px;} .rt-hora{display:inline-flex;gap:10px;align-items:center;font-size:17px;} .rt-x{border:none;background:none;color:var(--alert);font-size:17px;cursor:pointer;padding:8px;} .rt-aviso{background:#fdf0d5;border:1px solid #ecd9a6;color:#7a4f00;border-radius:8px;padding:9px 12px;font-size:14px;margin:8px 0;} .rt-esp{background:#f3ecf7;border-radius:8px;padding:9px 12px;font-size:14px;margin:8px 0;} .rt-retira{background:#faead3;}
+  @media(max-width:600px){.rt-bulto{grid-template-columns:64px 1fr auto;} .rt-bulto select:nth-of-type(2){grid-column:1 / 3;} .rt-bulto select:nth-of-type(3){grid-column:3;min-width:104px;} .rt-bulto button{grid-row:1;grid-column:3;}}
+  @media print{.rt-ent .rt-det{display:none;} .rt-grupo{padding:0 0 2px;} .rt-item input,.rt-paso select,.rt-paso input{padding:1px 4px;font-size:11px;min-height:0;} .rt-orden{padding:1px 0;} .rt-item{font-size:11px;} .rt-txt{padding:2px 0;} .rt-paso{display:block !important;} .rt-paso .inv-caja{break-inside:avoid;padding:6px 8px;margin:4px 0;} .rt-tilde{padding:2px 0;min-height:0;font-size:11px;} .rt-caja{width:13px;height:13px;border-width:1px;font-size:10px;} .rt-tilde.on .rt-caja{color:#000;background:#fff;} .rt-det{font-size:10px;margin-left:25px;} .rt-paso h2{font-size:14px;margin:8px 0 2px;} .rt-paso h2.solo-print{display:block;} .rt-paso h3{font-size:12px;} .rt-grande{background:none !important;color:#000 !important;border:none;font-size:12px;padding:0;} .rt-grande::after{content:' ____:____';}}
   .pv-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px;margin:12px 0 0;font-size:14px;} .pv-datos span{display:block;font-size:12px;color:var(--ink-soft);} .pv-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;} .pv-chip{font-family:inherit;font-size:13.5px;color:var(--ink);background:#f6f0e4;border:1px solid var(--line);border-radius:18px;padding:8px 12px;cursor:pointer;}
   .inv-lugares{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;} .inv-lugar{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;font-family:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-left:6px solid #cfc6b6;border-radius:10px;padding:12px 14px;min-height:60px;cursor:pointer;} .inv-lugar span{font-size:13px;color:var(--ink-soft);} .inv-lugar.cont{border-left-color:#d9952b;background:#fff8ea;} .inv-lugar.ok{border-left-color:#3f8a4f;background:#f0f7ee;} .inv-lugar.rec{border-left-color:var(--alert);background:#fdf0ec;}
   .inv-caja{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;}
@@ -1134,6 +1143,7 @@ function irA(pantalla){
   if(pantalla === 'planificacion') renderPlanificacion();
   if(pantalla === 'tiempos') renderTiempos();
   if(pantalla === 'envios') renderEnvios();
+  if(pantalla === 'hojaRuta') renderHojaRuta();
   if(pantalla === 'recepcion') renderRecepcion();
   if(pantalla === 'bajasLocal') renderBajasLocal();
   if(pantalla === 'desperdiciosLocal') renderDesperdiciosLocal();
@@ -1502,6 +1512,7 @@ function renderHome(){
       <div class="home-sub"><span class="num-paso">3</span>Despacho</div>
       <div class="home-grid">
         ${tarjetaHome('envios', '🚚 Envío diario', 'Empanadas, dips, postres, huevos y toppings: cuánto mandarle hoy a cada local.')}
+        ${tarjetaHome('hojaRuta', '🗺️ Hoja de ruta', 'Reparto: revisión del vehículo, carga y entrega en cada local, con horarios.')}
         ${tarjetaHome('despachoIngredientes', '🥫 Ingredientes', 'Preparar los pedidos de ingredientes de los locales (lunes y jueves).', false, { idNum: 'numHomeIng' })}
         ${tarjetaHome('despachoInsumos', '📦 Insumos', 'Preparar los pedidos de insumos de los locales (miércoles).', false, { idNum: 'numHomeIns' })}
       </div>
@@ -2110,6 +2121,160 @@ async function renderInventario(){
     const caja = $('invLugares'); if(caja){ caja.innerHTML = htmlLugares(); conectarLugares(); }
   }, 20000);
 }
+/* ---------------------------------------------------------------------
+   HOJA DE RUTA (16/12/2026, Carolina; sobre el prototipo del 30/11). Se arma
+   sola con los envíos del día. La usa el reparto en su tablet, paso a paso:
+   Preparar → Cargar → cada local → Volver. Todo queda guardado al tocarlo;
+   sin señal queda en la tablet y se manda solo cuando vuelve.
+   --------------------------------------------------------------------- */
+const RT_NOMBRE = l => NOMBRE_LOCAL_VISTA[l] || l;
+async function renderHojaRuta(fechaIni){
+  const $ = id => document.getElementById(id);
+  let fecha = fechaIni || hoyISO(), nro = 1, d = null, ped = {}, emp = [], paso = '', E = {}, reloj = null;
+  const sec = normSector(DISPOSITIVO.sector);
+  let editar = !DISPOSITIVO.codigo || sec === 'reparto' || sec === 'despacho' || sec === 'todos' || sec === '';
+  app.innerHTML = `<button class="back no-print" onclick="irA('home')">← Volver</button>
+    <header class="top"><h1>Hoja de ruta</h1></header><div id="rtCont" class="loading">Cargando…</div>`;
+  const cont = $('rtCont');
+  // ---- guardado: se junta lo tocado y se manda; si falla, queda en la tablet
+  const clave = () => `domaRuta:${fecha}|${nro}`;
+  let cola = {}, enviando = false, espera = null, fallo = false;
+  const leerCola = () => { try{ cola = JSON.parse(localStorage.getItem(clave()) || '{}'); }catch(e){ cola = {}; } };
+  const guardarCola = () => { try{ if(Object.keys(cola).length) localStorage.setItem(clave(), JSON.stringify(cola)); else localStorage.removeItem(clave()); }catch(e){} };
+  const senal = () => { const s = $('rtSenal'); if(!s) return; const n = Object.keys(cola).length; s.textContent = !n ? '✓ Guardado' : fallo ? 'Sin señal: queda guardado en la tablet' : 'Guardando…'; s.className = 'rt-senal no-print' + (n && fallo ? ' mal' : ''); };
+  const mandar = async () => {
+    if(enviando || !Object.keys(cola).length) return;
+    enviando = true; senal(); const lote = Object.assign({}, cola), f = fecha, n = nro;
+    try{
+      await postJSON({ action: 'guardarHojaRuta', fecha: f, nro: n, cambios: lote });
+      if(f === fecha && n === nro) Object.keys(lote).forEach(k => { if(JSON.stringify(cola[k]) === JSON.stringify(lote[k])) delete cola[k]; });
+      guardarCola(); enviando = false; fallo = false; senal(); if(Object.keys(cola).length) programar(300);
+    }catch(err){ enviando = false; fallo = true; senal(); programar(8000); }
+  };
+  const programar = ms => { clearTimeout(espera); espera = setTimeout(mandar, ms); };
+  const poner = (k, v, sinPintar) => { if(v === '' || v === false || v == null){ delete E[k]; cola[k] = null; } else { E[k] = v; cola[k] = v; } guardarCola(); senal(); programar(900); if(!sinPintar) pintar(); };
+  const aplicarCola = () => { E = Object.assign({}, d.datos); Object.keys(cola).forEach(k => { if(cola[k] === null) delete E[k]; else E[k] = cola[k]; }); };
+  // ---- datos
+  const orden = () => { const o = String(E.orden || '').split('|').filter(l => d.envios[l]); return E.orden !== undefined ? o : d.propuesto; };
+  const cantTxt = i => /^TOPPING MUZZARELLA$/.test(i.sabor) ? `${ent(i.cantidad)} porc. (${dec(i.cantidad * 0.25)} kg)` : i.sabor === 'SALSA FILETTO' ? `${dec(i.cantidad)} L` : `${dec(i.cantidad)}`;
+  const gruposDe = l => {
+    const g = d.envios[l].grupos.map(x => ({ id: x.id, nombre: x.nombre, bandejas: x.bandejas, total: x.id === 'TOPPINGS' ? x.items.length : x.total, unidad: x.id === 'TOPPINGS' ? 'productos' : '', items: x.items.map(i => ({ t: i.sabor.replace(/^TOPPING /, '').replace(/ COPETIN$/, ''), c: cantTxt(i), b: i.bandejas })) }));
+    (ped[l] || []).forEach(p => g.push({ id: p.tipo, nombre: p.tipo === 'INGREDIENTES' ? 'Ingredientes' : 'Insumos', bandejas: 0, total: p.items.length, unidad: 'productos', items: p.items.map(i => ({ t: i.nombre, c: i.cantidad })), armando: p.armando }));
+    g.forEach(x => { x.firma = x.items.map(i => i.t + i.c).join('|'); let h = 0; for(let i = 0; i < x.firma.length; i++) h = (h * 31 + x.firma.charCodeAt(i)) | 0; x.firma = String(h); }); // si cambia el envío, el tilde se cae
+    return g;
+  };
+  const tildado = (k, g) => E[k] === g.firma, cambio = (k, g) => E[k] !== undefined && E[k] !== g.firma;
+  const bultosDe = l => { if(E['b.' + l]) return E['b.' + l]; const b = d.envios[l].grupos.reduce((a, g) => a + g.bandejas, 0); return b ? [['Bandeja', 'Empanadas', String(b), 'Camión']] : []; };
+  const lista = n => d.listas.filter(x => x.lista === n);
+  const traspasos = () => d.traspasos.filter(t => nro === 1);
+  const cerrada = () => !!E.vuelta, solo = () => !editar || cerrada();
+  const dis = () => solo() ? 'disabled' : '';
+  // ---- pedazos de pantalla
+  const tilde = (k, on, texto, extra) => `<button type="button" class="rt-tilde ${on ? 'on' : ''}" data-t="${escHtml(k)}" ${extra || ''} ${dis()} aria-pressed="${on}"><span class="rt-caja">${on ? '✓' : ''}</span>${texto ? `<span>${texto}</span>` : ''}</button>`;
+  const checks = (n, pre) => `<div class="rt-lista">${lista(n).map(x => { const k = pre + '.' + x.item; return `<div class="rt-item">${x.dato ? `<span class="rt-txt">${escHtml(x.item)}</span><span class="rt-dato"><input type="text" inputmode="${x.dato === 'texto' ? 'text' : 'decimal'}" data-v="${escHtml(k)}" value="${escHtml(E[k] || '')}" ${dis()} aria-label="${escHtml(x.item)}">${x.dato === 'texto' ? '' : escHtml(x.dato)}</span>` : tilde(k, !!E[k], escHtml(x.item))}</div>`; }).join('')}</div>`;
+  const faltan = (n, pre) => lista(n).filter(x => !E[pre + '.' + x.item]).length;
+  const selEmp = (k, etq) => `<div><label>${etq}</label><select data-v="${k}" ${dis()}>${opcionesEmpleadosSeleccion(emp, E[k] || '')}</select></div>`;
+  const horaBtn = (k, txt) => E[k] ? `<span class="rt-hora"><span>${txt}</span><strong>${E[k]}</strong>${solo() ? '' : `<button type="button" class="rt-x no-print" data-borra="${k}" aria-label="Borrar hora">✕</button>`}</span>` : `<button type="button" class="btn rt-grande" data-h="${k}" ${dis()}>${txt}</button>`;
+  const detalle = g => `<span class="rt-det">${g.items.map(i => `${escHtml(i.t)} <b>${escHtml(i.c)}</b>${i.b ? ` <i>(${i.b} b.)</i>` : ''}`).join(' · ')}</span>`;
+  const filaGrupo = (l, g, pre) => { const k = `${pre}.${l}.${g.id}`; return `<div class="rt-grupo ${pre === 'e' ? 'rt-ent' : ''} ${tildado(k, g) ? 'ok' : ''}">${tilde(k, tildado(k, g), `<strong>${escHtml(g.nombre)}</strong> <em>${g.unidad ? `${g.total} ${g.unidad}` : `${dec(g.total)}${g.bandejas ? ` un. · ${g.bandejas} bandejas` : ''}`}</em>${g.armando ? ' <span class="mal-txt">todavía lo están preparando</span>' : ''}${cambio(k, g) ? ' <span class="mal-txt">cambió: volvé a controlar</span>' : ''}`, `data-f="${g.firma}"`)}${detalle(g)}</div>`; };
+  const tarjetaTras = t => `${RT_NOMBRE(t.origen)} → ${RT_NOMBRE(t.destino)}: ${t.items.map(i => `${escHtml(i.sabor)} <b>${dec(i.cantidad)}</b>`).join(' · ')}`;
+  const htmlBultos = l => { const b = bultosDe(l), op = (n, v) => [...new Set(lista(n).map(x => x.item).concat(v || []))].map(o => `<option ${o === v ? 'selected' : ''}>${escHtml(o)}</option>`).join('');
+    return `<h4 class="rt-sub">Bultos</h4><div class="rt-bultos">${b.map((x, i) => `<div class="rt-bulto"><input type="text" inputmode="numeric" data-b="${l}|${i}|2" value="${escHtml(x[2])}" placeholder="Cant." aria-label="Cantidad" ${dis()}><select data-b="${l}|${i}|0" aria-label="Bulto" ${dis()}>${op('Bultos', x[0])}</select><select data-b="${l}|${i}|1" aria-label="Contenido" ${dis()}>${op('Contenidos', x[1])}</select><select data-b="${l}|${i}|3" aria-label="Vehículo" ${dis()}>${['Camión', 'Camioneta'].map(o => `<option ${o === x[3] ? 'selected' : ''}>${o}</option>`).join('')}</select>${solo() ? '' : `<button type="button" class="btn secondary no-print" data-bq="${l}|${i}" aria-label="Quitar">✕</button>`}</div>`).join('') || '<span class="gris-txt">Sin bultos.</span>'}</div>${solo() ? '' : `<button type="button" class="btn secondary no-print" data-ba="${l}">+ Bulto</button>`}`; };
+  const avisoEnvio = l => d.envios[l].cierre ? '' : `<p class="rt-aviso">Despacho todavía no envió lo de ${RT_NOMBRE(l)}${d.envios[l].grupos.length ? ': puede cambiar' : ''}.</p>`;
+  const especiales = l => d.especiales.filter(p => p.local === l);
+  const htmlEsp = l => especiales(l).length ? `<p class="rt-esp"><strong>Pedido especial</strong> (ya incluido): ${especiales(l).map(p => `${escHtml(p.producto)} <b>${dec(p.cantidad)}</b>${p.hora ? ` para las ${escHtml(p.hora)}` : ''}`).join(' · ')}</p>` : '';
+  // ---- pasos
+  const listos = l => { const g = gruposDe(l); return { car: g.filter(x => tildado(`c.${l}.${x.id}`, x)).length, ent: g.filter(x => tildado(`e.${l}.${x.id}`, x)).length, n: g.length }; };
+  const pasoPreparar = () => `
+    <div class="inv-caja"><h3>Quiénes van</h3><div class="inv-fila" style="margin-top:6px;">${selEmp('chofer', 'Chofer')}${selEmp('acompanante', 'Acompañante')}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">${tilde('camion', !!E.camion, 'Camión')}${tilde('camioneta', !!E.camioneta, 'Camioneta')}</div></div>
+    <div class="inv-caja"><h3>Orden de visita</h3>${orden().map((l, i, a) => `<div class="rt-orden"><span class="rt-num">${i + 1}</span><strong>${RT_NOMBRE(l)}</strong>${solo() ? '' : `<span class="no-print" style="margin-left:auto;display:flex;gap:6px;"><button type="button" class="btn secondary" data-o="${i}|-1" ${i ? '' : 'disabled'} aria-label="Subir">▲</button><button type="button" class="btn secondary" data-o="${i}|1" ${i < a.length - 1 ? '' : 'disabled'} aria-label="Bajar">▼</button><button type="button" class="btn secondary" data-os="${l}">No va</button></span>`}</div>`).join('')}
+      ${solo() ? '' : d.locales.filter(l => orden().indexOf(l) === -1).map(l => `<button type="button" class="btn secondary no-print" data-oa="${l}" style="margin-right:8px;">+ ${RT_NOMBRE(l)}</button>`).join('')}
+      ${traspasos().filter(t => orden().indexOf(t.origen) > orden().indexOf(t.destino) && orden().indexOf(t.destino) !== -1).map(t => `<p class="rt-aviso">Con este orden pasan por ${RT_NOMBRE(t.destino)} antes de retirar en ${RT_NOMBRE(t.origen)} lo que hay que llevarle.</p>`).join('')}</div>
+    <div class="inv-caja"><h3>Revisión del vehículo</h3>${checks('Revisión inicial', 'ri')}</div>`;
+  const pasoCargar = () => `
+    <div class="inv-caja"><h3>Antes de cargar</h3>${checks('Carga', 'ca')}</div>
+    ${orden().map((l, i) => `<div class="inv-caja"><h3><span class="rt-num">${i + 1}</span> ${RT_NOMBRE(l)} <span class="gris-txt rt-cuenta">${listos(l).car} de ${listos(l).n} cargados</span></h3>${avisoEnvio(l)}${htmlEsp(l)}${gruposDe(l).map(g => filaGrupo(l, g, 'c')).join('') || '<p class="gris-txt">Nada cargado para este local.</p>'}${htmlBultos(l)}</div>`).join('')}
+    <div class="inv-caja rt-accion">${horaBtn('salida', '🚚 Salimos de fábrica')}</div>`;
+  const pasoLocal = (l, i) => { const sale = traspasos().filter(t => t.origen === l), llega = traspasos().filter(t => t.destino === l), p = 'l.' + l;
+    return `<div class="inv-caja rt-accion"><h3><span class="rt-num">${i + 1}</span> ${RT_NOMBRE(l)}</h3>${horaBtn(p + '.llegue', '📍 Llegué')}</div>
+    <div class="inv-caja"><h3>Entregar <span class="gris-txt rt-cuenta">${listos(l).ent} de ${listos(l).n} entregados</span></h3>${htmlEsp(l)}${gruposDe(l).map(g => filaGrupo(l, g, 'e')).join('') || '<p class="gris-txt">Nada para este local.</p>'}
+      ${llega.map(t => `<div class="rt-grupo">${tilde(`te.${t.origen}>${t.destino}`, !!E[`te.${t.origen}>${t.destino}`], `<strong>Entregar lo de ${RT_NOMBRE(t.origen)}</strong>`)}<span class="rt-det">${t.items.map(x => `${escHtml(x.sabor)} <b>${dec(x.cantidad)}</b>`).join(' · ')}</span></div>`).join('')}
+      ${bultosDe(l).some(b => b[2]) ? `<p style="margin:12px 0 0;font-size:14px;"><span class="gris-txt">Bultos que bajan:</span> ${bultosDe(l).filter(b => b[2]).map(b => `<b>${escHtml(b[2])}</b> ${escHtml(b[0].toLowerCase())} (${escHtml(b[1].toLowerCase())})`).join(' · ')}</p>` : ''}</div>
+    ${sale.length ? `<div class="inv-caja rt-retira"><h3>Retirar de acá</h3>${sale.map(t => `<div class="rt-grupo">${tilde(`tr.${t.origen}>${t.destino}`, !!E[`tr.${t.origen}>${t.destino}`], `<strong>Para ${RT_NOMBRE(t.destino)}</strong>`)}<span class="rt-det">${t.items.map(x => `${escHtml(x.sabor)} <b>${dec(x.cantidad)}</b>`).join(' · ')}</span></div>`).join('')}</div>` : ''}
+    <div class="inv-caja"><div class="inv-fila" style="margin-top:0;"><div><label>Recibió</label><input type="text" data-v="${p}.recibio" value="${escHtml(E[p + '.recibio'] || '')}" autocomplete="off" ${dis()}></div><div><label>Temperatura de la caja (°C)</label><input type="text" inputmode="decimal" data-v="${p}.temp" value="${escHtml(E[p + '.temp'] || '')}" autocomplete="off" ${dis()}></div></div>
+      <div style="margin-top:12px;"><label>Novedades</label><input type="text" data-v="${p}.nov" value="${escHtml(E[p + '.nov'] || '')}" placeholder="Faltó algo, se retiró algo extra, vino rota…" autocomplete="off" style="width:100%;" ${dis()}></div></div>
+    <div class="inv-caja rt-accion">${horaBtn(p + '.sali', '🚚 Salí')}</div>`; };
+  const pasoVolver = () => `
+    <div class="inv-caja"><h3>Limpieza y revisión final</h3>${checks('Revisión final', 'rf')}</div>
+    <div class="inv-caja rt-accion">${horaBtn('vuelta', '🏭 Llegamos a fábrica')}${cerrada() && editar ? '<p class="gris-txt no-print" style="margin:8px 0 0;">La hoja quedó terminada. Para corregir algo, borrá la hora con ✕.</p>' : ''}</div>`;
+  const pasos = () => [['preparar', 'Preparar', !!(E.chofer && (E.camion || E.camioneta)) && !faltan('Revisión inicial', 'ri')], ['cargar', 'Cargar', !!E.salida]].concat(orden().map((l, i) => [l, `${i + 1}. ${RT_NOMBRE(l)}`, !!E[`l.${l}.sali`]]), [['volver', 'Volver', !!E.vuelta]]);
+  const pintar = () => {
+    if(!document.body.contains(cont)) return;
+    const ps = pasos(); if(!paso || !ps.some(p => p[0] === paso)) paso = (ps.find(p => !p[2]) || ps[ps.length - 1])[0];
+    const est = E.vuelta ? ['Terminada', 'ok'] : E.salida ? ['En camino', 'cont'] : ['Preparando', ''];
+    const linea = [['Salida', E.salida]].concat(orden().map(l => [RT_NOMBRE(l), E[`l.${l}.llegue`] ? E[`l.${l}.llegue`] + (E[`l.${l}.sali`] ? '–' + E[`l.${l}.sali`] : '') : '']), [['Fábrica', E.vuelta]]);
+    cont.className = '';
+    cont.innerHTML = `
+      <div class="rt-cab"><input type="date" id="rtFecha" class="no-print" value="${fecha}" aria-label="Fecha"><strong class="solo-print">${fmtFecha(fecha)}</strong>${d.nros.length > 1 ? `<select id="rtNro" class="no-print" aria-label="Envío">${d.nros.map(n => `<option value="${n}" ${n === nro ? 'selected' : ''}>Envío ${n}</option>`).join('')}</select>` : ''}<span class="rt-est ${est[1]}">${est[0]}</span><span id="rtSenal" class="rt-senal no-print"></span><button type="button" class="btn secondary no-print" id="rtImp" style="margin-left:auto;">🖶 Imprimir</button></div>
+      <div class="rt-linea">${linea.map(x => `<div class="${x[1] ? 'ok' : ''}"><span>${x[0]}</span><strong>${x[1] || '—'}</strong></div>`).join('')}</div>
+      ${!editar ? `<p class="rt-aviso no-print" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">Estás mirando. La carga el reparto.<button type="button" class="btn secondary" id="rtEditar">Cargar desde acá</button></p>` : ''}
+      <div class="rt-pasos no-print">${ps.map(p => `<button type="button" class="${p[0] === paso ? 'activo' : ''} ${p[2] ? 'ok' : ''}" data-p="${p[0]}">${p[2] ? '✓ ' : ''}${p[1]}</button>`).join('')}</div>
+      ${ps.map(p => `<section class="rt-paso ${p[0] === paso ? 'activo' : ''}"><h2 class="solo-print">${p[1]}</h2>${p[0] === 'preparar' ? pasoPreparar() : p[0] === 'cargar' ? pasoCargar() : p[0] === 'volver' ? pasoVolver() : pasoLocal(p[0], orden().indexOf(p[0]))}</section>`).join('')}`;
+    senal(); conectar();
+  };
+  const hora = () => { const n = new Date(); return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`; };
+  const siguiente = () => { const ps = pasos(), i = ps.findIndex(p => p[0] === paso); if(i < ps.length - 1){ paso = ps[i + 1][0]; pintar(); window.scrollTo(0, 0); } };
+  const conectar = () => {
+    const c = (s, f) => cont.querySelectorAll(s).forEach(f);
+    $('rtFecha').onchange = e => { if(e.target.value) cambiar(e.target.value, 1); };
+    if($('rtNro')) $('rtNro').onchange = e => cambiar(fecha, Number(e.target.value));
+    $('rtImp').onclick = () => window.print();
+    if($('rtEditar')) $('rtEditar').onclick = () => { editar = true; pintar(); };
+    c('[data-p]', b => { b.onclick = () => { paso = b.dataset.p; pintar(); window.scrollTo(0, 0); }; });
+    c('[data-t]', b => { b.onclick = () => { const k = b.dataset.t, on = b.getAttribute('aria-pressed') === 'true'; poner(k, on ? '' : (b.dataset.f || true)); }; });
+    c('[data-v]', i => { i.onchange = () => poner(i.dataset.v, i.value.trim(), i.tagName === 'INPUT'); });
+    c('[data-borra]', b => { b.onclick = () => poner(b.dataset.borra, ''); });
+    c('[data-h]', b => { b.onclick = () => {
+      const k = b.dataset.h, falta = [];
+      if(k === 'salida'){
+        if(!E.chofer || !(E.camion || E.camioneta)){ avisar('✗ Falta el chofer o el vehículo (paso Preparar).', 'err'); return; }
+        orden().forEach(l => gruposDe(l).forEach(g => { if(!tildado(`c.${l}.${g.id}`, g)) falta.push(`${RT_NOMBRE(l)}: ${g.nombre}`); }));
+        if(falta.length && !confirm(`Sin tildar como cargado:\n\n${falta.slice(0, 15).join('\n')}${falta.length > 15 ? `\n… y ${falta.length - 15} más` : ''}\n\n¿Salir igual?`)) return;
+      } else if(/\.sali$/.test(k)){
+        const l = k.split('.')[1];
+        gruposDe(l).forEach(g => { if(!tildado(`e.${l}.${g.id}`, g)) falta.push(g.nombre); });
+        traspasos().forEach(t => { const id = `${t.origen}>${t.destino}`; if(t.origen === l && !E['tr.' + id]) falta.push(`Retirar para ${RT_NOMBRE(t.destino)}`); if(t.destino === l && !E['te.' + id]) falta.push(`Entregar lo de ${RT_NOMBRE(t.origen)}`); });
+        if(falta.length && !confirm(`Sin tildar en ${RT_NOMBRE(l)}:\n\n${falta.join('\n')}\n\n¿Salir igual?`)) return;
+      }
+      if(k === 'salida' && E.orden === undefined) poner('orden', orden().join('|'), true); if(k === 'salida') orden().forEach(l => { if(!E['b.' + l] && bultosDe(l).length) poner('b.' + l, bultosDe(l), true); }); // desde acá el orden ya no cambia solo
+      poner(k, hora()); if(k === 'salida' || /\.sali$/.test(k)) siguiente();
+    }; });
+    c('[data-o]', b => { b.onclick = () => { const [i, s] = b.dataset.o.split('|').map(Number), o = orden().slice(); [o[i], o[i + s]] = [o[i + s], o[i]]; poner('orden', o.join('|')); }; });
+    c('[data-os]', b => { b.onclick = () => poner('orden', orden().filter(l => l !== b.dataset.os).join('|') || '-'); });
+    c('[data-oa]', b => { b.onclick = () => poner('orden', orden().concat(b.dataset.oa).join('|')); });
+    const bultos = (l, f) => { const b = bultosDe(l).map(x => x.slice()); f(b); poner('b.' + l, b.length ? b : [['Bandeja', 'Empanadas', '', 'Camión']]); };
+    c('[data-b]', i => { i.onchange = () => { const [l, n, k] = i.dataset.b.split('|'); bultos(l, b => { b[n][k] = i.value.trim(); }); }; });
+    c('[data-bq]', i => { i.onclick = () => { const [l, n] = i.dataset.bq.split('|'); bultos(l, b => b.splice(Number(n), 1)); }; });
+    c('[data-ba]', i => { i.onclick = () => bultos(i.dataset.ba, b => b.push(['Cajón', 'Insumos', '', 'Camión'])); });
+  };
+  const leer = async () => {
+    const [x, p] = await Promise.all([fetch(`${APPS_SCRIPT_URL}?action=obtenerHojaRuta&fecha=${fecha}&nro=${nro}`).then(r => r.json()), PedidosApp.paraReparto(fecha).catch(() => null)]);
+    if(x.error) throw new Error(x.error);
+    d = x; if(p) ped = p; leerCola(); aplicarCola(); if(Object.keys(cola).length) programar(500);
+  };
+  const cambiar = async (f, n) => { clearTimeout(espera); await mandar(); fecha = f; nro = n; paso = ''; cont.className = 'loading'; cont.textContent = 'Cargando…'; arrancar(); };
+  const arrancar = async () => {
+    try{ if(!emp.length) emp = await obtenerEmpleados(); await leer(); pintar(); }
+    catch(err){ if(document.body.contains(cont)){ cont.className = ''; cont.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } }
+  };
+  await arrancar();
+  reloj = setInterval(async () => { // lo que cambia Despacho, o lo que va marcando el reparto
+    if(!document.body.contains(cont)){ clearInterval(reloj); clearTimeout(espera); mandar(); return; }
+    if(!d || enviando || Object.keys(cola).length || cont.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+    const antes = JSON.stringify([d, ped]); try{ await leer(); }catch(err){ return; } if(JSON.stringify([d, ped]) !== antes) pintar();
+  }, 25000);
+}
 // ---------------------------------------------------------------------------
 // COMPRAS Y RECEPCIÓN DE MERCADERÍA (16/12/2026, Carolina)
 // ---------------------------------------------------------------------------
@@ -2118,12 +2283,12 @@ const pesos = n => '$ ' + (Number(n) || 0).toLocaleString('es-AR', { maximumFrac
 const numPrecio = t => { const v = String(t == null ? '' : t).replace(/[$\s]/g, ''); return v === '' ? '' : Number(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v) ? v.replace(/\./g, '').replace(',', '.') : v.replace(',', '.')); };
 // productos del proveedor (los suyos y los de sus clasificaciones)
 const esDelProveedor = (pr, p) => !!pr && (pr.productos.indexOf(p.producto) !== -1 || pr.clasificaciones.indexOf(p.clasificacion) !== -1);
-function opcionesProductos(d, pr){
-  const op = p => `<option value="${escHtml(p.producto)}">${escHtml(p.producto + (p.detalle ? ' · ' + p.detalle : ''))}</option>`, suyos = d.productos.filter(p => esDelProveedor(pr, p)), clas = [...new Set(d.productos.map(p => p.clasificacion))];
+function opcionesProductos(d, pr, soloClas){
+  const op = p => `<option value="${escHtml(p.producto)}">${escHtml(p.producto + (p.detalle ? ' · ' + p.detalle : ''))}</option>`, suyos = d.productos.filter(p => (!soloClas || p.clasificacion === soloClas) && esDelProveedor(pr, p)), clas = [...new Set(d.productos.map(p => p.clasificacion))].filter(c => !soloClas || c === soloClas);
   return '<option value="">Elegí el producto</option>' + (suyos.length ? `<optgroup label="DE ${escHtml(pr.nombre.toUpperCase())}">${suyos.map(op).join('')}</optgroup>` : '') + clas.map(x => [x, d.productos.filter(p => p.clasificacion === x && !esDelProveedor(pr, p))]).filter(x => x[1].length).map(x => `<optgroup label="${escHtml(x[0])}">${x[1].map(op).join('')}</optgroup>`).join('');
 }
 function htmlAgregarProducto(d, conPrecio, pr){
-  return `<div class="inv-fila" style="margin-top:0;"><div style="grid-column:span 2;"><label>Producto</label><select id="agProd">${opcionesProductos(d, pr)}</select></div>
+  return `<div class="inv-fila" style="margin-top:0;"><div><label>Clasificación</label><select id="agClas"><option value="">Todas</option>${[...new Set(d.productos.map(p => p.clasificacion))].map(c => `<option>${escHtml(c)}</option>`).join('')}</select></div><div style="grid-column:span 2;"><label>Producto</label><select id="agProd">${opcionesProductos(d, pr)}</select></div>
     <div id="agObsW" style="display:none;"><label id="agObsL">Marca</label><input type="text" id="agObs" list="agObsOp" autocomplete="off"><datalist id="agObsOp"></datalist></div>
     <div><label>Presentación</label><select id="agPres">${d.presentaciones.map(p => `<option>${p}</option>`).join('')}</select></div>
     <div><label>Cantidad</label><input type="text" id="agCant" inputmode="decimal"></div>
@@ -2132,7 +2297,7 @@ function htmlAgregarProducto(d, conPrecio, pr){
     ${conPrecio ? '<p id="agNota" class="gris-txt" style="margin:8px 0 0;font-size:13px;"></p>' : ''}
     <div class="actions"><button type="button" class="btn secondary" id="agOk">+ Agregar producto</button></div>`;
 }
-function conectarAgregarProducto(d, alAgregar, conPrecio){
+function conectarAgregarProducto(d, alAgregar, conPrecio, prov){
   const $ = id => document.getElementById(id), prod = () => d.productos.find(p => p.producto === $('agProd').value);
   const opcionesPor = () => {
     if(!conPrecio) return;
@@ -2153,6 +2318,7 @@ function conectarAgregarProducto(d, alAgregar, conPrecio){
     ver();
     const up = conPrecio && p && d.ultimoPrecio[p.producto]; if(up && [...$('agPor').options].some(o => o.value === up.por)) $('agPor').value = up.por;
   };
+  $('agClas').onchange = () => { const antes = $('agProd').value; $('agProd').innerHTML = opcionesProductos(d, prov ? prov() : null, $('agClas').value); $('agProd').value = antes; if($('agProd').selectedIndex < 0){ $('agProd').value = ''; $('agProd').onchange(); } };
   $('agPres').onchange = ver; ver();
   if(conPrecio) ['agCant', 'agTrae', 'agPrecio', 'agPor'].forEach(i => { $(i).oninput = nota; });
   $('agOk').onclick = () => {
@@ -2180,7 +2346,7 @@ async function renderCompras(){
   const suma = l => l.reduce((a, i) => a + (importe(i) || 0), 0), sinPrecio = l => l.filter(i => importe(i) === null).length;
   const txtTotal = l => sinPrecio(l) === l.length ? '<span class="gris-txt">sin precios</span>' : `${pesos(suma(l))}${sinPrecio(l) ? ` <span class="gris-txt">(${sinPrecio(l)} sin precio)</span>` : ''}`;
   const provDe = n => d.datosProveedor.find(x => normalizarFicha(x.nombre) === normalizarFicha(n));
-  const DATOS_PROV = [['contacto', 'Contacto'], ['queSePide', 'Qué se le pide'], ['tipo', 'Tipo'], ['cuandoSePide', 'Cuándo se pide'], ['cuandoLlega', 'Cuándo llega'], ['cantidadHabitual', 'Cantidad habitual'], ['cuandoPedir', 'Cuándo pedir'], ['quienPide', 'Quién pide'], ['pago', 'Pago'], ['notas', 'Notas']];
+  const DATOS_PROV = [['contacto', 'Contacto'], ['queSePide', 'Qué se le pide'], ['tipo', 'Tipo'], ['cuandoSePide', 'Cuándo se pide'], ['cuandoLlega', 'Cuándo llega'], ['cantidadHabitual', 'Cantidad habitual'], ['cuandoPedir', 'Cuándo pedir'], ['quienPide', 'Quién pide'], ['pago', 'Pago'], ['notas', 'Observaciones']];
   const htmlInfo = p => { const l = p ? DATOS_PROV.filter(x => p[x[0]]) : []; return l.length ? `<div class="pv-datos">${l.map(x => `<div><span>${x[1]}</span>${escHtml(p[x[0]])}</div>`).join('')}</div>` : ''; };
   let editaProv = null; // proveedor que se está editando
   const chips = (l, tipo) => l.map(x => `<button type="button" class="pv-chip" data-qc="${tipo}" data-v="${escHtml(x)}" aria-label="Quitar ${escHtml(x)}">${escHtml(x)} ✕</button>`).join('');
@@ -2227,8 +2393,8 @@ async function renderCompras(){
     cont.querySelectorAll('[data-ar]').forEach(b => { b.onclick = async () => { if(!confirm('¿Anular esta recepción? Deja de sumar al stock y, si venía de una compra, vuelve a Pendientes.')) return; try{ await postJSON({ action: 'corregirRecepcion', fecha: hoyISO(), id: b.dataset.ar, anular: true }); avisar('✓ Recepción anulada.'); await recargar(); }catch(err){ avisar('✗ ' + err.message, 'err'); } }; });
     cont.querySelectorAll('[data-pr]').forEach(b => { b.onclick = () => pedirPrecio(d.recibidas.find(r => r.id === b.dataset.pr), recargar); });
     if(ver !== 'nueva') return;
-    $('coProv').onchange = e => { const p = provDe(e.target.value), antes = $('agProd').value; $('coInfo').innerHTML = htmlInfo(p); $('agProd').innerHTML = opcionesProductos(d, p); $('agProd').value = antes; };
-    conectarAgregarProducto(d, it => { tomar(); f.items.push(it); pintar(); }, true);
+    $('coProv').onchange = e => { const p = provDe(e.target.value), antes = $('agProd').value; $('coInfo').innerHTML = htmlInfo(p); $('agProd').innerHTML = opcionesProductos(d, p, $('agClas').value); $('agProd').value = antes; };
+    conectarAgregarProducto(d, it => { tomar(); f.items.push(it); pintar(); }, true, () => provDe($('coProv').value));
     cont.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { tomar(); f.items.splice(Number(b.dataset.x), 1); pintar(); }; });
     $('npOk').onclick = async () => { const n = $('npNombre').value.trim(); tomar(); try{ await postJSON({ action: 'agregarProductoInventario', fecha: hoyISO(), producto: n, clasificacion: $('npClas').value, unidad: $('npUni').value }); avisar(`✓ ${n}: ya está en la lista.`); await recargar(); $('agProd').value = n; $('agProd').onchange(); }catch(err){ avisar('✗ ' + err.message, 'err'); } };
     if($('coOk')) $('coOk').onclick = async () => { tomar(); const b = $('coOk'); b.disabled = true; try{ await postJSON({ action: 'guardarCompra', fecha: hoyISO(), responsable: f.quien, proveedor: f.prov, llega: f.llega, desde: f.desde, hasta: f.hasta, nota: f.nota, items: f.items }); avisar('✓ Compra guardada.'); Object.assign(f, { prov: '', llega: '', desde: '', hasta: '', nota: '', items: [] }); ver = 'pend'; await recargar(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); } };
@@ -10883,7 +11049,27 @@ const PedidosApp = (function(){
       return contarLocal();
     });
   }
-  return { abrir: abrir, resumen: resumen, porRecibir: porRecibir };
+  // HOJA DE RUTA: lo que sale ese día de insumos e ingredientes, por local
+  // (lo que fábrica envió ese día + lo que todavía está preparando)
+  function paraReparto(fechaISO){
+    var dia = fechaISO.slice(8,10) + "/" + fechaISO.slice(5,7), KEY = { CENTRO: "Centro", PATAGONIA: "Patagonia", ZELARRAYAN: "Zelarrayan" };
+    return callServer("getData").then(function(data){
+      var out = {}, hoy = fechaISO === hoyISO();
+      (data.pedidos || []).forEach(function(p){
+        var l = KEY[p.local]; if(!l) return;
+        var envioHoy = (p.estado === "enviado" || p.estado === "cerrado") && String(p.registro || "").split("\n").some(function(x){ return x.indexOf(dia) === 0 && /Envió el pedido \(/.test(x); });
+        var armando = hoy && p.estado === "pendiente" && (p.items || []).some(function(i){ return i.envioCant; });
+        if(!envioHoy && !armando) return;
+        var its = (p.items || []).filter(function(i){ return i.envioCant && i.estadoItem !== "no_enviado" && i.estadoItem !== "rechazado"; }).map(function(i){ return { nombre: i.name, cantidad: conU(i.envioCant, i.unidadEnviada || i.unidad) }; });
+        if(!its.length) return;
+        var t = tipoDe(p), lista = out[l] = out[l] || [], g = lista.find(function(x){ return x.tipo === t; });
+        if(!g){ g = { tipo: t, items: [], armando: false }; lista.push(g); }
+        g.items = g.items.concat(its); if(armando) g.armando = true;
+      });
+      return out;
+    });
+  }
+  return { abrir: abrir, resumen: resumen, porRecibir: porRecibir, paraReparto: paraReparto };
 })();
 
 
