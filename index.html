@@ -2039,7 +2039,7 @@ async function renderInventario(){
     try{
       const r = await postJSON({ action: 'lugarInventario', fecha: hoyISO(), lugar: INV_UI.lugar, responsable: INV_UI.quien, accion, forzar });
       if(r.ocupado) avisar(`✗ Lo está contando ${r.ocupado}.`, 'err');
-      else if(accion === 'terminar'){ avisar(`✓ ${INV_UI.lugar}: terminado.`); INV_UI.lugar = ''; editando = null; }
+      else if(accion === 'terminar'){ avisar(`✓ ${INV_UI.lugar}: guardado y enviado.`); INV_UI.lugar = ''; editando = null; }
       await leer(); pintar();
     }catch(err){ avisar('✗ ' + err.message, 'err'); }
   };
@@ -2070,11 +2070,10 @@ async function renderInventario(){
         <div class="actions"><button class="btn" id="invAgregar">Agregar</button></div>
       </div>` : `<div class="inv-caja">${el.estado === 'Contando' ? `<p style="margin:0 0 10px;">Lo está contando <strong>${escHtml(el.quien)}</strong>. Elegí otro lugar.</p><button class="btn secondary" id="invForzar">Lo sigo yo</button>` : `<button class="btn" id="invTomar">${el.estado === 'Terminado' ? 'Volver a abrir este lugar' : el.estado === 'Recontar' ? 'Empezar el recuento' : 'Empezar a contar este lugar'}</button>`}</div>`}
       ${filas.length ? `<div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Cómo está</th><th class="num">Total</th><th></th></tr></thead><tbody>${filas.map(c => `<tr class="${c.estado === 'Recontar' ? 'inv-rec' : ''}"><td><strong>${escHtml(c.producto)}</strong>${c.frizado ? ' ❄' : ''}${c.observacion ? `<div class="gris-txt" style="font-size:12.5px;">${escHtml(c.observacion)}</div>` : ''}</td><td>${c.estado === 'Recontar' ? 'Volver a contar' : `${c.presentacion !== 'Unidad' && c.cantidad ? `${escHtml(c.presentacion)}: ${dec(c.cantidad)} × ${dec(c.trae)} ${escHtml(c.unidad)}${c.suelto ? ` + ${dec(c.suelto)} suelto` : ''}` : ''}`}</td><td class="num">${c.estado === 'Recontar' ? '' : `${dec(c.total)} ${escHtml(c.unidad)}`}</td><td style="white-space:nowrap;">${!mio ? '' : `<button type="button" class="btn secondary" data-ed="${c.id}">${c.estado === 'Recontar' ? 'Contar' : 'Cambiar'}</button> <button type="button" class="btn secondary" data-q="${c.id}" aria-label="Quitar">✕</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="gris-txt">Todavía no cargaste nada en este lugar.</p>'}`}
-      ${mio ? `<div class="actions" style="margin-top:22px;"><button class="btn" id="invFin">Terminé este lugar</button></div>` : ''}`;
+      ${mio ? htmlBarraFinal('invProv', 'invFin', 'Guardar y enviar', '<strong>Guardado provisorio</strong>: guarda lo que cargaste y podés seguir más tarde. <strong>Guardar y enviar</strong>: terminaste de contar este lugar.') : ''}`;
     $('invQuien').onchange = e => { INV_UI.quien = e.target.value; editando = null; pintar(); };
     if($('invVolver')) $('invVolver').onclick = () => { INV_UI.lugar = ''; editando = null; pintar(); };
     conectarLugares();
-    if($('invFin')) $('invFin').onclick = () => tomar('terminar');
     if($('invTomar')) $('invTomar').onclick = () => tomar('tomar');
     if($('invForzar')) $('invForzar').onclick = () => tomar('tomar', true);
     if(!mio) return;
@@ -2099,7 +2098,7 @@ async function renderInventario(){
     $('invClas').onchange = () => { llenar(); verObs(); total(); };
     $('invProd').onchange = () => { $('invObs').value = ''; verObs(); const u = d.ultimaPresentacion[$('invProd').value]; if(u){ $('invPres').value = u.presentacion; $('invTrae').value = u.trae; } const p = prod(); $('invNoVence').checked = !!p && d.sinVencimiento.indexOf(p.clasificacion) !== -1; verVence(); total(); };
     ['invPres', 'invCant', 'invTrae', 'invSuelto'].forEach(i => { $(i).oninput = total; $(i).onchange = total; });
-    $('invAgregar').onclick = async () => {
+    const agregar = async () => { // true si quedó guardado
       if(!INV_UI.quien){ avisar('✗ Falta indicar quién cuenta.', 'err'); $('invQuien').focus(); return; }
       if(!prod()){ avisar('✗ Elegí el producto.', 'err'); $('invProd').focus(); return; }
       if($('invCant').value.trim() === '' && $('invSuelto').value.trim() === ''){ avisar('✗ Poné cuántos hay.', 'err'); $('invCant').focus(); return; }
@@ -2107,9 +2106,19 @@ async function renderInventario(){
       try{
         const uni = $('invPres').value === 'Unidad', nombre = $('invProd').value;
         const r = await postJSON({ action: 'guardarConteoInventario', fecha: hoyISO(), id: editando, lugar: INV_UI.lugar, responsable: INV_UI.quien, producto: nombre, presentacion: $('invPres').value, cantidad: numInv($('invCant').value), trae: uni ? 1 : numInv($('invTrae').value), suelto: uni ? '' : numInv($('invSuelto').value), vencimiento: $('invVence').value, noVence: $('invNoVence').checked, observacion: prod().observacion ? $('invObs').value.trim() : '', frizado: $('invFriz').checked });
-        editando = null; avisar(`✓ ${nombre}: ${dec(r.total)} ${r.unidad}`); await leer(); pintar();
-      }catch(err){ b.disabled = false; b.textContent = 'Agregar'; avisar('✗ ' + err.message, 'err'); }
+        editando = null; avisar(`✓ ${nombre}: ${dec(r.total)} ${r.unidad}`); await leer(); pintar(); return true;
+      }catch(err){ b.disabled = false; b.textContent = editando ? 'Guardar' : 'Agregar'; avisar('✗ ' + err.message, 'err'); }
     };
+    $('invAgregar').onclick = agregar;
+    // cada producto se guarda al agregarlo; si quedó uno escrito sin agregar, se guarda también
+    const guardarPendiente = async () => $('invCant').value.trim() === '' && $('invSuelto').value.trim() === '' ? true : await agregar();
+    const enBarra = f => async () => { const bs = [$('invProv'), $('invFin')]; bs.forEach(b => { b.disabled = true; }); try{ await f(); }finally{ bs.forEach(b => { b.disabled = false; }); } };
+    $('invProv').onclick = enBarra(async () => {
+      if(!(await guardarPendiente())) return;
+      const n = d.conteos.filter(c => c.lugar === INV_UI.lugar && c.estado !== 'Recontar').length, t = `✓ Guardado provisorio · ${n} producto(s).`;
+      avisar(t); const u = cont.querySelector('.ultimo-guardado'); if(u){ u.textContent = t; u.classList.add('ok'); }
+    });
+    $('invFin').onclick = enBarra(async () => { if(await guardarPendiente()) await tomar('terminar'); });
     cont.querySelectorAll('[data-q]').forEach(b => { b.onclick = async () => { try{ await postJSON({ action: 'quitarConteoInventario', fecha: hoyISO(), id: b.dataset.q }); await leer(); pintar(); }catch(err){ avisar('✗ ' + err.message, 'err'); } }; });
     cont.querySelectorAll('[data-ed]').forEach(b => { b.onclick = () => {
       const c = d.conteos.find(x => x.id === b.dataset.ed); editando = c.id;
