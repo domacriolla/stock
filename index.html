@@ -352,6 +352,7 @@
   .tabla-congelados td.cong-ultima{font-size:12.5px;min-width:130px;}
   .tabla-congelados tr.cong-cambio td{background:#fdf3d6;}
   .tabla-congelados .cong-antes{font-size:11px;color:#8a5a00;font-weight:600;}
+  .rt-mapa{display:inline-block;margin:12px 0 0;text-decoration:none;} .rt-accion .rt-mapa{margin:0 0 0 12px;background:#fff;color:var(--crust);border:1px solid var(--line);}
   .rt-cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px;} .rt-cab input,.rt-cab select{width:auto;} .rt-est{border-radius:16px;padding:5px 12px;font-size:13.5px;font-weight:600;background:#eee6d8;} .rt-est.cont{background:#fdeccd;} .rt-est.ok{background:#dfeedd;} .rt-senal{font-size:13px;color:var(--ink-soft);} .rt-senal.mal{color:var(--alert);font-weight:600;}
   .rt-linea{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:0 0 14px;} .rt-linea div{background:#fff;border:1px solid var(--line);border-top:4px solid #cfc6b6;border-radius:8px;padding:7px 10px;} .rt-linea div.ok{border-top-color:#3f8a4f;} .rt-linea span{display:block;font-size:12px;color:var(--ink-soft);} .rt-linea strong{font-size:14.5px;font-variant-numeric:tabular-nums;}
   .rt-pasos{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0;} .rt-pasos button{font-family:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;} .rt-pasos button.ok{color:#2f6b3d;} .rt-pasos button.activo{background:var(--crust);border-color:var(--crust);color:#fff;}
@@ -361,6 +362,7 @@
   .rt-orden{display:flex;gap:12px;align-items:center;padding:7px 0;} .rt-sub{margin:16px 0 6px;font-size:14px;} .rt-bulto{display:grid;grid-template-columns:70px 1fr 1.3fr 1fr auto;gap:8px;margin:0 0 8px;} .rt-bulto > *{min-width:0;width:100%;} .rt-grande{font-size:17px;padding:16px 26px;} .rt-hora{display:inline-flex;gap:10px;align-items:center;font-size:17px;} .rt-x{border:none;background:none;color:var(--alert);font-size:17px;cursor:pointer;padding:8px;} .rt-aviso{background:#fdf0d5;border:1px solid #ecd9a6;color:#7a4f00;border-radius:8px;padding:9px 12px;font-size:14px;margin:8px 0;} .rt-esp{background:#f3ecf7;border-radius:8px;padding:9px 12px;font-size:14px;margin:8px 0;} .rt-retira{background:#faead3;}
   @media(max-width:600px){.rt-bulto{grid-template-columns:64px 1fr auto;} .rt-bulto select:nth-of-type(2){grid-column:1 / 3;} .rt-bulto select:nth-of-type(3){grid-column:3;min-width:104px;} .rt-bulto button{grid-row:1;grid-column:3;}}
   @media print{.rt-ent .rt-det{display:none;} .rt-grupo{padding:0 0 2px;} .rt-item input,.rt-paso select,.rt-paso input{padding:1px 4px;font-size:11px;min-height:0;} .rt-orden{padding:1px 0;} .rt-item{font-size:11px;} .rt-txt{padding:2px 0;} .rt-paso{display:block !important;} .rt-paso .inv-caja{break-inside:avoid;padding:6px 8px;margin:4px 0;} .rt-tilde{padding:2px 0;min-height:0;font-size:11px;} .rt-caja{width:13px;height:13px;border-width:1px;font-size:10px;} .rt-tilde.on .rt-caja{color:#000;background:#fff;} .rt-det{font-size:10px;margin-left:25px;} .rt-paso h2{font-size:14px;margin:8px 0 2px;} .rt-paso h2.solo-print{display:block;} .rt-paso h3{font-size:12px;} .rt-grande{background:none !important;color:#000 !important;border:none;font-size:12px;padding:0;} .rt-grande::after{content:' ____:____';}}
+  .al-falta{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;font-size:14.5px;} .al-falta > span:first-child{flex:1;} .al-dato{white-space:nowrap;} .al-dato input{width:84px;} .al-dato select{max-width:170px;}
   .pv-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px;margin:12px 0 0;font-size:14px;} .pv-datos span{display:block;font-size:12px;color:var(--ink-soft);} .pv-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;} .pv-chip{font-family:inherit;font-size:13.5px;color:var(--ink);background:#f6f0e4;border:1px solid var(--line);border-radius:18px;padding:8px 12px;cursor:pointer;}
   .inv-lugares{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;} .inv-lugar{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;font-family:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-left:6px solid #cfc6b6;border-radius:10px;padding:12px 14px;min-height:60px;cursor:pointer;} .inv-lugar span{font-size:13px;color:var(--ink-soft);} .inv-lugar.cont{border-left-color:#d9952b;background:#fff8ea;} .inv-lugar.ok{border-left-color:#3f8a4f;background:#f0f7ee;} .inv-lugar.rec{border-left-color:var(--alert);background:#fdf0ec;}
   .inv-caja{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;}
@@ -1135,6 +1137,7 @@ function irA(pantalla){
   if(pantalla === 'stockActual') renderStockActual();
   if(pantalla === 'inventario') renderInventario();
   if(pantalla === 'compras') renderCompras();
+  if(pantalla === 'abastecimiento') renderAbastecimiento();
   if(pantalla === 'informeDiferencias') renderInformeDiferencias();
   if(pantalla === 'recibirMercaderia') renderRecibirMercaderia();
   if(pantalla === 'revisarInventario') renderRevisarInventario();
@@ -1526,6 +1529,7 @@ function renderHome(){
       </div>
       ${COMPRAS_ACTIVO ? `<div class="home-sub"><span class="num-paso">2</span>Compras</div>
       <div class="home-grid">
+        ${tarjetaCodigo('abastecimiento', '¿Hasta cuándo alcanza?', 'Hasta qué día hay de cada producto y cuánto comprar, por proveedor.')}
         ${tarjetaCodigo('compras', 'Compras', 'Pedidos a proveedores, precios, lo recibido y lo rechazado.')}
         ${tarjetaHome('recibirMercaderia', 'Recibir mercadería', 'Lo que llegó: cantidad, vencimiento, dónde se guarda y lo que se rechaza.')}
       </div>` : ''}
@@ -2167,6 +2171,8 @@ async function renderHojaRuta(fechaIni){
   const bultosDe = l => { if(E['b.' + l]) return E['b.' + l]; const b = d.envios[l].grupos.reduce((a, g) => a + g.bandejas, 0); return b ? [['Bandeja', 'Empanadas', String(b), 'Camión']] : []; };
   const lista = n => d.listas.filter(x => x.lista === n);
   const traspasos = () => d.traspasos.filter(t => nro === 1);
+  // recorrido de Google Maps para el orden elegido
+  const htmlRuta = () => { const o = orden().join('|'), r = (d.rutas || []).find(x => x.orden.join('|') === o); return r ? `<a class="btn rt-mapa no-print" href="${escHtml(r.link)}" target="_blank" rel="noopener">🗺️ Ver recorrido en el mapa</a>` : ''; };
   const cerrada = () => !!E.vuelta, solo = () => !editar || cerrada();
   const dis = () => solo() ? 'disabled' : '';
   // ---- pedazos de pantalla
@@ -2190,14 +2196,14 @@ async function renderHojaRuta(fechaIni){
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">${tilde('camion', !!E.camion, 'Camión')}${tilde('camioneta', !!E.camioneta, 'Camioneta')}</div></div>
     <div class="inv-caja"><h3>Orden de visita</h3>${orden().map((l, i, a) => `<div class="rt-orden"><span class="rt-num">${i + 1}</span><strong>${RT_NOMBRE(l)}</strong>${solo() ? '' : `<span class="no-print" style="margin-left:auto;display:flex;gap:6px;"><button type="button" class="btn secondary" data-o="${i}|-1" ${i ? '' : 'disabled'} aria-label="Subir">▲</button><button type="button" class="btn secondary" data-o="${i}|1" ${i < a.length - 1 ? '' : 'disabled'} aria-label="Bajar">▼</button><button type="button" class="btn secondary" data-os="${l}">No va</button></span>`}</div>`).join('')}
       ${solo() ? '' : d.locales.filter(l => orden().indexOf(l) === -1).map(l => `<button type="button" class="btn secondary no-print" data-oa="${l}" style="margin-right:8px;">+ ${RT_NOMBRE(l)}</button>`).join('')}
-      ${traspasos().filter(t => orden().indexOf(t.origen) > orden().indexOf(t.destino) && orden().indexOf(t.destino) !== -1).map(t => `<p class="rt-aviso">Con este orden pasan por ${RT_NOMBRE(t.destino)} antes de retirar en ${RT_NOMBRE(t.origen)} lo que hay que llevarle.</p>`).join('')}</div>
+      ${traspasos().filter(t => orden().indexOf(t.origen) > orden().indexOf(t.destino) && orden().indexOf(t.destino) !== -1).map(t => `<p class="rt-aviso">Con este orden pasan por ${RT_NOMBRE(t.destino)} antes de retirar en ${RT_NOMBRE(t.origen)} lo que hay que llevarle.</p>`).join('')}${htmlRuta()}</div>
     <div class="inv-caja"><h3>Revisión del vehículo</h3>${checks('Revisión inicial', 'ri')}</div>`;
   const pasoCargar = () => `
     <div class="inv-caja"><h3>Antes de cargar</h3>${checks('Carga', 'ca')}</div>
     ${orden().map((l, i) => `<div class="inv-caja"><h3><span class="rt-num">${i + 1}</span> ${RT_NOMBRE(l)} <span class="gris-txt rt-cuenta">${listos(l).car} de ${listos(l).n} cargados</span></h3>${avisoEnvio(l)}${htmlEsp(l)}${gruposDe(l).map(g => filaGrupo(l, g, 'c')).join('') || '<p class="gris-txt">Nada cargado para este local.</p>'}${htmlBultos(l)}</div>`).join('')}
     <div class="inv-caja rt-accion">${horaBtn('salida', '🚚 Salimos de fábrica')}</div>`;
   const pasoLocal = (l, i) => { const sale = traspasos().filter(t => t.origen === l), llega = traspasos().filter(t => t.destino === l), p = 'l.' + l;
-    return `<div class="inv-caja rt-accion"><h3><span class="rt-num">${i + 1}</span> ${RT_NOMBRE(l)}</h3>${horaBtn(p + '.llegue', '📍 Llegué')}</div>
+    return `<div class="inv-caja rt-accion"><h3><span class="rt-num">${i + 1}</span> ${RT_NOMBRE(l)}</h3>${horaBtn(p + '.llegue', '📍 Llegué')}${E[p + '.llegue'] ? '' : htmlRuta()}</div>
     <div class="inv-caja"><h3>Entregar <span class="gris-txt rt-cuenta">${listos(l).ent} de ${listos(l).n} entregados</span></h3>${htmlEsp(l)}${gruposDe(l).map(g => filaGrupo(l, g, 'e')).join('') || '<p class="gris-txt">Nada para este local.</p>'}
       ${llega.map(t => `<div class="rt-grupo">${tilde(`te.${t.origen}>${t.destino}`, !!E[`te.${t.origen}>${t.destino}`], `<strong>Entregar lo de ${RT_NOMBRE(t.origen)}</strong>`)}<span class="rt-det">${t.items.map(x => `${escHtml(x.sabor)} <b>${dec(x.cantidad)}</b>`).join(' · ')}</span></div>`).join('')}
       ${bultosDe(l).some(b => b[2]) ? `<p style="margin:12px 0 0;font-size:14px;"><span class="gris-txt">Bultos que bajan:</span> ${bultosDe(l).filter(b => b[2]).map(b => `<b>${escHtml(b[2])}</b> ${escHtml(b[0].toLowerCase())} (${escHtml(b[1].toLowerCase())})`).join(' · ')}</p>` : ''}</div>
@@ -2342,6 +2348,7 @@ async function renderCompras(){
   const cont = document.getElementById('coCont'); if(!cont) return; cont.className = '';
   const f = { quien: '', prov: '', llega: '', desde: '', hasta: '', nota: '', items: [] }, $ = id => document.getElementById(id);
   let ver = 'nueva', filtro = '';
+  if(COMPRA_SUGERIDA){ f.prov = COMPRA_SUGERIDA.prov; f.items = COMPRA_SUGERIDA.items; COMPRA_SUGERIDA = null; }
   const importe = i => i.precio === '' || i.precio == null ? null : i.precio * (i.precioPor === i.unidad ? i.cantidad * i.trae : i.cantidad);
   const suma = l => l.reduce((a, i) => a + (importe(i) || 0), 0), sinPrecio = l => l.filter(i => importe(i) === null).length;
   const txtTotal = l => sinPrecio(l) === l.length ? '<span class="gris-txt">sin precios</span>' : `${pesos(suma(l))}${sinPrecio(l) ? ` <span class="gris-txt">(${sinPrecio(l)} sin precio)</span>` : ''}`;
@@ -2409,6 +2416,72 @@ function pedirPrecio(r, listo){
   v.oninput = t; p.onchange = t; t(); v.focus();
   f.querySelector('#prN').onclick = () => f.remove();
   f.querySelector('form').onsubmit = async e => { e.preventDefault(); const n = numPrecio(v.value); if(n !== '' && !(n >= 0)){ avisar('✗ Revisá el precio.', 'err'); return; } try{ await postJSON({ action: 'corregirRecepcion', fecha: hoyISO(), id: r.id, precio: n, precioPor: p.value }); f.remove(); avisar('✓ Precio guardado.'); await listo(); }catch(err){ avisar('✗ ' + err.message, 'err'); } };
+}
+// ---------- ¿HASTA CUÁNDO ALCANZA? (16/12/2026, Carolina): lo contado − lo usado,
+// contra lo que se va a usar según la venta proyectada y las fichas técnicas
+let COMPRA_SUGERIDA = null;
+const ALC_UI = { prov: '', clas: '', busca: '', dias: '7', colchon: '10', todo: false };
+async function renderAbastecimiento(){
+  if(!inventarioHabilitado()){ irA('home'); return; }
+  app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>¿Hasta cuándo alcanza?</h1></header><div id="alCont" class="loading">Calculando…</div>`;
+  const $ = id => document.getElementById(id), cont = $('alCont'); let d;
+  const leer = async () => { d = await fetch(`${APPS_SCRIPT_URL}?action=obtenerAbastecimiento&fecha=${hoyISO()}`).then(x => x.json()); if(d.error) throw new Error(d.error); };
+  try{ await leer(); }catch(err){ if(document.body.contains(cont)){ cont.className = ''; cont.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
+  if(!document.body.contains(cont)) return;
+  cont.className = '';
+  const diaCorto = f => { const x = new Date(f + 'T12:00:00'); return ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][x.getDay()] + ' ' + fmtFecha(f).slice(0, 5); };
+  const calcular = i => {
+    const prom = (d.dias.length ? i.uso.reduce((a, x) => a + x, 0) / d.dias.length : 0), otro = i.otro / 7, uso = n => (n < d.dias.length ? i.uso[n] : prom) + otro; // después de la proyección, el promedio
+    const r = { semana: 0, hasta: '', dias: 0, comprar: 0 };
+    for(let n = 0; n < 7; n++) r.semana += uso(n);
+    if(!(r.semana > 0) && !(prom > 0)) return Object.assign(r, { sinUso: true });
+    let q = i.hay, n = 0; while(n < 120 && q - uso(n) >= -0.0001){ q -= uso(n); n++; }
+    r.dias = n; r.hasta = n >= 120 ? 'mas' : n ? sumarDiasISO(d.fecha, n) : 'no';
+    const D = Math.max(1, Number(ALC_UI.dias) || 7); let nec = 0; for(let k = 0; k < D; k++) nec += uso(k);
+    nec *= 1 + (Number(ALC_UI.colchon) || 0) / 100;
+    const f = nec - i.hay - (i.viene ? i.viene.cantidad : 0);
+    r.comprar = f > 0.005 ? (i.trae ? Math.ceil(f / i.trae.trae - 0.001) : ['kg', 'L'].indexOf(i.unidad) !== -1 ? Math.ceil(f * 10) / 10 : Math.ceil(f)) : 0;
+    r.enPres = !!i.trae; return r;
+  };
+  // si falta un dato de las fichas no se inventa una fecha: total = no se puede
+  // calcular; parte = falta sumar los toppings
+  const falta = i => { const f = d.faltan.filter(x => x.producto === i.producto); return !f.length ? '' : f.some(x => x.modo === 'trae' || x.ingrediente.indexOf('TOPPING') !== 0) ? 'total' : 'parte'; };
+  const filtrados = () => { const q = normalizarFicha(ALC_UI.busca); return d.items.map(i => { const x = Object.assign({ c: calcular(i), f: falta(i) }, i); if(x.f === 'total' || (x.f && x.c.sinUso)){ x.f = 'total'; x.c = { sinUso: true, dias: 0, comprar: 0 }; } return x; }).filter(i => (!ALC_UI.prov || i.proveedores.indexOf(ALC_UI.prov) !== -1) && (!ALC_UI.clas || i.clasificacion === ALC_UI.clas) && (!q || normalizarFicha(i.producto).indexOf(q) !== -1) && (ALC_UI.todo || q || i.f || !i.c.sinUso)); };
+  const pintarTabla = () => {
+    const l = filtrados().sort((a, b) => (a.c.sinUso ? 1 : 0) - (b.c.sinUso ? 1 : 0) || (a.contadoEl ? 0 : 1) - (b.contadoEl ? 0 : 1) || a.c.dias - b.c.dias || a.producto.localeCompare(b.producto));
+    const contados = l.filter(i => i.contadoEl && !i.c.sinUso), primero = contados[0];
+    const D = Math.max(1, Number(ALC_UI.dias) || 7), comprar = l.filter(i => !i.c.sinUso && i.contadoEl && i.c.comprar > 0);
+    $('alResumen').innerHTML = primero ? `<strong>${ALC_UI.prov ? escHtml(ALC_UI.prov) : ALC_UI.clas ? escHtml(ALC_UI.clas) : 'En general'}:</strong> ${primero.c.hasta === 'no' ? `ya falta <strong class="mal-txt">${escHtml(primero.producto)}</strong>` : primero.c.hasta === 'mas' ? 'alcanza para más de 4 meses' : `abastecido hasta el <strong>${diaCorto(primero.c.hasta)}</strong>. Lo primero que se termina: ${escHtml(primero.producto)}`}.${l.some(i => !i.contadoEl && !i.c.sinUso) ? ` <span class="gris-txt">Sin contar: ${l.filter(i => !i.contadoEl && !i.c.sinUso).length} productos.</span>` : ''}` : '<span class="gris-txt">Todavía no hay nada contado. Cuando se acepte un inventario, acá aparece hasta qué día alcanza.</span>';
+    $('alTabla').innerHTML = l.length ? `<div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th class="num">Hay</th><th class="num">Se usa en 7 días</th><th>Alcanza hasta</th><th>En camino</th><th class="num">Comprar para ${D} días</th><th class="num">Otro uso por semana</th></tr></thead><tbody>${l.map(i => { const c = i.c, u = ' ' + escHtml(i.unidad), urg = i.contadoEl && !c.sinUso && c.dias < 3;
+      return `<tr><td><strong>${escHtml(i.producto)}</strong>${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}${i.vencido > 0 ? `<div class="mal-txt" style="font-size:12px;">${dec(i.vencido)}${u} vencido</div>` : ''}</td>
+        <td class="num">${i.contadoEl ? dec(i.hay) + u : '<span class="gris-txt">sin contar</span>'}${i.contadoEl ? `<div class="gris-txt" style="font-size:12px;">contado ${fmtFecha(i.contadoEl).slice(0, 5)}${i.usado ? `, usado ${dec(i.usado)}` : ''}</div>` : ''}</td>
+        <td class="num">${i.f === 'total' ? '<span class="mal-txt">falta un dato</span>' : c.sinUso ? '<span class="gris-txt">—</span>' : dec(Math.round(c.semana * 10) / 10) + u + (i.f ? '<div class="gris-txt" style="font-size:12px;">sin los toppings</div>' : '')}</td>
+        <td>${!i.contadoEl || c.sinUso ? '<span class="gris-txt">—</span>' : `<strong class="${urg ? 'mal-txt' : ''}">${c.hasta === 'no' ? 'No alcanza' : c.hasta === 'mas' ? 'más de 4 meses' : diaCorto(c.hasta)}</strong>`}</td>
+        <td style="font-size:13px;">${i.viene && i.viene.cantidad > 0 ? `${dec(i.viene.cantidad)}${u}${i.viene.llega ? `<div class="gris-txt">${fmtFecha(i.viene.llega).slice(0, 5)}</div>` : ''}` : '—'}</td>
+        <td class="num">${c.sinUso || !i.contadoEl ? '<span class="gris-txt">—</span>' : c.comprar ? `<strong>${dec(c.comprar)} ${c.enPres ? escHtml(i.trae.presentacion.toLowerCase()) : escHtml(i.unidad)}</strong>${c.enPres ? `<div class="gris-txt" style="font-size:12px;">${dec(c.comprar * i.trae.trae)}${u}</div>` : ''}` : '0'}</td>
+        <td class="num no-print"><input type="text" inputmode="decimal" data-otro="${escHtml(i.producto)}" value="${i.otro ? String(i.otro).replace('.', ',') : ''}" placeholder="${escHtml(i.unidad)}" aria-label="Otro uso por semana de ${escHtml(i.producto)}" style="width:76px;"></td></tr>`; }).join('')}</tbody></table></div>
+      ${ALC_UI.prov && comprar.length ? `<div class="actions no-print" style="margin-top:14px;"><button type="button" class="btn" id="alCompra">Armar la compra a ${escHtml(ALC_UI.prov)} (${comprar.length})</button></div>` : ''}` : '<div class="empty">No hay nada con ese filtro.</div>';
+    if($('alCompra')) $('alCompra').onclick = () => { COMPRA_SUGERIDA = { prov: ALC_UI.prov, items: comprar.map(i => ({ producto: i.producto, clasificacion: i.clasificacion, unidad: i.unidad, presentacion: i.c.enPres ? i.trae.presentacion : 'Unidad', cantidad: i.c.comprar, trae: i.c.enPres ? i.trae.trae : 1, observacion: '', precio: '', precioPor: '' })) }; irA('compras'); };
+    cont.querySelectorAll('[data-otro]').forEach(x => { x.onchange = async () => { const v = numInv(x.value); try{ await postJSON({ action: 'guardarVinculo', fecha: hoyISO(), producto: x.dataset.otro, consumo: v === 0 ? '' : v }); const i = d.items.find(y => y.producto === x.dataset.otro); i.otro = Number(v) || 0; avisar('✓ Guardado.'); pintarTabla(); }catch(err){ avisar('✗ ' + err.message, 'err'); } }; });
+  };
+  const pregunta = f => f.modo === 'trae' ? `¿Cuánto ${({ kg: 'pesa', l: 'trae' })[f.medida] || 'trae'} cada ${(d.items.find(i => i.producto === f.producto) || {}).unidad === 'atados' ? 'atado' : /^Chocolinas/.test(f.producto) ? 'paquete' : 'unidad'} de <strong>${escHtml(f.producto)}</strong>?` : `¿Cuánto <strong>${escHtml(f.producto)}</strong> lleva ${f.ingrediente.indexOf('TOPPING') === 0 ? `cada ${escHtml(f.ingrediente.toLowerCase())}` : 'cada empanada de jamón y queso'}?`;
+  const unidadDe = f => { const p = d.items.find(i => i.producto === f.producto); return f.modo === 'trae' ? { kg: 'g', l: 'ml', un: 'un.' }[f.medida] : p && p.unidad === 'kg' ? 'g' : p && p.unidad === 'L' ? 'ml' : p ? p.unidad : ''; };
+  const pintarFaltan = () => {
+    const con = d.faltan.filter(f => f.producto).sort((a, b) => { const o = f => f.modo === 'trae' ? 1 : f.ingrediente.indexOf('TOPPING') === 0 ? 2 : 0; return o(a) - o(b); }), nuevos = d.faltan.filter(f => !f.producto);
+    $('alFaltan').innerHTML = !d.faltan.length ? '' : `<details class="inv-caja no-print" ${con.length ? 'open' : ''}><summary><strong>Faltan ${d.faltan.length} datos para calcular todo</strong></summary>
+      ${con.map(f => `<div class="al-falta"><span>${pregunta(f)}</span><span class="al-dato"><input type="text" inputmode="decimal" data-f="${d.faltan.indexOf(f)}" aria-label="${escHtml(f.producto)}"> ${unidadDe(f)}</span></div>`).join('')}
+      ${nuevos.map(f => `<div class="al-falta"><span>Ingrediente de las fichas <strong>${escHtml(f.ingrediente)}</strong> (${escHtml(f.de.join(', '))}): ¿qué producto es?</span><span class="al-dato"><select data-n="${d.faltan.indexOf(f)}"><option value="">Elegí</option><option value="-">No se cuenta</option>${d.items.map(i => `<option>${escHtml(i.producto)}</option>`).join('')}</select></span></div>`).join('')}</details>`;
+    const guardar = async body => { try{ await postJSON(Object.assign({ action: 'guardarVinculo', fecha: hoyISO() }, body)); avisar('✓ Guardado.'); await leer(); pintarFaltan(); pintarTabla(); }catch(err){ avisar('✗ ' + err.message, 'err'); } };
+    cont.querySelectorAll('[data-f]').forEach(x => { x.onchange = () => { const f = d.faltan[Number(x.dataset.f)], v = numInv(x.value), u = unidadDe(f); if(!(v > 0)) return; guardar({ fila: f.fila, ingrediente: f.ingrediente, cantidad: u === 'g' || u === 'ml' ? v / 1000 : v }); }; });
+    cont.querySelectorAll('[data-n]').forEach(x => { x.onchange = () => { const f = d.faltan[Number(x.dataset.n)], p = d.items.find(i => i.producto === x.value); if(!x.value) return; let c = 1; if(p && p.unidad.toLowerCase() !== f.medida.toLowerCase()){ c = numInv(window.prompt(`¿Cuántos ${f.medida} trae cada ${p.unidad} de ${p.producto}?`) || ''); if(!(c > 0)){ x.value = ''; return; } } guardar({ ingrediente: f.ingrediente, medida: f.medida, producto: p ? p.producto : '', cantidad: c }); }; });
+  };
+  const op = (l, v, t) => `<option value="">${t}</option>${l.map(x => `<option ${x === v ? 'selected' : ''}>${escHtml(x)}</option>`).join('')}`;
+  cont.innerHTML = `<div class="inv-caja no-print"><div class="inv-fila" style="margin-top:0;"><div><label>Proveedor</label><select id="alProv">${op(d.proveedores, ALC_UI.prov, 'Todos')}</select></div><div><label>Clasificación</label><select id="alClas">${op([...new Set(d.items.map(i => i.clasificacion))], ALC_UI.clas, 'Todas')}</select></div><div><label>Producto</label><input type="text" id="alBusca" value="${escHtml(ALC_UI.busca)}" placeholder="Buscar…"></div><div><label>Comprar para (días)</label><input type="text" inputmode="numeric" id="alDias" value="${escHtml(ALC_UI.dias)}"></div><div><label>Colchón (%)</label><input type="text" inputmode="numeric" id="alCol" value="${escHtml(ALC_UI.colchon)}"></div></div>
+      <label style="display:inline-flex;gap:8px;align-items:center;margin:12px 0 0;"><input type="checkbox" id="alTodo" ${ALC_UI.todo ? 'checked' : ''}> Ver también lo que no tiene consumo calculado (packaging, limpieza…)</label></div>
+    <p id="alResumen" style="font-size:16px;margin:14px 0;"></p><div id="alFaltan"></div><div id="alTabla"></div>`;
+  [['alProv', 'prov'], ['alClas', 'clas'], ['alBusca', 'busca'], ['alDias', 'dias'], ['alCol', 'colchon']].forEach(x => { const e = $(x[0]); e.oninput = () => { ALC_UI[x[1]] = e.value; pintarTabla(); }; });
+  $('alTodo').onchange = e => { ALC_UI.todo = e.target.checked; pintarTabla(); };
+  pintarFaltan(); pintarTabla();
 }
 // ---------- RECIBIR MERCADERÍA (sin código y sin precios)
 async function renderRecibirMercaderia(){
@@ -2556,7 +2629,7 @@ async function renderStockActual(){
     document.getElementById('saTabla').innerHTML = l.length ? grupos.filter(g => l.some(i => i.grupo === g)).map(g => {
       const conLoc = d.items.some(i => i.grupo === g && Object.keys(i.locales).length);
       return `<h4 class="cat-heading">${escHtml(g)}</h4><div style="overflow-x:auto;"><table class="prod stock-actual"><thead><tr><th>Producto</th><th class="num">Fábrica</th><th class="num">❄ Frizado</th>${conLoc ? d.locales.map(x => `<th class="num">${escHtml(NOMBRE_LOCAL_VISTA[x] || x)}</th>`).join('') : ''}<th class="num">Total</th><th class="num">Vence antes</th></tr></thead><tbody>
-        ${l.filter(i => i.grupo === g).map(i => `<tr class="sa-fila" data-i="${d.items.indexOf(i)}"><td>${escHtml(g === 'Copetín' ? i.producto.replace(/ COPETIN$/i, '') : i.producto)}${i.vencido > 0 ? ` <span class="mal-txt" style="font-size:12px;">${dec(i.vencido)} vencido</span>` : ''}${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}${i.contadoEl ? `<div class="gris-txt" style="font-size:12px;">contado ${fmtFecha(i.contadoEl).slice(0, 5)}</div>` : ''}</td><td class="num">${num(i, i.sector)}</td><td class="num friz">${num(i, i.frizado)}</td>${conLoc ? d.locales.map(x => `<td class="num">${num(i, i.locales[x])}</td>`).join('') : ''}<td class="num tot">${dec(i.total)} ${escHtml(i.unidad)}</td><td class="num"${i.vence && i.vence <= man ? ' style="color:var(--alert);font-weight:600;"' : ''}>${i.vence ? fmtFecha(i.vence).slice(0, 5) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+        ${l.filter(i => i.grupo === g).map(i => `<tr class="sa-fila" data-i="${d.items.indexOf(i)}"><td>${escHtml(g === 'Copetín' ? i.producto.replace(/ COPETIN$/i, '') : i.producto)}${i.vencido > 0 ? ` <span class="mal-txt" style="font-size:12px;">${dec(i.vencido)} vencido</span>` : ''}${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}${i.contadoEl ? `<div class="gris-txt" style="font-size:12px;">contado ${fmtFecha(i.contadoEl).slice(0, 5)}${i.usado ? `, usado desde entonces ${dec(i.usado)} ${escHtml(i.unidad)}` : ''}</div>` : ''}</td><td class="num">${num(i, i.sector)}</td><td class="num friz">${num(i, i.frizado)}</td>${conLoc ? d.locales.map(x => `<td class="num">${num(i, i.locales[x])}</td>`).join('') : ''}<td class="num tot">${dec(i.total)} ${escHtml(i.unidad)}</td><td class="num"${i.vence && i.vence <= man ? ' style="color:var(--alert);font-weight:600;"' : ''}>${i.vence ? fmtFecha(i.vence).slice(0, 5) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
     }).join('') : '<div class="empty">No hay nada con ese filtro.</div>';
     document.querySelectorAll('#saTabla .sa-fila').forEach(tr => { tr.onclick = () => {
       if(tr.nextElementSibling && tr.nextElementSibling.classList.contains('sa-det')){ tr.nextElementSibling.remove(); return; }
