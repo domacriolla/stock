@@ -5765,8 +5765,8 @@ const AYUDA_STOCK_LOCAL = 'Lo que cargó el local en su último stock (sin lo ve
 function htmlTraspasosSugeridos(lista){
   if(!lista || !lista.length) return '';
   const nom = l => NOMBRE_LOCAL_VISTA[l] || l;
-  return `<div class="traspaso-sug"><strong>↔ Traspasos sugeridos</strong> — fábrica no llega a cubrir estas órdenes y a otro local le sobra
-    <div>${lista.map(x => `<div>${nombreFabrica(x.sabor)}: <strong>${ent(x.cantidad)}</strong> de ${nom(x.de)} → ${nom(x.a)} <span class="gris-txt">(a ${nom(x.de)} le sobran ${ent(x.sobraOrigen)}; a ${nom(x.a)} le faltan ${ent(x.faltaFabrica)})</span></div>`).join('')}</div>
+  return `<div class="traspaso-sug"><strong>↔ Traspasos sugeridos</strong>
+    <div>${lista.map(x => `<div>${nombreFabrica(x.sabor)}: <strong>${ent(x.cantidad)}</strong> de ${nom(x.de)} → ${nom(x.a)} <span class="gris-txt">${x.vence ? `(a ${nom(x.de)} le vencen ${x.vence === hoyISO() ? 'hoy' : fmtFecha(x.vence).slice(0, 5)} y no llega a venderlas)` : `(a ${nom(x.de)} le sobran ${ent(x.sobraOrigen)}; a ${nom(x.a)} le faltan ${ent(x.faltaFabrica)})`}</span></div>`).join('')}</div>
     <div class="ae-nota">Se carga en la solapa "Traspaso entre locales". Es una sugerencia: no cambia ninguna orden.</div></div>`;
 }
 
