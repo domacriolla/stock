@@ -196,6 +196,7 @@
   .bloque-extra{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);}
   .form-extra{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:8px;max-width:460px;}
   td.dif-rec.ok{color:var(--herb);} td.dif-rec.mal{color:var(--alert);background:var(--alert-bg);}
+  .reg-i{border:0;background:none;color:var(--alert);font-size:18px;line-height:1;padding:6px 8px;margin:-6px 0;cursor:pointer;} .reg-txt{display:block;font-size:13px;font-weight:400;line-height:1.45;margin:4px 0 2px;} .reg-txt[hidden]{display:none;}
   .ok-txt{color:var(--herb);font-weight:600;} .mal-txt{color:var(--alert);font-weight:700;} .gris-txt{color:var(--ink-soft);}
   /* botones Empezó / Terminó (hora automática) */
   .hora-auto{display:flex;align-items:center;gap:4px;}
@@ -2352,7 +2353,7 @@ async function renderCompras(){
   let ver = 'nueva', filtro = '', alc = null;
   // el stock se pide aparte para no demorar la pantalla
   const verStock = () => { const x = $('agStock'); if(!x) return; const h = htmlStockCompra(alc, $('agProd').value); x.innerHTML = h; x.style.display = h ? '' : 'none'; };
-  const leerStock = () => fetch(`${APPS_SCRIPT_URL}?action=obtenerAbastecimiento&fecha=${hoyISO()}`).then(x => x.json()).then(x => { alc = x; }).catch(() => { alc = { error: true }; }).then(verStock);
+  const leerStock = () => leerConInsumos('obtenerAbastecimiento').then(x => { alc = x; }).catch(() => { alc = { error: true }; }).then(verStock);
   leerStock();
   if(COMPRA_SUGERIDA){ f.prov = COMPRA_SUGERIDA.prov; f.items = COMPRA_SUGERIDA.items; COMPRA_SUGERIDA = null; }
   const importe = i => i.precio === '' || i.precio == null ? null : i.precio * (i.precioPor === i.unidad ? i.cantidad * i.trae : i.cantidad);
@@ -2426,9 +2427,23 @@ function pedirPrecio(r, listo){
 // ---------- ¿HASTA CUÁNDO ALCANZA? (16/12/2026, Carolina): lo contado − lo usado,
 // contra lo que se va a usar según la venta proyectada y las fichas técnicas
 let COMPRA_SUGERIDA = null;
+// Lee el stock y, si en Pedidos hay envíos de insumos que todavía no bajaron, los
+// pasa y vuelve a leer. Si Pedidos no responde, avisa: el stock puede estar de más.
+async function leerConInsumos(accion){
+  const leer = () => fetch(`${APPS_SCRIPT_URL}?action=${accion}&fecha=${hoyISO()}`).then(x => x.json());
+  const [d, e] = await Promise.all([leer(), PedidosApp.enviados().catch(() => null)]);
+  if(d.error) throw new Error(d.error);
+  if(!e){ avisar('No se pudieron leer los envíos de insumos a los locales: puede figurar stock de más.', 'err'); return d; }
+  if(d.firmaInsumos === undefined || d.firmaInsumos === e.firma) return d; // Code.gs viejo, o sin cambios
+  await postJSON(Object.assign({ action: 'sincronizarInsumos', fecha: hoyISO() }, e));
+  const n = await leer(); if(n.error) throw new Error(n.error); return n;
+}
+// ⓘ lo que armó Producción no coincide con lo que registraron Cocina o Discos
+const num0 = (n, un) => `${un === 'kg' ? dec(n) : ent(n)} ${un}`;
+const htmlAvisoReg = (d, i) => !i.avisos || !i.avisos.length ? '' : ` <button type="button" class="reg-i no-print" aria-label="Ver registros que no coinciden" onclick="event.stopPropagation(); const x = this.nextElementSibling; x.hidden = !x.hidden;">ⓘ</button><span class="reg-txt" hidden onclick="event.stopPropagation()">Puede no ser exacto. Del ${fmtFecha(d.avisosDesde).slice(0, 5)} al ${fmtFecha(d.avisosHasta).slice(0, 5)}:${i.avisos.map(a => `<br>${escHtml(a.producto)}: se ${a.sector === 'Discos' ? 'usaron' : 'armaron'} ${num0(a.armado, a.unidad)} y ${escHtml(a.sector)} registró ${num0(a.registrado, a.unidad)}`).join('')}</span>`;
 const diaCortoAlc = f => { const x = new Date(f + 'T12:00:00'); return ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][x.getDay()] + ' ' + fmtFecha(f).slice(0, 5); };
 function calcularAlcance(d, i, diasCompra, colchon){
-  const prom = (d.dias.length ? i.uso.reduce((a, x) => a + x, 0) / d.dias.length : 0), otro = i.otro / 7, uso = n => (n < d.dias.length ? i.uso[n] : prom) + otro; // después de la proyección, el promedio
+  const prom = (d.dias.length ? i.uso.reduce((a, x) => a + x, 0) / d.dias.length : 0), otro = ((i.locales || 0) + (i.otro || i.fabrica || 0)) / 7, uso = n => (n < d.dias.length ? i.uso[n] : prom) + otro; // después de la proyección, el promedio
   const r = { semana: 0, hasta: '', dias: 0, comprar: 0 };
   for(let n = 0; n < 7; n++) r.semana += uso(n);
   if(!(r.semana > 0) && !(prom > 0)) return Object.assign(r, { sinUso: true });
@@ -2449,16 +2464,16 @@ function htmlStockCompra(d, producto){
   if(!d) return '<span class="gris-txt">Buscando el stock…</span>';
   const i = d.items && d.items.find(x => x.producto === producto); if(!i) return d.error ? '<span class="gris-txt">No se pudo ver el stock.</span>' : '';
   if(!i.contadoEl) return 'En fábrica: <strong>sin contar todavía</strong>';
-  const c = calcularAlcance(d, i, 7, 0), f = datoQueFalta(d, i), hay = `En fábrica: <strong>${dec(i.hay)} ${escHtml(i.unidad)}</strong>`;
-  if(f === 'total' || c.sinUso) return `${hay} &nbsp;·&nbsp; <span class="gris-txt">${f ? 'falta un dato para saber hasta cuándo alcanza' : 'sin consumo cargado para saber hasta cuándo alcanza'}</span>`;
-  return `${hay} &nbsp;·&nbsp; ${c.hasta === 'no' ? '<strong class="mal-txt">No alcanza para hoy</strong>' : c.hasta === 'mas' ? 'Alcanza para <strong>más de 4 meses</strong>' : `Alcanza hasta el <strong class="${c.dias < 3 ? 'mal-txt' : ''}">${diaCortoAlc(c.hasta)}</strong>`}`;
+  const av = htmlAvisoReg(d, i), c = calcularAlcance(d, i, 7, 0), f = datoQueFalta(d, i), hay = `En fábrica: <strong>${dec(i.hay)} ${escHtml(i.unidad)}</strong>`;
+  if(f === 'total' || c.sinUso) return `${hay} &nbsp;·&nbsp; <span class="gris-txt">${f ? 'falta un dato para saber hasta cuándo alcanza' : 'sin consumo cargado para saber hasta cuándo alcanza'}</span>${av}`;
+  return `${hay} &nbsp;·&nbsp; ${c.hasta === 'no' ? '<strong class="mal-txt">No alcanza para hoy</strong>' : c.hasta === 'mas' ? 'Alcanza para <strong>más de 4 meses</strong>' : `Alcanza hasta el <strong class="${c.dias < 3 ? 'mal-txt' : ''}">${diaCortoAlc(c.hasta)}</strong>`}${av}`;
 }
 const ALC_UI = { prov: '', clas: '', busca: '', dias: '7', colchon: '10', todo: false };
 async function renderAbastecimiento(){
   if(!inventarioHabilitado()){ irA('home'); return; }
   app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>¿Hasta cuándo alcanza?</h1></header><div id="alCont" class="loading">Calculando…</div>`;
   const $ = id => document.getElementById(id), cont = $('alCont'); let d;
-  const leer = async () => { d = await fetch(`${APPS_SCRIPT_URL}?action=obtenerAbastecimiento&fecha=${hoyISO()}`).then(x => x.json()); if(d.error) throw new Error(d.error); };
+  const leer = async () => { d = await leerConInsumos('obtenerAbastecimiento'); };
   try{ await leer(); }catch(err){ if(document.body.contains(cont)){ cont.className = ''; cont.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
   if(!document.body.contains(cont)) return;
   cont.className = '';
@@ -2469,28 +2484,28 @@ async function renderAbastecimiento(){
     const contados = l.filter(i => i.contadoEl && !i.c.sinUso), primero = contados[0];
     const D = Math.max(1, Number(ALC_UI.dias) || 7), comprar = l.filter(i => !i.c.sinUso && i.contadoEl && i.c.comprar > 0);
     $('alResumen').innerHTML = primero ? `<strong>${ALC_UI.prov ? escHtml(ALC_UI.prov) : ALC_UI.clas ? escHtml(ALC_UI.clas) : 'En general'}:</strong> ${primero.c.hasta === 'no' ? `ya falta <strong class="mal-txt">${escHtml(primero.producto)}</strong>` : primero.c.hasta === 'mas' ? 'alcanza para más de 4 meses' : `abastecido hasta el <strong>${diaCorto(primero.c.hasta)}</strong>. Lo primero que se termina: ${escHtml(primero.producto)}`}.${l.some(i => !i.contadoEl && !i.c.sinUso) ? ` <span class="gris-txt">Sin contar: ${l.filter(i => !i.contadoEl && !i.c.sinUso).length} productos.</span>` : ''}` : '<span class="gris-txt">Todavía no hay nada contado. Cuando se acepte un inventario, acá aparece hasta qué día alcanza.</span>';
-    $('alTabla').innerHTML = l.length ? `<div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th class="num">Hay</th><th class="num">Se usa en 7 días</th><th>Alcanza hasta</th><th>En camino</th><th class="num">Comprar para ${D} días</th><th class="num">Otro uso por semana</th></tr></thead><tbody>${l.map(i => { const c = i.c, u = ' ' + escHtml(i.unidad), urg = i.contadoEl && !c.sinUso && c.dias < 3;
-      return `<tr><td><strong>${escHtml(i.producto)}</strong>${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}${i.vencido > 0 ? `<div class="mal-txt" style="font-size:12px;">${dec(i.vencido)}${u} vencido</div>` : ''}</td>
+    $('alTabla').innerHTML = l.length ? `<div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th class="num">Hay</th><th class="num">Se usa en 7 días</th><th>Alcanza hasta</th><th>En camino</th><th class="num">Comprar para ${D} días</th><th class="num">Uso de fábrica por semana</th></tr></thead><tbody>${l.map(i => { const c = i.c, u = ' ' + escHtml(i.unidad), urg = i.contadoEl && !c.sinUso && c.dias < 3;
+      return `<tr><td><strong>${escHtml(i.producto)}</strong>${htmlAvisoReg(d, i)}${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}${i.vencido > 0 ? `<div class="mal-txt" style="font-size:12px;">${dec(i.vencido)}${u} vencido</div>` : ''}</td>
         <td class="num">${i.contadoEl ? dec(i.hay) + u : '<span class="gris-txt">sin contar</span>'}${i.contadoEl ? `<div class="gris-txt" style="font-size:12px;">contado ${fmtFecha(i.contadoEl).slice(0, 5)}${i.usado ? `, usado ${dec(i.usado)}` : ''}</div>` : ''}</td>
         <td class="num">${i.f === 'total' ? '<span class="mal-txt">falta un dato</span>' : c.sinUso ? '<span class="gris-txt">—</span>' : dec(Math.round(c.semana * 10) / 10) + u + (i.f ? '<div class="gris-txt" style="font-size:12px;">sin los toppings</div>' : '')}</td>
         <td>${!i.contadoEl || c.sinUso ? '<span class="gris-txt">—</span>' : `<strong class="${urg ? 'mal-txt' : ''}">${c.hasta === 'no' ? 'No alcanza' : c.hasta === 'mas' ? 'más de 4 meses' : diaCorto(c.hasta)}</strong>`}</td>
         <td style="font-size:13px;">${i.viene && i.viene.cantidad > 0 ? `${dec(i.viene.cantidad)}${u}${i.viene.llega ? `<div class="gris-txt">${fmtFecha(i.viene.llega).slice(0, 5)}</div>` : ''}` : '—'}</td>
         <td class="num">${c.sinUso || !i.contadoEl ? '<span class="gris-txt">—</span>' : c.comprar ? `<strong>${dec(c.comprar)} ${c.enPres ? escHtml(i.trae.presentacion.toLowerCase()) : escHtml(i.unidad)}</strong>${c.enPres ? `<div class="gris-txt" style="font-size:12px;">${dec(c.comprar * i.trae.trae)}${u}</div>` : ''}` : '0'}</td>
-        <td class="num no-print"><input type="text" inputmode="decimal" data-otro="${escHtml(i.producto)}" value="${i.otro ? String(i.otro).replace('.', ',') : ''}" placeholder="${escHtml(i.unidad)}" aria-label="Otro uso por semana de ${escHtml(i.producto)}" style="width:76px;"></td></tr>`; }).join('')}</tbody></table></div>
+        <td class="num no-print"><input type="text" inputmode="decimal" data-otro="${escHtml(i.producto)}" value="${i.otro ? String(i.otro).replace('.', ',') : ''}" placeholder="${i.fabrica ? dec(Math.round(i.fabrica * 10) / 10) : escHtml(i.unidad)}" aria-label="Uso de fábrica por semana de ${escHtml(i.producto)}" style="width:76px;"></td></tr>`; }).join('')}</tbody></table></div>
       ${ALC_UI.prov && comprar.length ? `<div class="actions no-print" style="margin-top:14px;"><button type="button" class="btn" id="alCompra">Armar la compra a ${escHtml(ALC_UI.prov)} (${comprar.length})</button></div>` : ''}` : '<div class="empty">No hay nada con ese filtro.</div>';
     if($('alCompra')) $('alCompra').onclick = () => { COMPRA_SUGERIDA = { prov: ALC_UI.prov, items: comprar.map(i => ({ producto: i.producto, clasificacion: i.clasificacion, unidad: i.unidad, presentacion: i.c.enPres ? i.trae.presentacion : 'Unidad', cantidad: i.c.comprar, trae: i.c.enPres ? i.trae.trae : 1, observacion: '', precio: '', precioPor: '' })) }; irA('compras'); };
     cont.querySelectorAll('[data-otro]').forEach(x => { x.onchange = async () => { const v = numInv(x.value); try{ await postJSON({ action: 'guardarVinculo', fecha: hoyISO(), producto: x.dataset.otro, consumo: v === 0 ? '' : v }); const i = d.items.find(y => y.producto === x.dataset.otro); i.otro = Number(v) || 0; avisar('✓ Guardado.'); pintarTabla(); }catch(err){ avisar('✗ ' + err.message, 'err'); } }; });
   };
-  const pregunta = f => f.modo === 'trae' ? `¿Cuánto ${({ kg: 'pesa', l: 'trae' })[f.medida] || 'trae'} cada ${(d.items.find(i => i.producto === f.producto) || {}).unidad === 'atados' ? 'atado' : /^Chocolinas/.test(f.producto) ? 'paquete' : 'unidad'} de <strong>${escHtml(f.producto)}</strong>?` : `¿Cuánto <strong>${escHtml(f.producto)}</strong> lleva ${f.ingrediente.indexOf('TOPPING') === 0 ? `cada ${escHtml(f.ingrediente.toLowerCase())}` : 'cada empanada de jamón y queso'}?`;
-  const unidadDe = f => { const p = d.items.find(i => i.producto === f.producto); return f.modo === 'trae' ? { kg: 'g', l: 'ml', un: 'un.' }[f.medida] : p && p.unidad === 'kg' ? 'g' : p && p.unidad === 'L' ? 'ml' : p ? p.unidad : ''; };
+  const pregunta = f => f.pedido ? `¿Cuántos ${f.unidad === 'kg' ? 'kilos' : f.unidad === 'L' ? 'litros' : 'un.'} trae cada ${escHtml(f.medida.toLowerCase())} de <strong>${escHtml(f.producto)}</strong>?` : f.modo === 'trae' ? `¿Cuánto ${({ kg: 'pesa', l: 'trae' })[f.medida] || 'trae'} cada ${(d.items.find(i => i.producto === f.producto) || {}).unidad === 'atados' ? 'atado' : /^Chocolinas/.test(f.producto) ? 'paquete' : 'unidad'} de <strong>${escHtml(f.producto)}</strong>?` : `¿Cuánto <strong>${escHtml(f.producto)}</strong> lleva ${f.ingrediente.indexOf('TOPPING') === 0 ? `cada ${escHtml(f.ingrediente.toLowerCase())}` : 'cada empanada de jamón y queso'}?`;
+  const unidadDe = f => { if(f.pedido) return f.unidad === 'un' ? 'un.' : f.unidad; const p = d.items.find(i => i.producto === f.producto); return f.modo === 'trae' ? { kg: 'g', l: 'ml', un: 'un.' }[f.medida] : p && p.unidad === 'kg' ? 'g' : p && p.unidad === 'L' ? 'ml' : p ? p.unidad : ''; };
   const pintarFaltan = () => {
     const con = d.faltan.filter(f => f.producto).sort((a, b) => { const o = f => f.modo === 'trae' ? 1 : f.ingrediente.indexOf('TOPPING') === 0 ? 2 : 0; return o(a) - o(b); }), nuevos = d.faltan.filter(f => !f.producto);
     $('alFaltan').innerHTML = !d.faltan.length ? '' : `<details class="inv-caja no-print" ${con.length ? 'open' : ''}><summary><strong>Faltan ${d.faltan.length} datos para calcular todo</strong></summary>
       ${con.map(f => `<div class="al-falta"><span>${pregunta(f)}</span><span class="al-dato"><input type="text" inputmode="decimal" data-f="${d.faltan.indexOf(f)}" aria-label="${escHtml(f.producto)}"> ${unidadDe(f)}</span></div>`).join('')}
-      ${nuevos.map(f => `<div class="al-falta"><span>Ingrediente de las fichas <strong>${escHtml(f.ingrediente)}</strong> (${escHtml(f.de.join(', '))}): ¿qué producto es?</span><span class="al-dato"><select data-n="${d.faltan.indexOf(f)}"><option value="">Elegí</option><option value="-">No se cuenta</option>${d.items.map(i => `<option>${escHtml(i.producto)}</option>`).join('')}</select></span></div>`).join('')}</details>`;
+      ${nuevos.map(f => `<div class="al-falta"><span>${f.pedido ? `Enviado a los locales: <strong>${escHtml(f.ingrediente)}</strong>.` : `Ingrediente de las fichas <strong>${escHtml(f.ingrediente)}</strong> (${escHtml(f.de.join(', '))}):`} ¿qué producto es?</span><span class="al-dato"><select data-n="${d.faltan.indexOf(f)}"><option value="">Elegí</option><option value="-">No se cuenta</option>${d.items.map(i => `<option>${escHtml(i.producto)}</option>`).join('')}</select></span></div>`).join('')}</details>`;
     const guardar = async body => { try{ await postJSON(Object.assign({ action: 'guardarVinculo', fecha: hoyISO() }, body)); avisar('✓ Guardado.'); await leer(); pintarFaltan(); pintarTabla(); }catch(err){ avisar('✗ ' + err.message, 'err'); } };
-    cont.querySelectorAll('[data-f]').forEach(x => { x.onchange = () => { const f = d.faltan[Number(x.dataset.f)], v = numInv(x.value), u = unidadDe(f); if(!(v > 0)) return; guardar({ fila: f.fila, ingrediente: f.ingrediente, cantidad: u === 'g' || u === 'ml' ? v / 1000 : v }); }; });
-    cont.querySelectorAll('[data-n]').forEach(x => { x.onchange = () => { const f = d.faltan[Number(x.dataset.n)], p = d.items.find(i => i.producto === x.value); if(!x.value) return; let c = 1; if(p && p.unidad.toLowerCase() !== f.medida.toLowerCase()){ c = numInv(window.prompt(`¿Cuántos ${f.medida} trae cada ${p.unidad} de ${p.producto}?`) || ''); if(!(c > 0)){ x.value = ''; return; } } guardar({ ingrediente: f.ingrediente, medida: f.medida, producto: p ? p.producto : '', cantidad: c }); }; });
+    cont.querySelectorAll('[data-f]').forEach(x => { x.onchange = () => { const f = d.faltan[Number(x.dataset.f)], v = numInv(x.value), u = unidadDe(f); if(!(v > 0)) return; if(f.pedido){ guardar({ pedido: true, ingrediente: f.ingrediente, medida: f.medida, producto: f.producto, cantidad: v }); return; } guardar({ fila: f.fila, ingrediente: f.ingrediente, cantidad: u === 'g' || u === 'ml' ? v / 1000 : v }); }; });
+    cont.querySelectorAll('[data-n]').forEach(x => { x.onchange = () => { const f = d.faltan[Number(x.dataset.n)], p = d.items.find(i => i.producto === x.value); if(!x.value) return; if(f.pedido){ guardar({ pedido: true, ingrediente: f.ingrediente, producto: p ? p.producto : '' }); return; } let c = 1; if(p && p.unidad.toLowerCase() !== f.medida.toLowerCase()){ c = numInv(window.prompt(`¿Cuántos ${f.medida} trae cada ${p.unidad} de ${p.producto}?`) || ''); if(!(c > 0)){ x.value = ''; return; } } guardar({ ingrediente: f.ingrediente, medida: f.medida, producto: p ? p.producto : '', cantidad: c }); }; });
   };
   const op = (l, v, t) => `<option value="">${t}</option>${l.map(x => `<option ${x === v ? 'selected' : ''}>${escHtml(x)}</option>`).join('')}`;
   cont.innerHTML = `<div class="inv-caja no-print"><div class="inv-fila" style="margin-top:0;"><div><label>Proveedor</label><select id="alProv">${op(d.proveedores, ALC_UI.prov, 'Todos')}</select></div><div><label>Clasificación</label><select id="alClas">${op([...new Set(d.items.map(i => i.clasificacion))], ALC_UI.clas, 'Todas')}</select></div><div><label>Producto</label><input type="text" id="alBusca" value="${escHtml(ALC_UI.busca)}" placeholder="Buscar…"></div><div><label>Comprar para (días)</label><input type="text" inputmode="numeric" id="alDias" value="${escHtml(ALC_UI.dias)}"></div><div><label>Colchón (%)</label><input type="text" inputmode="numeric" id="alCol" value="${escHtml(ALC_UI.colchon)}"></div></div>
@@ -2542,22 +2557,24 @@ async function renderInformeDiferencias(){
   const u = { desde: sumarDiasISO(hoyISO(), -30), hasta: hoyISO(), sector: '' }, $ = id => document.getElementById(id), corto = l => l.replace('Fábrica - ', '');
   app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>Diferencias de stock</h1></header>
     <div class="inv-fila no-print" style="margin:0 0 14px;max-width:640px;"><div><label>Desde</label><input type="date" id="dfDesde" value="${u.desde}"></div><div><label>Hasta</label><input type="date" id="dfHasta" value="${u.hasta}"></div><div><label>Sector</label><select id="dfSector"><option value="">Todos</option><option>Cocina</option><option>Producción</option><option>Discos</option></select></div></div><div id="dfCont" class="loading">Cargando…</div>`;
-  let items = [];
+  let items = [], semanas = [];
   const num = (n, un) => `${un === 'kg' ? dec(n) : ent(n)} ${escHtml(un)}`, signo = (n, un) => n ? `<strong class="${n < 0 ? 'mal-txt' : ''}">${n > 0 ? '+' : '−'}${num(Math.abs(n), un)}</strong>` : '0';
   const pintar = () => {
     const c = $('dfCont'); if(!c) return; c.className = '';
     const l = items.filter(i => !u.sector || corto(i.lugar) === u.sector), por = {};
     l.filter(i => !i.corregida).forEach(i => { const k = i.lugar + '|' + i.producto, g = por[k] = por[k] || { lugar: i.lugar, producto: i.producto, unidad: i.unidad, veces: 0, falto: 0, sobro: 0 }; if(i.diferencia < 0){ g.falto += -i.diferencia; g.veces++; } else g.sobro += i.diferencia; });
     const res = Object.keys(por).map(k => por[k]).filter(g => g.veces).sort((a, b) => b.veces - a.veces || b.falto - a.falto);
-    if(!l.length){ c.innerHTML = '<div class="empty">No hay diferencias en esas fechas.</div>'; return; }
+    const sem = semanas.map(s => Object.assign({}, s, { items: s.items.filter(i => !u.sector || i.sector === u.sector) })).filter(s => s.items.length);
+    const htmlReg = !sem.length ? '' : `<h3 style="margin:26px 0 4px;">Registros que no coinciden</h3><p class="gris-txt" style="margin:0 0 8px;font-size:13px;">Lo que armó Producción contra lo que registraron Cocina y Discos, por día de elaboración.</p>${sem.map((s, n) => `<details class="inv-caja" ${n ? '' : 'open'}><summary><strong>${fmtFecha(s.desde).slice(0, 5)} al ${fmtFecha(s.hasta).slice(0, 5)}</strong> · ${s.items.filter(i => i.grande).length} grandes de ${s.items.length}</summary><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Sector</th><th class="num">Según lo armado</th><th class="num">Registraron</th><th class="num">Diferencia</th></tr></thead><tbody>${s.items.map(i => `<tr><td>${i.grande ? `<strong>${escHtml(i.producto)}</strong>` : escHtml(i.producto)}</td><td>${i.sector}</td><td class="num">${num(i.armado, i.unidad)}</td><td class="num">${num(i.registrado, i.unidad)}</td><td class="num">${i.grande ? signo(i.diferencia, i.unidad) : (i.diferencia > 0 ? '+' : '−') + num(Math.abs(i.diferencia), i.unidad)}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}`;
+    if(!l.length && !sem.length){ c.innerHTML = '<div class="empty">No hay diferencias en esas fechas.</div>'; return; }
     c.innerHTML = `${res.length ? `<h3 style="margin:0 0 6px;">Lo que más falta</h3><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Sector</th><th class="num">Veces</th><th class="num">Faltó</th><th class="num">Sobró</th><th class="num">Neto</th></tr></thead><tbody>${res.slice(0, 10).map(g => `<tr><td><strong>${escHtml(g.producto)}</strong></td><td>${escHtml(corto(g.lugar))}</td><td class="num">${g.veces}</td><td class="num">${num(g.falto, g.unidad)}</td><td class="num">${g.sobro ? num(g.sobro, g.unidad) : '—'}</td><td class="num">${signo(Math.round((g.sobro - g.falto) * 100) / 100, g.unidad)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-      <h3 style="margin:26px 0 6px;">Día por día</h3><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Fecha</th><th>Sector</th><th>Producto</th><th class="num">Debería haber</th><th class="num">Primer conteo</th><th class="num">Contaron</th><th class="num">Diferencia</th><th>Quién</th></tr></thead><tbody>${l.map(i => `<tr><td>${fmtFecha(i.fecha).slice(0, 5)} ${i.hora}</td><td>${escHtml(corto(i.lugar))}</td><td><strong>${escHtml(i.producto)}</strong></td><td class="num">${num(i.debe, i.unidad)}</td><td class="num">${i.primero === null ? '—' : num(i.primero, i.unidad)}</td><td class="num">${num(i.cargaron, i.unidad)}</td><td class="num">${i.corregida ? '<span class="gris-txt">corregido al recontar</span>' : signo(i.diferencia, i.unidad)}</td><td style="font-size:12.5px;">${escHtml(i.responsable)}</td></tr>`).join('')}</tbody></table></div>
+      ${htmlReg}${!l.length ? '' : `<h3 style="margin:26px 0 6px;">Día por día</h3><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Fecha</th><th>Sector</th><th>Producto</th><th class="num">Debería haber</th><th class="num">Primer conteo</th><th class="num">Contaron</th><th class="num">Diferencia</th><th>Quién</th></tr></thead><tbody>${l.map(i => `<tr><td>${fmtFecha(i.fecha).slice(0, 5)} ${i.hora}</td><td>${escHtml(corto(i.lugar))}</td><td><strong>${escHtml(i.producto)}</strong></td><td class="num">${num(i.debe, i.unidad)}</td><td class="num">${i.primero === null ? '—' : num(i.primero, i.unidad)}</td><td class="num">${num(i.cargaron, i.unidad)}</td><td class="num">${i.corregida ? '<span class="gris-txt">corregido al recontar</span>' : signo(i.diferencia, i.unidad)}</td><td style="font-size:12.5px;">${escHtml(i.responsable)}</td></tr>`).join('')}</tbody></table></div>`}
       <div class="actions no-print" style="margin-top:16px;"><button type="button" class="btn secondary" id="dfXls">Descargar en Excel</button></div>`;
-    $('dfXls').onclick = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Fecha', 'Hora', 'Sector', 'Producto', 'Debería haber', 'Primer conteo', 'Contaron', 'Diferencia', 'Unidad', 'Quién']].concat(l.map(i => [i.fecha, i.hora, corto(i.lugar), i.producto, i.debe, i.primero === null ? '' : i.primero, i.cargaron, i.diferencia, i.unidad, i.responsable]))), 'Diferencias'); XLSX.writeFile(wb, `DIFERENCIAS_${u.desde}_${u.hasta}.xlsx`); };
+    $('dfXls').onclick = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Fecha', 'Hora', 'Sector', 'Producto', 'Debería haber', 'Primer conteo', 'Contaron', 'Diferencia', 'Unidad', 'Quién']].concat(l.map(i => [i.fecha, i.hora, corto(i.lugar), i.producto, i.debe, i.primero === null ? '' : i.primero, i.cargaron, i.diferencia, i.unidad, i.responsable]))), 'Diferencias'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Desde', 'Hasta', 'Sector', 'Producto', 'Según lo armado', 'Registraron', 'Diferencia', 'Unidad']].concat(...sem.map(s => s.items.map(i => [s.desde, s.hasta, i.sector, i.producto, i.armado, i.registrado, i.diferencia, i.unidad])))), 'Registros'); XLSX.writeFile(wb, `DIFERENCIAS_${u.desde}_${u.hasta}.xlsx`); };
   };
   const leer = async () => {
     const c = $('dfCont'); c.className = 'loading'; c.textContent = 'Cargando…';
-    try{ const d = await fetch(`${APPS_SCRIPT_URL}?action=informeDiferencias&fecha=${hoyISO()}&desde=${u.desde}&hasta=${u.hasta}`).then(x => x.json()); if(d.error) throw new Error(d.error); items = d.items; pintar(); }
+    try{ const d = await fetch(`${APPS_SCRIPT_URL}?action=informeDiferencias&fecha=${hoyISO()}&desde=${u.desde}&hasta=${u.hasta}`).then(x => x.json()); if(d.error) throw new Error(d.error); items = d.items; semanas = d.registros || []; pintar(); }
     catch(err){ const x = $('dfCont'); if(x){ x.className = ''; x.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } }
   };
   $('dfDesde').onchange = e => { u.desde = e.target.value; leer(); }; $('dfHasta').onchange = e => { u.hasta = e.target.value; leer(); }; $('dfSector').onchange = e => { u.sector = e.target.value; pintar(); };
@@ -2568,7 +2585,7 @@ async function renderRevisarInventario(){
   if(!inventarioHabilitado()){ irA('home'); return; }
   app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>Revisar inventario</h1></header><div id="revCont" class="loading">Cargando…</div>`;
   let d, hist, empleados;
-  try{ [d, hist, empleados] = await Promise.all([fetch(`${APPS_SCRIPT_URL}?action=revisarInventario&fecha=${hoyISO()}`).then(x => x.json()), fetch(`${APPS_SCRIPT_URL}?action=historialInventario&fecha=${hoyISO()}`).then(x => x.json()), obtenerEmpleados()]); if(d.error || hist.error) throw new Error(d.error || hist.error); }
+  try{ [d, hist, empleados] = await Promise.all([leerConInsumos('revisarInventario'), fetch(`${APPS_SCRIPT_URL}?action=historialInventario&fecha=${hoyISO()}`).then(x => x.json()), obtenerEmpleados()]); if(d.error || hist.error) throw new Error(d.error || hist.error); }
   catch(err){ const c = document.getElementById('revCont'); if(c){ c.className = ''; c.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
   const cont = document.getElementById('revCont'); if(!cont) return;
   cont.className = '';
@@ -2622,8 +2639,7 @@ async function renderStockActual(){
     <div id="saCont" class="loading">Cargando…</div>`;
   let d;
   try{
-    d = await fetch(`${APPS_SCRIPT_URL}?action=obtenerStockActual&fecha=${hoyISO()}`).then(x => x.json());
-    if(d.error) throw new Error(d.error);
+    d = await leerConInsumos('obtenerStockActual');
   }catch(err){ const c = document.getElementById('saCont'); if(c){ c.className = ''; c.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
   const cont = document.getElementById('saCont'); if(!cont) return;
   cont.className = '';
@@ -2646,7 +2662,7 @@ async function renderStockActual(){
     document.getElementById('saTabla').innerHTML = l.length ? grupos.filter(g => l.some(i => i.grupo === g)).map(g => {
       const conLoc = d.items.some(i => i.grupo === g && Object.keys(i.locales).length);
       return `<h4 class="cat-heading">${escHtml(g)}</h4><div style="overflow-x:auto;"><table class="prod stock-actual"><thead><tr><th>Producto</th><th class="num">Fábrica</th><th class="num">❄ Frizado</th>${conLoc ? d.locales.map(x => `<th class="num">${escHtml(NOMBRE_LOCAL_VISTA[x] || x)}</th>`).join('') : ''}<th class="num">Total</th><th class="num">Vence antes</th></tr></thead><tbody>
-        ${l.filter(i => i.grupo === g).map(i => `<tr class="sa-fila" data-i="${d.items.indexOf(i)}"><td>${escHtml(g === 'Copetín' ? i.producto.replace(/ COPETIN$/i, '') : i.producto)}${i.vencido > 0 ? ` <span class="mal-txt" style="font-size:12px;">${dec(i.vencido)} vencido</span>` : ''}${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}${i.contadoEl ? `<div class="gris-txt" style="font-size:12px;">contado ${fmtFecha(i.contadoEl).slice(0, 5)}${i.usado ? `, usado desde entonces ${dec(i.usado)} ${escHtml(i.unidad)}` : ''}</div>` : ''}</td><td class="num">${num(i, i.sector)}</td><td class="num friz">${num(i, i.frizado)}</td>${conLoc ? d.locales.map(x => `<td class="num">${num(i, i.locales[x])}</td>`).join('') : ''}<td class="num tot">${dec(i.total)} ${escHtml(i.unidad)}</td><td class="num"${i.vence && i.vence <= man ? ' style="color:var(--alert);font-weight:600;"' : ''}>${i.vence ? fmtFecha(i.vence).slice(0, 5) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+        ${l.filter(i => i.grupo === g).map(i => `<tr class="sa-fila" data-i="${d.items.indexOf(i)}"><td>${escHtml(g === 'Copetín' ? i.producto.replace(/ COPETIN$/i, '') : i.producto)}${htmlAvisoReg(d, i)}${i.vencido > 0 ? ` <span class="mal-txt" style="font-size:12px;">${dec(i.vencido)} vencido</span>` : ''}${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}${i.contadoEl ? `<div class="gris-txt" style="font-size:12px;">contado ${fmtFecha(i.contadoEl).slice(0, 5)}${i.usado ? `, usado desde entonces ${dec(i.usado)} ${escHtml(i.unidad)}` : ''}</div>` : ''}</td><td class="num">${num(i, i.sector)}</td><td class="num friz">${num(i, i.frizado)}</td>${conLoc ? d.locales.map(x => `<td class="num">${num(i, i.locales[x])}</td>`).join('') : ''}<td class="num tot">${dec(i.total)} ${escHtml(i.unidad)}</td><td class="num"${i.vence && i.vence <= man ? ' style="color:var(--alert);font-weight:600;"' : ''}>${i.vence ? fmtFecha(i.vence).slice(0, 5) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
     }).join('') : '<div class="empty">No hay nada con ese filtro.</div>';
     document.querySelectorAll('#saTabla .sa-fila').forEach(tr => { tr.onclick = () => {
       if(tr.nextElementSibling && tr.nextElementSibling.classList.contains('sa-det')){ tr.nextElementSibling.remove(); return; }
@@ -11159,7 +11175,29 @@ const PedidosApp = (function(){
       return out;
     });
   }
-  return { abrir: abrir, resumen: resumen, porRecibir: porRecibir, paraReparto: paraReparto };
+  // lo que fábrica envió en los últimos 45 días, con la fecha y hora del envío
+  // (para que baje del stock). "firma" dice si cambió algo desde la última vez.
+  function enviados(){
+    var hoy = hoyISO(), desde = sumarDiasISO(hoy, -45), KEY = { CENTRO: "Centro", PATAGONIA: "Patagonia", ZELARRAYAN: "Zelarrayan" };
+    return callServer("getData").then(function(data){
+      var out = [];
+      (data.pedidos || []).forEach(function(p){
+        if(p.estado !== "enviado" && p.estado !== "cerrado") return;
+        var cuando = function(x){ var m = /^(\d\d)\/(\d\d) (\d\d:\d\d)/.exec(x || ""), a; if(!m) return null; a = Number(String(p.fecha).slice(0,4)); if(m[2] < String(p.fecha).slice(5,7)) a++; return { f: a + "-" + m[2] + "-" + m[1], h: m[3] }; };
+        var lineas = String(p.registro || "").split("\n"), envio = cuando(lineas.filter(function(x){ return /Envió el pedido \(/.test(x); }).pop());
+        (p.items || []).forEach(function(i){
+          if(i.estadoItem !== "enviado" || !(Number(String(i.envioCant).replace(",", ".")) > 0)) return;
+          var c = cuando(lineas.filter(function(x){ return x.indexOf("Mandó " + i.name + " (") !== -1; }).pop()) || envio;
+          if(!c || c.f < desde) return;
+          out.push({ f: c.f, h: c.h, l: KEY[p.local] || p.local, t: tipoDe(p), n: i.name, c: Number(String(i.envioCant).replace(",", ".")), u: String(i.unidadEnviada || i.unidad || "").toUpperCase(), p: p.id, k: i.category || "" });
+        });
+      });
+      out.sort(function(a, b){ return (a.f + a.h + a.p + a.n) < (b.f + b.h + b.p + b.n) ? -1 : 1; });
+      var t = JSON.stringify(out), n = 5381; for(var k = 0; k < t.length; k++) n = ((n * 33) ^ t.charCodeAt(k)) >>> 0;
+      return { desde: desde, items: out, firma: out.length + "-" + n.toString(36) };
+    });
+  }
+  return { abrir: abrir, resumen: resumen, porRecibir: porRecibir, paraReparto: paraReparto, enviados: enviados };
 })();
 
 
