@@ -90,6 +90,7 @@
   table.traza tr.fila-guardada, table.lotes tr.fila-guardada{background:var(--herb-bg);}
   table.traza tr.fila-guardada td, table.lotes tr.fila-guardada td{color:var(--ink-soft);}
   /* sello "✓ Guardado 13:52" al lado de Editar, en cada fila guardada */
+  .sello-quien{display:block;font-size:10.5px;font-weight:400;color:#a3a3a3;margin-top:2px;white-space:nowrap;}
   .sello-guardado{display:inline-block;font-size:11.5px;font-weight:600;color:var(--herb);margin-right:6px;white-space:nowrap;}
   .sello-guardado.pendiente{color:#b07000;}
   table.lotes tr.fila-pendiente, table.traza tr.fila-pendiente{background:#fdf6e3;}
@@ -1226,6 +1227,15 @@ function avisar(texto, tipo){
 }
 // pone (o actualiza) el sello "✓ Guardado HH:MM" de una fila; hora = null
 // para filas que ya venían guardadas al abrir la pantalla.
+// hora y aparato que guardó el renglón (19/12/2026), en gris clarito
+function ponerQuien(tr, txt){
+  const celda = tr.querySelector('.celda-estado') || tr.lastElementChild;
+  if(!celda) return;
+  let q = tr.querySelector('.sello-quien');
+  if(!txt){ if(q) q.remove(); return; }
+  if(!q){ q = document.createElement('span'); q.className = 'sello-quien'; celda.appendChild(q); }
+  q.textContent = txt;
+}
 function ponerSello(tr, hora){
   const celda = tr.querySelector('.celda-estado') || tr.lastElementChild;
   if(!celda) return;
@@ -6759,6 +6769,7 @@ function filaEnvio(nombre, ordenCalculada, esExtra, guardado, conOrden, panelEst
     tr.dataset.vencGuardado = g.vencimiento || '';
     tr.classList.add('fila-guardada');
     ponerSello(tr, g.recibido ? null : null);
+    ponerQuien(tr, g.sello || '');
     if(g.recibido){ const s = tr.querySelector('.sello-guardado'); if(s) s.textContent = '✓ Recibido'; }
     // no estaba en el despacho: lo cargó el local al recibir (06/11/2026)
     if(g.agregadoLocal){ const s = tr.querySelector('.sello-guardado'); if(s){ s.textContent = `⚠ Lo agregó el local: llegaron ${cantProd(nombre, g.cantidadRecibida)}`; s.title = 'No estaba cargado en el despacho. Si fue con este envío, poné la cantidad y guardá.'; } }
@@ -6829,6 +6840,7 @@ function pintarPanelEnvio({ origen, destino, nro, itemsCalculados, data, categor
   div.dataset.clave = clave;
   div.dataset.nro = nro;
   div.dataset.idp = id;
+  div.dataset.mod = (guardado && guardado.modificado) || 0; // última vez que alguien guardó este envío (19/12/2026)
   if(!origen) div.dataset.local = destino;
   div._estado = panelEstado;
 
@@ -7093,8 +7105,21 @@ async function guardarEnvio(panel, origen, destino, fecha, enviar){
   const textoOriginal = btn.textContent;
   btn.disabled = true; btn.textContent = 'Guardando...';
   try{
-    const resp = await postJSON({ action: 'registrarEnvio', origen, local: destino, nro, fecha, responsable, repartidor, acompanante, items, borrar, enviar: !!enviar });
+    const cambiadas = completas.filter(tr => !tr.dataset.guardado || tr.classList.contains('fila-pendiente'));
+    const resp = await postJSON({ action: 'registrarEnvio', origen, local: destino, nro, fecha, responsable, repartidor, acompanante, items, borrar, enviar: !!enviar, modBase: Number(panel.dataset.mod) || 0 });
+    if(resp.conflicto){
+      // 19/12/2026: otro aparato guardó este mismo envío después de que se abrió esta pantalla
+      const txt = `No se guardó: ${resp.quien} guardó este mismo envío${resp.hora ? ' a las ' + resp.hora : ''}. Tocá «Ver lo último», revisá y volvé a guardar.`;
+      msg.className = 'msg err';
+      msg.innerHTML = `✗ ${escHtml(txt)} <button type="button" class="btn" id="btnVerUltimoEnvio" style="margin-top:8px;">Ver lo último</button>`;
+      const bv = document.getElementById('btnVerUltimoEnvio');
+      if(bv) bv.onclick = () => cargarEnvios();
+      avisar('✗ ' + txt, 'err');
+      return;
+    }
+    if(resp.mod) panel.dataset.mod = resp.mod.ts;
     completas.forEach(marcarFilaGuardada);
+    cambiadas.forEach(tr => ponerQuien(tr, [horaCorta(), DISPOSITIVO.nombre].filter(Boolean).join(' · ')));
     vaciadas.forEach(marcarFilaBorrada);
     panel._estado.borrados = [];
     const hora = horaCorta();
