@@ -2162,7 +2162,7 @@ async function renderInventario(){
 const RT_NOMBRE = l => NOMBRE_LOCAL_VISTA[l] || l;
 async function renderHojaRuta(fechaIni){
   const $ = id => document.getElementById(id);
-  let fecha = fechaIni || hoyISO(), nro = 1, d = null, ped = {}, emp = [], paso = '', E = {}, reloj = null;
+  let fecha = fechaIni || hoyISO(), nro = 1, d = null, ped = {}, emp = [], paso = '', E = {}, reloj = null, devAbierto = {};
   const sec = normSector(DISPOSITIVO.sector);
   let editar = !DISPOSITIVO.codigo || sec === 'reparto' || sec === 'despacho' || sec === 'todos' || sec === '';
   app.innerHTML = `<button class="back no-print" onclick="irA('home')">← Volver</button>
@@ -2238,7 +2238,19 @@ async function renderHojaRuta(fechaIni){
     ${sale.length ? `<div class="inv-caja rt-retira"><h3>Retirar de acá</h3>${sale.map(t => `<div class="rt-grupo">${tilde(`tr.${t.origen}>${t.destino}`, !!E[`tr.${t.origen}>${t.destino}`], `<strong>Para ${RT_NOMBRE(t.destino)}</strong>`)}<span class="rt-det">${t.items.map(x => `${escHtml(x.sabor)} <b>${dec(x.cantidad)}</b>`).join(' · ')}</span></div>`).join('')}</div>` : ''}
     <div class="inv-caja"><div class="inv-fila" style="margin-top:0;"><div><label>Recibió</label><input type="text" data-v="${p}.recibio" value="${escHtml(E[p + '.recibio'] || '')}" autocomplete="off" ${dis()}></div><div><label>Temperatura de la caja (°C)</label><input type="text" inputmode="decimal" data-v="${p}.temp" value="${escHtml(E[p + '.temp'] || '')}" autocomplete="off" ${dis()}></div></div>
       <div style="margin-top:12px;"><label>Novedades</label><input type="text" data-v="${p}.nov" value="${escHtml(E[p + '.nov'] || '')}" placeholder="Faltó algo, se retiró algo extra, vino rota…" autocomplete="off" style="width:100%;" ${dis()}></div></div>
+    ${htmlDevolucion(l)}
     <div class="inv-caja rt-accion">${horaBtn(p + '.sali', '🚚 Salí')}</div>`; };
+  // NO SE PUDO BAJAR TODO (19/12/2026, Carolina): lo que no entró vuelve a fábrica
+  const htmlDevolucion = l => {
+    const ya = (d.devoluciones || []).filter(x => x.local === l);
+    const items = (d.envios[l] ? d.envios[l].grupos : []).flatMap(g => g.items).filter(i => Number(i.cantidad) > 0);
+    if(!ya.length && !items.length) return '';
+    return `<div class="inv-caja">${ya.length ? `<p style="margin:0 0 8px;"><strong>↩ Volvió a fábrica:</strong> ${ya.map(x => `${escHtml(x.sabor)} <b>${dec(x.cantidad)}</b>`).join(' · ')}</p>` : ''}
+      ${solo() || !items.length ? '' : devAbierto[l] ? `<h3 style="margin-top:0;">No se pudo bajar todo</h3><p class="gris-txt" style="margin:0 0 8px;">Poné cuánto vuelve a fábrica de cada producto. Se corrige el envío del local.</p>
+        <div class="rt-lista">${items.map(i => `<div class="rt-item"><span class="rt-txt">${escHtml(i.sabor)} <span class="gris-txt">(${dec(i.cantidad)})</span></span><span class="rt-dato"><input type="text" inputmode="numeric" data-dev="${escHtml(l)}|${escHtml(i.sabor)}" placeholder="0" aria-label="Vuelve"></span></div>`).join('')}</div>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;"><button type="button" class="btn" data-devok="${escHtml(l)}">Confirmar lo que vuelve</button><button type="button" class="btn secondary" data-devno="${escHtml(l)}">Cancelar</button></div>`
+      : `<button type="button" class="btn secondary" data-devab="${escHtml(l)}">No se pudo bajar todo</button>`}</div>`;
+  };
   const pasoVolver = () => `
     <div class="inv-caja"><h3>Limpieza y revisión final</h3>${checks('Revisión final', 'rf')}</div>
     <div class="inv-caja rt-accion">${horaBtn('vuelta', '🏭 Llegamos a fábrica')}${cerrada() && editar ? '<p class="gris-txt no-print" style="margin:8px 0 0;">La hoja quedó terminada. Para corregir algo, borrá la hora con ✕.</p>' : ''}</div>`;
@@ -2269,6 +2281,20 @@ async function renderHojaRuta(fechaIni){
     c('[data-t]', b => { b.onclick = () => { const k = b.dataset.t, on = b.getAttribute('aria-pressed') === 'true'; poner(k, on ? '' : (b.dataset.f || true)); }; });
     c('[data-v]', i => { i.onchange = () => poner(i.dataset.v, i.value.trim(), i.tagName === 'INPUT'); });
     c('[data-borra]', b => { b.onclick = () => poner(b.dataset.borra, ''); });
+    c('[data-devab]', b => { b.onclick = () => { devAbierto[b.dataset.devab] = true; pintar(); }; });
+    c('[data-devno]', b => { b.onclick = () => { delete devAbierto[b.dataset.devno]; pintar(); }; });
+    c('[data-devok]', b => { b.onclick = async () => {
+      const l = b.dataset.devok, items = [];
+      cont.querySelectorAll('[data-dev]').forEach(i => { const [loc, sabor] = i.dataset.dev.split('|'); const q = Math.round(Number(String(i.value).replace(',', '.')) || 0); if(loc === l && q > 0) items.push({ sabor, cantidad: q }); });
+      if(!items.length){ avisar('✗ Poné cuánto vuelve de algún producto.', 'err'); return; }
+      if(!confirm(`Vuelve a fábrica desde ${RT_NOMBRE(l)}:\n\n${items.map(x => x.sabor + ': ' + x.cantidad).join('\n')}\n\n¿Confirmar?`)) return;
+      b.disabled = true;
+      try{
+        const r = await postJSON({ action: 'devolucionReparto', fecha, nro, local: l, responsable: E.chofer || E.acompanante || '', items });
+        if(r && r.error) throw new Error(r.error);
+        delete devAbierto[l]; avisar('✓ Anotado: vuelve a fábrica y se corrigió el envío.'); await leer(); pintar();
+      }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); }
+    }; });
     c('[data-h]', b => { b.onclick = () => {
       const k = b.dataset.h, falta = [];
       if(k === 'salida'){
@@ -3094,6 +3120,20 @@ async function renderLocal(bloque){
     document.getElementById('barraStock').style.display = cierre ? 'none' : '';
     if(cierre){
       bloquearFilasEnviadas(cont);
+      // 19/12/2026 (Carolina): con la carga enviada, lo que no coincidió con lo que debería haber
+      if(/^Fábrica - (Producción|Cocina|Discos)$/.test(local)) fetch(`${APPS_SCRIPT_URL}?action=informeDiferencias&desde=${fecha}&hasta=${fecha}`).then(x => x.json()).then(dd => {
+        const it = (dd.items || []).filter(x => x.lugar === local && x.fecha === fecha);
+        if(!document.body.contains(cartel) || document.getElementById('fechaCarga').value !== fecha || document.getElementById('selLocal').value !== local) return;
+        const n = (x, v) => x.unidad === 'kg' ? dec(v) : ent(v);
+        const no = it.filter(x => !x.corregida), si = it.filter(x => x.corregida);
+        if(!no.length && !si.length) return;
+        const box = document.createElement('div');
+        box.className = 'msg'; box.style.cssText = 'display:block;margin-top:10px;' + (no.length ? 'background:#fdecea;border-color:#e0a09a;color:#7a2018;' : '');
+        box.innerHTML = no.length || si.length
+          ? `${no.length ? `<strong>No coinciden con lo que debería haber:</strong><table class="prod" style="margin-top:6px;"><thead><tr><th>Producto</th><th class="num">Cargaron</th><th class="num">Debería haber</th><th class="num">Diferencia</th></tr></thead><tbody>${no.map(x => `<tr><td>${escHtml(x.producto)}</td><td class="num">${n(x, x.cargaron)} ${escHtml(x.unidad)}</td><td class="num">${n(x, x.debe)} ${escHtml(x.unidad)}</td><td class="num"><strong>${x.diferencia > 0 ? '+' : ''}${n(x, x.diferencia)}</strong></td></tr>`).join('')}</tbody></table>` : ''}${si.length ? `<p style="margin:${no.length ? '8px' : '0'} 0 0;">Se corrigió al volver a contar: ${si.map(x => `${escHtml(x.producto)} (primero ${n(x, x.primero)}, quedó ${n(x, x.cargaron)})`).join(' · ')}</p>` : ''}`
+          : '';
+        cartel.appendChild(box);
+      }).catch(() => {});
       cartel.appendChild(cartelEnviado(cierre, `Stock de ${local}`, cierre.puedeReabrir === false ? null : async () => {
         if(!confirm(`¿Reabrir la carga de stock de ${local}? Se va a destrabar para corregir.`)) return;
         try{
@@ -6486,6 +6526,11 @@ async function cargarEnvios(){
     let avisoVence = document.getElementById('avisoVenceEnvios');
     if(!avisoVence){ avisoVence = document.createElement('div'); avisoVence.id = 'avisoVenceEnvios'; avisoVence.className = 'no-print'; tabsEnviosAntes().before(avisoVence); }
     avisoVence.innerHTML = htmlSobranPorVencer(data.sobranPorVencer, fecha);
+    // NO SE PUDO BAJAR TODO (19/12/2026): lo que el reparto trajo de vuelta
+    let avisoDev = document.getElementById('avisoDevueltoEnvios');
+    if(!avisoDev){ avisoDev = document.createElement('div'); avisoDev.id = 'avisoDevueltoEnvios'; avisoDev.className = 'no-print'; tabsEnviosAntes().before(avisoDev); }
+    const dev = rGuardado.devueltos || [];
+    avisoDev.innerHTML = dev.length ? `<div class="msg" style="display:block;background:#fff4e0;border-color:#e0b060;color:#6b4200;"><strong>↩ Volvió del reparto</strong> (no entró en el local; guardarlo en cámara o freezer): ${LOCALES_VENTA.filter(l => dev.some(x => x.local === l)).map(l => `<br>${escHtml(l)}: ${dev.filter(x => x.local === l).map(x => `${escHtml(x.sabor)} <b>${ent(x.cantidad)}</b>`).join(' · ')}`).join('')}</div>` : '';
     // 27/11/2026: lo que fábrica no llega a cubrir y a otro local le sobra (solo aviso)
     let avisoTr = document.getElementById('avisoTraspasosEnvios');
     if(!avisoTr){ avisoTr = document.createElement('div'); avisoTr.id = 'avisoTraspasosEnvios'; avisoTr.className = 'no-print'; tabsEnviosAntes().before(avisoTr); }
@@ -6870,6 +6915,8 @@ function pintarPanelEnvio({ origen, destino, nro, itemsCalculados, data, categor
       // MANDAR PRIMERO LO QUE VENCE ANTES (16/10/2026)
       const it = porSabor[nombre];
       if(conOrden && it) filas[0].cells[0].insertAdjacentHTML('beforeend', badgeEspecial(it) + htmlSugerenciaLotes(it));
+      // REPARTO TEMPRANO (19/12/2026): el 24, el 1er envío sale antes de las 11
+      if(conOrden && it && nro === 1 && it.temprano > 0) filas[0].cells[0].insertAdjacentHTML('beforeend', `<div class="disp-fab" style="color:#8a4b00;font-weight:600;">🌅 Temprano (antes de las 11): ${ent(it.temprano)}</div>`);
       if(faltantes){
         if(!(orden > 0) && !gs.length) filas.forEach(tr => tr.classList.add('sin-falta'));
         if(it && it.disponible != null && !ENVIO_EN_KILOS[nombre]) filas[0].cells[0].insertAdjacentHTML('beforeend', `<div class="disp-fab">Fábrica ≈ ${ent(it.disponible)}${it.yaEnviado ? ` · ya mandado hoy ${ent(it.yaEnviado)}` : ''}</div>`);
