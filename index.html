@@ -2019,7 +2019,7 @@ function irConCodigo(destino){
 // debería haber.
 // ---------------------------------------------------------------------------
 const PRIMER_CONTEO = {}; // cierre de turno: cuánto había dado cada producto antes de volver a contarlo
-const INV_UI = { lugar: '', quien: '' };
+const INV_UI = { lugar: '', quien: '', espacio: '' };
 const numInv = t => { const v = String(t == null ? '' : t).trim().replace(',', '.'); return v === '' ? '' : Number(v); };
 async function renderInventario(){
   app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>Inventario semanal</h1></header><div id="invCont" class="loading">Cargando…</div>`;
@@ -2030,10 +2030,28 @@ async function renderInventario(){
   const cont = document.getElementById('invCont'); if(!cont) return;
   cont.className = '';
   const $ = id => document.getElementById(id);
-  const htmlLugares = () => `<h3 style="margin:18px 0 4px;">¿Qué lugar vas a contar?</h3>
-      <p class="gris-txt" style="margin:0 0 10px;font-size:14px;">Pueden contar varios a la vez, cada uno en su tablet y en un lugar distinto. Terminados: ${d.lugares.filter(l => (d.estadoLugares[l] || {}).estado === 'Terminado').length} de ${d.lugares.length}.</p>
-      <div class="inv-lugares">${d.lugares.map(l => { const e = d.estadoLugares[l] || {}, c = { Contando: 'cont', Terminado: 'ok', Recontar: 'rec' }[e.estado] || ''; return `<button type="button" class="inv-lugar ${c}" data-lugar="${escHtml(l)}"><strong>${escHtml(l)}</strong><span>${e.estado === 'Terminado' ? '✓ Terminado · ' + escHtml(e.quien) : e.estado === 'Recontar' ? 'Volver a contar' : e.estado === 'Contando' ? 'Contando: ' + escHtml(e.quien) : 'Sin empezar'}</span></button>`; }).join('')}</div>`;
-  const conectarLugares = () => cont.querySelectorAll('[data-lugar]').forEach(b => { b.onclick = () => { if(!INV_UI.quien){ avisar('✗ Falta indicar quién cuenta.', 'err'); $('invQuien').focus(); return; } INV_UI.lugar = b.dataset.lugar; editando = null; pintar(); window.scrollTo(0, 0); }; });
+  // primero el espacio físico; si tiene varios muebles (Freezer 1, Estanterías…), después cuál
+  const espacioDe = l => l.indexOf(':') !== -1 ? l.slice(0, l.indexOf(':')).trim() : l, muebleDe = l => l.indexOf(':') !== -1 ? l.slice(l.indexOf(':') + 1).trim() : l;
+  const estadoTxt = e => e.estado === 'Terminado' ? '✓ Terminado · ' + escHtml(e.quien) : e.estado === 'Recontar' ? 'Volver a contar' : e.estado === 'Contando' ? 'Contando: ' + escHtml(e.quien) : 'Sin empezar';
+  const claseEst = e => ({ Contando: 'cont', Terminado: 'ok', Recontar: 'rec' })[e.estado] || '';
+  const botonLugar = (l, txt) => { const e = d.estadoLugares[l] || {}; return `<button type="button" class="inv-lugar ${claseEst(e)}" data-lugar="${escHtml(l)}"><strong>${escHtml(txt)}</strong><span>${estadoTxt(e)}</span></button>`; };
+  const htmlLugares = () => {
+    const esp = {}; d.lugares.forEach(l => { (esp[espacioDe(l)] = esp[espacioDe(l)] || []).push(l); });
+    if(INV_UI.espacio && !(esp[INV_UI.espacio] && esp[INV_UI.espacio].length > 1)) INV_UI.espacio = '';
+    const fin = d.lugares.filter(l => (d.estadoLugares[l] || {}).estado === 'Terminado').length;
+    if(INV_UI.espacio) return `<button type="button" class="btn secondary" id="invEspVolver" style="margin:14px 0 6px;">← Todos los espacios</button>
+      <h3 style="margin:8px 0 4px;">${escHtml(INV_UI.espacio)}: ¿qué vas a contar?</h3>
+      <div class="inv-lugares">${esp[INV_UI.espacio].map(l => botonLugar(l, muebleDe(l))).join('')}</div>`;
+    return `<h3 style="margin:18px 0 4px;">¿Qué espacio vas a contar?</h3>
+      <p class="gris-txt" style="margin:0 0 10px;font-size:14px;">Pueden contar varios a la vez, cada uno en su tablet y en un lugar distinto. Terminados: ${fin} de ${d.lugares.length}.</p>
+      <div class="inv-lugares">${Object.keys(esp).map(k => {
+        const ls = esp[k]; if(ls.length === 1) return botonLugar(ls[0], ls[0]);
+        const es = ls.map(l => d.estadoLugares[l] || {}), n = es.filter(e => e.estado === 'Terminado').length, cont = [...new Set(es.filter(e => e.estado === 'Contando').map(e => e.quien))];
+        const c = es.some(e => e.estado === 'Recontar') ? 'rec' : cont.length ? 'cont' : n === ls.length ? 'ok' : '';
+        return `<button type="button" class="inv-lugar ${c}" data-espacio="${escHtml(k)}"><strong>${escHtml(k)} ›</strong><span>${escHtml(ls.map(muebleDe).join(' · '))}</span><span>${n === ls.length ? '✓ Terminado' : `${n} de ${ls.length} terminados`}${cont.length ? ' · Contando: ' + escHtml(cont.join(', ')) : ''}${es.some(e => e.estado === 'Recontar') ? ' · Volver a contar' : ''}</span></button>`;
+      }).join('')}</div>`;
+  };
+  const conectarLugares = () => { cont.querySelectorAll('[data-espacio]').forEach(b => { b.onclick = () => { INV_UI.espacio = b.dataset.espacio; const c = $('invLugares'); if(c){ c.innerHTML = htmlLugares(); conectarLugares(); c.scrollIntoView({ block: 'start' }); } }; }); if($('invEspVolver')) $('invEspVolver').onclick = () => { INV_UI.espacio = ''; const c = $('invLugares'); if(c){ c.innerHTML = htmlLugares(); conectarLugares(); } }; cont.querySelectorAll('[data-lugar]').forEach(b => { b.onclick = () => { if(!INV_UI.quien){ avisar('✗ Falta indicar quién cuenta.', 'err'); $('invQuien').focus(); return; } INV_UI.lugar = b.dataset.lugar; editando = null; pintar(); window.scrollTo(0, 0); }; }); };
   const tomar = async (accion, forzar) => {
     if(!INV_UI.quien){ avisar('✗ Falta indicar quién cuenta.', 'err'); $('invQuien').focus(); return; }
     try{
@@ -2049,7 +2067,7 @@ async function renderInventario(){
     const clas = [...new Set(d.productos.map(p => p.clasificacion))];
     cont.innerHTML = `
       <div class="field-row"><label>¿Quién cuenta?</label><select id="invQuien">${opcionesEmpleadosSeleccion(empleados, INV_UI.quien)}</select></div>
-      ${!INV_UI.lugar ? `<div id="invLugares">${htmlLugares()}</div>` : `<button type="button" class="btn secondary" id="invVolver" style="margin:4px 0 14px;">← Todos los lugares</button><h2 style="margin:0 0 4px;">${escHtml(INV_UI.lugar)}</h2>${mio ? `
+      ${!INV_UI.lugar ? `<div id="invLugares">${htmlLugares()}</div>` : `<button type="button" class="btn secondary" id="invVolver" style="margin:4px 0 14px;">← Volver a los lugares</button><h2 style="margin:0 0 4px;">${escHtml(INV_UI.lugar)}</h2>${mio ? `
       <div class="inv-caja">
         <div class="inv-fila" style="margin-top:0;">
           <div><label>Clasificación</label><select id="invClas"><option value="">Todas</option>${clas.map(c => `<option>${escHtml(c)}</option>`).join('')}</select></div>
@@ -6676,7 +6694,7 @@ function filaEnvio(nombre, ordenCalculada, esExtra, guardado, conOrden, panelEst
     ${conOrden ? `<td class="num col-stock-local">${esExtra ? '' : stockLocalVista(nombre, stockLocal)}</td>` : ''}
     ${conOrden ? `<td class="num" style="color:var(--ink-soft);">${esExtra ? '' : cantProd(nombre, ordenVista)}</td>` : ''}
     <td><input type="number" min="0" step="${kgPorcion ? '0.25' : pasoProd(nombre)}" class="inp-cant" placeholder="0" value="${cantVista}"></td>
-    <td><input type="date" class="inp-venc" value="${g.vencimiento || ''}"></td>
+    <td>${celdaFechaBorrable('inp-venc', g.vencimiento, '')}</td>
     <td class="col-add">${esExtra ? '' : '<button type="button" class="add-lote-btn" title="Agregar otro vencimiento para este producto">+</button>'}</td>
     <td class="col-del">${esExtra ? '<button type="button" class="del-btn" title="Quitar">✕</button>' : ''}</td>
     <td class="no-print celda-estado" style="white-space:nowrap;"></td>
@@ -7544,7 +7562,7 @@ function pintarExtraRecepcion(local, data, categorias){
         <div class="field-row"><label>Producto</label><select id="selExtraProd"><option value="">— Elegí —</option>${opcProd}</select></div>
         <div class="field-row"><label>${conAyuda('Llegó con el envío del', 'El envío de fábrica en el que vino.')}</label><select id="selExtraEnvio">${envios.map((e, i) => `<option value="${i}">${txtEnvio(e)}</option>`).join('')}</select></div>
         <div class="field-row"><label id="lblExtraCant">Cantidad que llegó</label><input type="number" min="0" step="1" id="inpExtraCant" style="max-width:110px;"></div>
-        <div class="field-row"><label>Vencimiento</label><input type="date" id="inpExtraVenc"></div>
+        <div class="field-row"><label>Vencimiento</label><div class="fecha-borrable"><input type="date" id="inpExtraVenc"><button type="button" class="btn-borrar-fecha no-print" title="Dejar sin fecha">✕</button></div></div>
         <div class="actions"><button type="button" class="btn" id="btnGuardarExtra">Guardar como recibido</button><button type="button" class="btn secondary" id="btnCancelarExtra">Cancelar</button></div>
       </div>
     </div>`;
@@ -10606,7 +10624,7 @@ const PedidosApp = (function(){
           if(it.noEnviado){
             html += '<div class="idr-motivo">';
             html += '<input type="text" placeholder="Motivo * (ej: sin stock)" data-motivo="'+esc(it.id)+'" value="'+esc(it.motivo)+'">';
-            html += '<input type="date" title="Fecha estimada (opcional)" data-festimada="'+esc(it.id)+'" value="'+esc(it.fechaEstimada)+'">';
+            html += '<div class="fecha-borrable"><input type="date" title="Fecha estimada (opcional)" data-festimada="'+esc(it.id)+'" value="'+esc(it.fechaEstimada)+'"><button type="button" class="btn-borrar-fecha" title="Dejar sin fecha">✕</button></div>';
             html += '</div>';
           }
           if(it.rechazado){
