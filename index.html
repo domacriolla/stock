@@ -315,6 +315,7 @@
     background:var(--herb-bg);color:var(--herb);border-radius:3px;padding:12px 14px;margin:10px 0 14px;font-size:14px;font-weight:600;}
   .btn-guardar-item:disabled{opacity:.7;}
   .col-cant{width:90px;}
+  table.lotes input.falta-dato{border:2px solid var(--alert);background:#fdf0ec;} input.inp-band{min-width:52px;text-align:center;} @media(max-width:600px){input.inp-band{min-width:38px;padding-left:4px;padding-right:4px;}}
   .col-venc{width:150px;}
   .col-add{width:30px;text-align:center;}
   .col-del{width:34px;text-align:center;}
@@ -370,6 +371,12 @@
   .inv-caja{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;}
   .inv-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end;margin-top:12px;} .inv-fila > div{min-width:0;} .inv-fila label{font-size:12.5px;display:block;margin-bottom:4px;} .inv-fila input,.inv-fila select{width:100%;} .inv-fila input[type=time]{font-family:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:#fff;min-height:41px;}
   @media(max-width:600px){.inv-fila > div{grid-column:auto !important;}} .inv-total{font-size:18px;font-weight:700;margin:14px 0 0;} tr.inv-rec td{background:#fdeccd !important;}
+  .rv-lug{display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);} .rv-lug:last-of-type{border-bottom:none;} .rv-lug strong{font-size:18px;}
+  .rv-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px;} .rv-tabs button{font-family:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px 16px;min-height:44px;cursor:pointer;} .rv-tabs button b{margin-left:6px;} .rv-tabs button.activo{background:var(--crust);border-color:var(--crust);color:#fff;}
+  .rv-it{background:#fff;border:1px solid var(--line);border-left:6px solid #cfc6b6;border-radius:10px;padding:12px 14px;margin:0 0 10px;} .rv-it.falta{border-left-color:var(--alert);} .rv-it.sobra{border-left-color:#d9952b;} .rv-it.ok{border-left-color:#3f8a4f;background:#f0f7ee;} .rv-it.rec{border-left-color:#d9952b;background:#fff8ea;}
+  .rv-cab{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;} .rv-cab strong{font-size:17px;} .rv-dif{margin-left:auto;font-weight:700;font-size:16px;} .rv-dif.falta{color:var(--alert);} .rv-dif.sobra{color:#8a5a00;} .rv-dif.igual{color:#2a7a4a;}
+  .rv-nums{display:flex;gap:4px 26px;flex-wrap:wrap;margin:8px 0 2px;font-size:15px;} .rv-nums span{color:var(--ink-soft);font-size:13px;margin-right:6px;} .rv-det{font-size:13px;color:var(--ink-soft);margin:4px 0 0;} .rv-bot{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;} .rv-bot button{font-family:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;} .rv-bot button.on-ok{background:#3f8a4f;border-color:#3f8a4f;color:#fff;} .rv-bot button.on-rec{background:#d9952b;border-color:#d9952b;color:#2b1a08;font-weight:600;}
+  @media(max-width:600px){.rv-dif{margin-left:0;width:100%;} .rv-bot button{flex:1;padding:10px 8px;}}
   .dif-fondo{position:fixed;inset:0;background:rgba(40,25,15,.55);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;}
   .dif-caja{background:#fffdf9;border-radius:12px;padding:20px;max-width:560px;width:100%;max-height:88vh;overflow:auto;}
   .dif-caja h3{margin:0 0 12px;font-size:20px;} .dif-botones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
@@ -2030,6 +2037,8 @@ function irConCodigo(destino){
 // ---------------------------------------------------------------------------
 const PRIMER_CONTEO = {}; // cierre de turno: cuánto había dado cada producto antes de volver a contarlo
 const INV_UI = { lugar: '', quien: '', espacio: '' };
+// los huevos se cuentan en maples: con la presentación Maple no se pregunta cuánto trae (21/12/2026)
+const vaPorUnidad = (pres, unidad) => pres === 'Unidad' || (pres === 'Maple' && unidad === 'maples');
 const numInv = t => { const v = String(t == null ? '' : t).trim().replace(',', '.'); return v === '' ? '' : Number(v); };
 async function renderInventario(){
   app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>Inventario semanal</h1></header><div id="invCont" class="loading">Cargando…</div>`;
@@ -2086,7 +2095,7 @@ async function renderInventario(){
         <p id="invDetalle" style="margin:8px 0 0;font-size:14px;"></p>
         <div class="inv-fila">
           <div><label>Presentación</label><select id="invPres">${d.presentaciones.map(p => `<option>${p}</option>`).join('')}</select></div>
-          <div><label>¿Cuántos hay?</label><input type="text" id="invCant" inputmode="decimal"></div>
+          <div><label id="invCantL" for="invCant">¿Cuántos hay?</label><input type="text" id="invCant" inputmode="decimal"></div>
           <div id="invTraeW"><label id="invTraeL">Cada uno trae</label><input type="text" id="invTrae" inputmode="decimal"></div>
           <div id="invSueltoW"><label id="invSueltoL">Suelto o abierto</label><input type="text" id="invSuelto" inputmode="decimal"></div>
           <div id="invObsW" style="display:none;"><label id="invObsL" for="invObs">Marca</label><input type="text" id="invObs" list="invObsOp" autocomplete="off"><datalist id="invObsOp"></datalist></div>
@@ -2097,7 +2106,7 @@ async function renderInventario(){
         <p class="inv-total" id="invTotal"></p>
         <div class="actions"><button class="btn" id="invAgregar">Agregar</button></div>
       </div>` : `<div class="inv-caja">${el.estado === 'Contando' ? `<p style="margin:0 0 10px;">Lo está contando <strong>${escHtml(el.quien)}</strong>. Elegí otro lugar.</p><button class="btn secondary" id="invForzar">Lo sigo yo</button>` : `<button class="btn" id="invTomar">${el.estado === 'Terminado' ? 'Volver a abrir este lugar' : el.estado === 'Recontar' ? 'Empezar el recuento' : 'Empezar a contar este lugar'}</button>`}</div>`}
-      ${filas.length ? `<div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Cómo está</th><th class="num">Total</th><th></th></tr></thead><tbody>${filas.map(c => `<tr class="${c.estado === 'Recontar' ? 'inv-rec' : ''}"><td><strong>${escHtml(c.producto)}</strong>${c.frizado ? ' ❄' : ''}${c.observacion ? `<div class="gris-txt" style="font-size:12.5px;">${escHtml(c.observacion)}</div>` : ''}</td><td>${c.estado === 'Recontar' ? 'Volver a contar' : `${c.presentacion !== 'Unidad' && c.cantidad ? `${escHtml(c.presentacion)}: ${dec(c.cantidad)} × ${dec(c.trae)} ${escHtml(c.unidad)}${c.suelto ? ` + ${dec(c.suelto)} suelto` : ''}` : ''}`}</td><td class="num">${c.estado === 'Recontar' ? '' : `${dec(c.total)} ${escHtml(c.unidad)}`}</td><td style="white-space:nowrap;">${!mio ? '' : `<button type="button" class="btn secondary" data-ed="${c.id}">${c.estado === 'Recontar' ? 'Contar' : 'Cambiar'}</button> <button type="button" class="btn secondary" data-q="${c.id}" aria-label="Quitar">✕</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="gris-txt">Todavía no cargaste nada en este lugar.</p>'}`}
+      ${filas.length ? `<div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Cómo está</th><th class="num">Total</th><th></th></tr></thead><tbody>${filas.map(c => `<tr class="${c.estado === 'Recontar' ? 'inv-rec' : ''}"><td><strong>${escHtml(c.producto)}</strong>${c.frizado ? ' ❄' : ''}${c.observacion ? `<div class="gris-txt" style="font-size:12.5px;">${escHtml(c.observacion)}</div>` : ''}</td><td>${c.estado === 'Recontar' ? 'Volver a contar' : `${!vaPorUnidad(c.presentacion, c.unidad) && c.cantidad ? `${escHtml(c.presentacion)}: ${dec(c.cantidad)} × ${dec(c.trae)} ${escHtml(c.unidad)}${c.suelto ? ` + ${dec(c.suelto)} suelto` : ''}` : ''}`}</td><td class="num">${c.estado === 'Recontar' ? '' : `${dec(c.total)} ${escHtml(c.unidad)}`}</td><td style="white-space:nowrap;">${!mio ? '' : `<button type="button" class="btn secondary" data-ed="${c.id}">${c.estado === 'Recontar' ? 'Contar' : 'Cambiar'}</button> <button type="button" class="btn secondary" data-q="${c.id}" aria-label="Quitar">✕</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="gris-txt">Todavía no cargaste nada en este lugar.</p>'}`}
       ${mio ? htmlBarraFinal('invProv', 'invFin', 'Guardar y enviar', '<strong>Guardado provisorio</strong>: guarda lo que cargaste y podés seguir más tarde. <strong>Guardar y enviar</strong>: terminaste de contar este lugar.') : ''}`;
     $('invQuien').onchange = e => { INV_UI.quien = e.target.value; editando = null; pintar(); };
     if($('invVolver')) $('invVolver').onclick = () => { INV_UI.lugar = ''; editando = null; pintar(); };
@@ -2108,7 +2117,8 @@ async function renderInventario(){
     const prod = () => d.productos.find(p => p.producto === $('invProd').value);
     const llenar = () => { const c = $('invClas').value; $('invProd').innerHTML = '<option value="">Elegí el producto</option>' + clas.filter(x => !c || x === c).map(x => `<optgroup label="${escHtml(x)}">${d.productos.filter(p => p.clasificacion === x).map(p => `<option value="${escHtml(p.producto)}">${escHtml(p.producto + (p.detalle ? ' · ' + p.detalle : ''))}</option>`).join('')}</optgroup>`).join(''); };
     const total = () => {
-      const p = prod(), u = p ? p.unidad : '', uni = $('invPres').value === 'Unidad';
+      const p = prod(), u = p ? p.unidad : '', uni = vaPorUnidad($('invPres').value, u);
+      $('invCantL').textContent = u === 'maples' && uni ? '¿Cuántos maples hay?' : '¿Cuántos hay?';
       $('invTraeW').style.display = $('invSueltoW').style.display = uni ? 'none' : '';
       $('invTraeL').textContent = `Cada uno trae${u ? ` (${u})` : ''}`; $('invSueltoL').textContent = `Suelto o abierto${u ? ` (${u})` : ''}`;
       const t = (Number(numInv($('invCant').value)) || 0) * (uni ? 1 : Number(numInv($('invTrae').value)) || 0) + (uni ? 0 : Number(numInv($('invSuelto').value)) || 0);
@@ -2132,7 +2142,7 @@ async function renderInventario(){
       if($('invCant').value.trim() === '' && $('invSuelto').value.trim() === ''){ avisar('✗ Poné cuántos hay.', 'err'); $('invCant').focus(); return; }
       const b = $('invAgregar'); b.disabled = true; b.textContent = 'Guardando…';
       try{
-        const uni = $('invPres').value === 'Unidad', nombre = $('invProd').value;
+        const uni = vaPorUnidad($('invPres').value, prod().unidad), nombre = $('invProd').value;
         const r = await postJSON({ action: 'guardarConteoInventario', fecha: hoyISO(), id: editando, lugar: INV_UI.lugar, responsable: INV_UI.quien, producto: nombre, presentacion: $('invPres').value, cantidad: numInv($('invCant').value), trae: uni ? 1 : numInv($('invTrae').value), suelto: uni ? '' : numInv($('invSuelto').value), vencimiento: $('invVence').value, noVence: $('invNoVence').checked, observacion: prod().observacion ? $('invObs').value.trim() : '', frizado: $('invFriz').checked });
         editando = null; avisar(`✓ ${nombre}: ${dec(r.total)} ${r.unidad}`); await leer(); pintar(); return true;
       }catch(err){ b.disabled = false; b.textContent = editando ? 'Guardar' : 'Agregar'; avisar('✗ ' + err.message, 'err'); }
@@ -2377,11 +2387,11 @@ function conectarAgregarProducto(d, alAgregar, conPrecio, prov, alElegir){
   };
   const nota = () => {
     if(!conPrecio) return;
-    const p = prod(), u = p && d.ultimoPrecio[p.producto], pr = numPrecio($('agPrecio').value), c = numInv($('agCant').value) || 0, t = $('agPres').value === 'Unidad' ? 1 : numInv($('agTrae').value) || 0;
+    const p = prod(), u = p && d.ultimoPrecio[p.producto], pr = numPrecio($('agPrecio').value), c = numInv($('agCant').value) || 0, t = vaPorUnidad($('agPres').value, p && p.unidad) ? 1 : numInv($('agTrae').value) || 0;
     const total = pr === '' || !p ? 0 : pr * ($('agPor').value === p.unidad ? c * t : c);
     $('agNota').innerHTML = [total > 0 ? `Importe: <strong>${pesos(total)}</strong>` : '', u ? `Último precio: ${pesos(u.precio)} por ${escHtml(u.por)} · ${fmtFecha(u.fecha).slice(0, 5)} · ${escHtml(u.proveedor)}` : ''].filter(Boolean).join(' &nbsp;·&nbsp; ');
   };
-  const ver = () => { const p = prod(); $('agTraeW').style.display = $('agPres').value === 'Unidad' ? 'none' : ''; $('agTraeL').textContent = `Cada uno trae${p ? ` (${p.unidad})` : ''}`; opcionesPor(); nota(); };
+  const ver = () => { const p = prod(); $('agTraeW').style.display = vaPorUnidad($('agPres').value, p && p.unidad) ? 'none' : ''; $('agTraeL').textContent = `Cada uno trae${p ? ` (${p.unidad})` : ''}`; opcionesPor(); nota(); };
   $('agProd').onchange = () => {
     const p = prod(), u = d.ultimaPresentacion[$('agProd').value], pide = p && p.observacion;
     if(u){ $('agPres').value = u.presentacion; $('agTrae').value = String(u.trae).replace('.', ','); }
@@ -2394,7 +2404,7 @@ function conectarAgregarProducto(d, alAgregar, conPrecio, prov, alElegir){
   $('agPres').onchange = ver; ver();
   if(conPrecio) ['agCant', 'agTrae', 'agPrecio', 'agPor'].forEach(i => { $(i).oninput = nota; });
   $('agOk').onclick = () => {
-    const p = prod(), uni = $('agPres').value === 'Unidad', cantidad = numInv($('agCant').value), trae = uni ? 1 : numInv($('agTrae').value), precio = conPrecio ? numPrecio($('agPrecio').value) : '';
+    const p = prod(), uni = vaPorUnidad($('agPres').value, p && p.unidad), cantidad = numInv($('agCant').value), trae = uni ? 1 : numInv($('agTrae').value), precio = conPrecio ? numPrecio($('agPrecio').value) : '';
     if(!p){ avisar('✗ Elegí el producto.', 'err'); return; }
     if(!(cantidad > 0)){ avisar('✗ Falta la cantidad.', 'err'); $('agCant').focus(); return; }
     if(!(trae > 0)){ avisar('✗ Falta cuánto trae cada uno.', 'err'); $('agTrae').focus(); return; }
@@ -2402,7 +2412,15 @@ function conectarAgregarProducto(d, alAgregar, conPrecio, prov, alElegir){
     alAgregar({ producto: p.producto, clasificacion: p.clasificacion, unidad: p.unidad, presentacion: $('agPres').value, cantidad, trae, observacion: p.observacion ? $('agObs').value.trim() : '', precio, precioPor: precio === '' ? '' : $('agPor').value });
   };
 }
-const textoPres = i => i.presentacion === 'Unidad' ? `${dec(i.cantidad)} ${escHtml(i.unidad)}` : `${escHtml(i.presentacion)}: ${dec(i.cantidad)} × ${dec(i.trae)} ${escHtml(i.unidad)}`;
+// "Otro" con espacio para el nombre (21/12/2026, Carolina): Compras (solo autorizados) y
+// Recibir mercadería (empleados). quienOtro devuelve el nombre, '' si no eligieron
+// a nadie, o null si pusieron Otro y no escribieron el nombre.
+const OTRO_QUIEN = '__otro__';
+const htmlQuienOtro = (id, lista, f) => `<select id="${id}">${opcionesEmpleadosSeleccion(lista, f.quien)}<option value="${OTRO_QUIEN}" ${f.quien === OTRO_QUIEN ? 'selected' : ''}>Otro</option></select><input type="text" id="${id}Otro" placeholder="Nombre y apellido" aria-label="Nombre y apellido" autocomplete="off" value="${escHtml(f.otro || '')}" style="margin-top:8px;${f.quien === OTRO_QUIEN ? '' : 'display:none;'}">`;
+const conectarQuienOtro = id => { const s = document.getElementById(id), o = document.getElementById(id + 'Otro'); s.addEventListener('change', () => { o.style.display = s.value === OTRO_QUIEN ? '' : 'none'; if(s.value === OTRO_QUIEN) o.focus(); }); };
+const quienOtro = f => f.quien !== OTRO_QUIEN ? f.quien : (f.otro || '').trim() || null;
+const faltaQuienOtro = (f, id) => { if(quienOtro(f) !== null) return false; avisar('✗ Elegiste "Otro": escribí el nombre.', 'err'); document.getElementById(id + 'Otro').focus(); return true; };
+const textoPres = i => i.presentacion === 'Unidad' || (Number(i.trae) === 1 && vaPorUnidad(i.presentacion, i.unidad)) ? `${dec(i.cantidad)} ${escHtml(i.unidad)}` : `${escHtml(i.presentacion)}: ${dec(i.cantidad)} × ${dec(i.trae)} ${escHtml(i.unidad)}`;
 const conMarca = i => `${escHtml(i.producto)}${i.observacion ? ` <span class="gris-txt">(${escHtml(i.observacion)})</span>` : ''}`;
 const textoLlega = p => p.llega ? `llega el ${fmtFecha(p.llega).slice(0, 5)}${p.desde ? (p.hasta ? ` de ${p.desde} a ${p.hasta}` : ` desde las ${p.desde}`) : p.hasta ? ` hasta las ${p.hasta}` : ''}` : 'sin fecha';
 async function leerCompras(conPrecios){ const d = await fetch(`${APPS_SCRIPT_URL}?action=obtenerCompras&fecha=${hoyISO()}${conPrecios ? '&precios=1' : ''}`).then(x => x.json()); if(d.error) throw new Error(d.error); return d; }
@@ -2446,7 +2464,7 @@ async function renderCompras(){
     $('pvForm').onsubmit = async e => { e.preventDefault(); leer(); try{ await postJSON({ action: 'guardarProveedor', fecha: hoyISO(), antes: editaProv.antes, proveedor: editaProv }); avisar('✓ Proveedor guardado.'); editaProv = null; await recargar(); }catch(err){ avisar('✗ ' + err.message, 'err'); } };
   };
   const htmlNueva = () => `
-      <div class="inv-caja"><div class="inv-fila" style="margin-top:0;"><div><label>¿Quién carga?</label><select id="coQuien">${opcionesEmpleadosSeleccion(emp, f.quien)}</select></div><div><label>Proveedor</label><input type="text" id="coProv" list="coProvs" autocomplete="off" value="${escHtml(f.prov)}"><datalist id="coProvs">${d.proveedores.map(p => `<option value="${escHtml(p)}">`).join('')}</datalist></div></div><div id="coInfo">${htmlInfo(provDe(f.prov))}</div>
+      <div class="inv-caja"><div class="inv-fila" style="margin-top:0;"><div><label>¿Quién carga?</label>${htmlQuienOtro('coQuien', d.autorizados || emp, f)}</div><div><label>Proveedor</label><input type="text" id="coProv" list="coProvs" autocomplete="off" value="${escHtml(f.prov)}"><datalist id="coProvs">${d.proveedores.map(p => `<option value="${escHtml(p)}">`).join('')}</datalist></div></div><div id="coInfo">${htmlInfo(provDe(f.prov))}</div>
         <div class="inv-fila"><div><label>¿Cuándo llega?</label><input type="date" id="coLlega" value="${f.llega}"></div><div><label>Desde las</label><input type="time" id="coDesde" value="${f.desde}"></div><div><label>Hasta las</label><input type="time" id="coHasta" value="${f.hasta}"></div></div>
         <div class="inv-fila"><div><label>Nota de esta compra</label><input type="text" id="coNota" autocomplete="off" value="${escHtml(f.nota)}"></div></div></div>
       <div class="inv-caja">${htmlAgregarProducto(d, true, provDe(f.prov))}
@@ -2462,7 +2480,7 @@ async function renderCompras(){
     cont.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;">${tab('nueva', '+ Nueva compra')}${tab('pend', `Pendientes (${d.pendientes.length})`)}${tab('rec', 'Recibidas')}${tab('rech', 'Rechazadas')}${tab('prov', 'Proveedores')}</div>
       ${ver === 'nueva' || editaProv ? '' : `<select id="coFiltro" style="max-width:260px;margin:0 0 10px;"><option value="">Todos los proveedores</option>${d.proveedores.map(p => `<option ${p === filtro ? 'selected' : ''}>${escHtml(p)}</option>`).join('')}</select>`}
       ${ver === 'nueva' ? htmlNueva() : ver === 'pend' ? htmlPend() : ver === 'rec' ? htmlRec() : ver === 'prov' ? htmlProvs() : htmlRech()}`;
-    const tomar = () => { if(!$('coQuien')) return; Object.assign(f, { quien: $('coQuien').value, prov: $('coProv').value, llega: $('coLlega').value, desde: $('coDesde').value, hasta: $('coHasta').value, nota: $('coNota').value }); };
+    const tomar = () => { if(!$('coQuien')) return; Object.assign(f, { quien: $('coQuien').value, otro: $('coQuienOtro').value, prov: $('coProv').value, llega: $('coLlega').value, desde: $('coDesde').value, hasta: $('coHasta').value, nota: $('coNota').value }); };
     cont.querySelectorAll('[data-ver]').forEach(b => { b.onclick = () => { tomar(); editaProv = null; ver = b.dataset.ver; pintar(); }; });
     if(ver === 'prov') conectarProvs();
     if($('coFiltro')) $('coFiltro').onchange = e => { filtro = e.target.value; pintar(); };
@@ -2470,11 +2488,12 @@ async function renderCompras(){
     cont.querySelectorAll('[data-ar]').forEach(b => { b.onclick = async () => { if(!confirm('¿Anular esta recepción? Deja de sumar al stock y, si venía de una compra, vuelve a Pendientes.')) return; try{ await postJSON({ action: 'corregirRecepcion', fecha: hoyISO(), id: b.dataset.ar, anular: true }); avisar('✓ Recepción anulada.'); await recargar(); }catch(err){ avisar('✗ ' + err.message, 'err'); } }; });
     cont.querySelectorAll('[data-pr]').forEach(b => { b.onclick = () => pedirPrecio(d.recibidas.find(r => r.id === b.dataset.pr), recargar); });
     if(ver !== 'nueva') return;
+    conectarQuienOtro('coQuien');
     $('coProv').onchange = e => { const p = provDe(e.target.value), antes = $('agProd').value; $('coInfo').innerHTML = htmlInfo(p); $('agProd').innerHTML = opcionesProductos(d, p, $('agClas').value); $('agProd').value = antes; };
     conectarAgregarProducto(d, it => { tomar(); f.items.push(it); pintar(); }, true, () => provDe($('coProv').value), verStock);
     cont.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { tomar(); f.items.splice(Number(b.dataset.x), 1); pintar(); }; });
     $('npOk').onclick = async () => { const n = $('npNombre').value.trim(); tomar(); try{ await postJSON({ action: 'agregarProductoInventario', fecha: hoyISO(), producto: n, clasificacion: $('npClas').value, unidad: $('npUni').value }); avisar(`✓ ${n}: ya está en la lista.`); await recargar(); $('agProd').value = n; $('agProd').onchange(); }catch(err){ avisar('✗ ' + err.message, 'err'); } };
-    if($('coOk')) $('coOk').onclick = async () => { tomar(); const b = $('coOk'); b.disabled = true; try{ await postJSON({ action: 'guardarCompra', fecha: hoyISO(), responsable: f.quien, proveedor: f.prov, llega: f.llega, desde: f.desde, hasta: f.hasta, nota: f.nota, items: f.items }); avisar('✓ Compra guardada.'); Object.assign(f, { prov: '', llega: '', desde: '', hasta: '', nota: '', items: [] }); ver = 'pend'; await recargar(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); } };
+    if($('coOk')) $('coOk').onclick = async () => { tomar(); if(faltaQuienOtro(f, 'coQuien')) return; const b = $('coOk'); b.disabled = true; try{ await postJSON({ action: 'guardarCompra', fecha: hoyISO(), responsable: quienOtro(f), proveedor: f.prov, llega: f.llega, desde: f.desde, hasta: f.hasta, nota: f.nota, items: f.items }); avisar('✓ Compra guardada.'); Object.assign(f, { prov: '', llega: '', desde: '', hasta: '', nota: '', items: [] }); ver = 'pend'; await recargar(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); } };
   };
   pintar();
 }
@@ -2589,11 +2608,11 @@ async function renderRecibirMercaderia(){
   const nomPres = i => escHtml(i.presentacion === 'Unidad' ? i.unidad : i.presentacion.toLowerCase());
   const pintar = () => {
     cont.innerHTML = `
-      <div class="field-row"><label>¿Quién recibe?</label><select id="reQuien">${opcionesEmpleadosSeleccion(emp, f.quien)}</select></div>
+      <div class="field-row"><label>¿Quién recibe?</label>${htmlQuienOtro('reQuien', emp, f)}</div>
       <div class="field-row"><label>¿Qué llegó?</label><select id="reCual" style="max-width:100%;"><option value="">Elegí la compra</option>${d.pendientes.map(p => `<option value="${p.id}" ${p.id === f.cual ? 'selected' : ''}>${escHtml(p.proveedor)} · ${textoLlega(p)} (${p.items.length})</option>`).join('')}<option value="otra" ${f.cual === 'otra' ? 'selected' : ''}>Llegó algo que no está en la lista</option></select></div>
       ${!f.cual ? '' : `<div class="inv-caja"><div class="inv-fila" style="margin-top:0;"><div><label>Proveedor</label><input type="text" id="reProv" list="reProvs" autocomplete="off" value="${escHtml(f.prov)}" ${f.cual === 'otra' ? '' : 'readonly'}><datalist id="reProvs">${d.proveedores.map(p => `<option value="${escHtml(p)}">`).join('')}</datalist></div><div><label>Remito o factura</label><input type="text" id="reRem" autocomplete="off" value="${escHtml(f.remito)}"></div></div></div>
       ${f.items.map((i, n) => `<div class="inv-caja" data-n="${n}"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;"><strong style="font-size:17px;">${escHtml(i.producto)}</strong><span class="gris-txt">${i.pedido ? 'Se espera: ' + textoPres(i.pedido) : ''}</span>${i.itemId ? '' : `<button type="button" class="btn secondary" style="margin-left:auto;" data-x="${n}" aria-label="Quitar">✕</button>`}</div>
-        <div class="inv-fila"><div><label>Llegó bien (${nomPres(i)})</label><input type="text" inputmode="decimal" class="r-cant" value="${String(i.cantidad).replace('.', ',')}"></div>${i.presentacion === 'Unidad' ? '' : `<div><label>Cada uno trae (${escHtml(i.unidad)})</label><input type="text" inputmode="decimal" class="r-trae" value="${String(i.trae).replace('.', ',')}"></div>`}${i.pide ? `<div><label>${escHtml(i.pide)}</label><input type="text" class="r-obs" list="reOp${n}" autocomplete="off" value="${escHtml(i.observacion || '')}"><datalist id="reOp${n}">${i.opciones.map(o => `<option value="${escHtml(o)}">`).join('')}</datalist></div>` : ''}
+        <div class="inv-fila"><div><label>Llegó bien (${nomPres(i)})</label><input type="text" inputmode="decimal" class="r-cant" value="${String(i.cantidad).replace('.', ',')}"></div>${vaPorUnidad(i.presentacion, i.unidad) ? '' : `<div><label>Cada uno trae (${escHtml(i.unidad)})</label><input type="text" inputmode="decimal" class="r-trae" value="${String(i.trae).replace('.', ',')}"></div>`}${i.pide ? `<div><label>${escHtml(i.pide)}</label><input type="text" class="r-obs" list="reOp${n}" autocomplete="off" value="${escHtml(i.observacion || '')}"><datalist id="reOp${n}">${i.opciones.map(o => `<option value="${escHtml(o)}">`).join('')}</datalist></div>` : ''}
           <div class="r-vw" ${i.noVence ? 'style="display:none;"' : ''}><label>Vence</label><input type="date" class="r-venc" value="${i.vencimiento}"></div><div style="grid-column:span 2;"><label>¿Dónde se guarda?</label><select class="r-lugar"><option value="">Elegí el lugar</option>${d.lugares.map(l => `<option ${l === i.lugar ? 'selected' : ''}>${escHtml(l)}</option>`).join('')}</select></div></div>
         <div class="inv-fila"><div><label>Se rechazó (${nomPres(i)})</label><input type="text" inputmode="decimal" class="r-rech" value="${i.rechazado}" placeholder="0"></div><div style="grid-column:span 2;"><label>Motivo del rechazo</label><input type="text" class="r-mot" value="${escHtml(i.motivo)}"></div><label style="display:inline-flex;gap:8px;align-items:center;"><input type="checkbox" class="r-nov" style="width:auto;" ${i.noVence ? 'checked' : ''}> No vence</label></div>
         ${i.pedido ? `<div class="r-fw" style="margin-top:12px;${faltan(i) > 0 ? '' : 'display:none;'}"><label><span class="r-ft">Faltan ${dec(faltan(i))}</span></label><select class="r-falta" style="max-width:260px;"><option value="">Elegí</option><option value="despues" ${i.falta === 'despues' ? 'selected' : ''}>Llega después</option><option value="no" ${i.falta === 'no' ? 'selected' : ''}>No va a llegar</option></select></div>` : ''}</div>`).join('')}
@@ -2601,16 +2620,17 @@ async function renderRecibirMercaderia(){
       ${f.items.length ? '<div class="actions"><button class="btn" id="reOk">Confirmar recepción</button></div>' : ''}`}
       ${d.recibidas.length ? `<h3 style="margin-top:26px;">Últimas recepciones</h3><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Fecha</th><th>Proveedor</th><th>Producto</th><th class="num">Entró</th><th>Lugar</th><th>Rechazado</th></tr></thead><tbody>${d.recibidas.map(r => `<tr><td>${fmtFecha(r.fecha).slice(0, 5)}</td><td>${escHtml(r.proveedor)}</td><td>${conMarca(r)}</td><td class="num">${dec(r.total)} ${escHtml(r.unidad)}</td><td style="font-size:12.5px;">${escHtml(r.lugar)}</td><td style="font-size:12.5px;">${r.rechazado ? `<span class="mal-txt">${dec(r.rechazado)}</span> ${escHtml(r.motivo)}` : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
     const tomar = () => {
-      f.quien = $('reQuien').value; if($('reProv')){ f.prov = $('reProv').value; f.remito = $('reRem').value; }
+      f.quien = $('reQuien').value; f.otro = $('reQuienOtro').value; if($('reProv')){ f.prov = $('reProv').value; f.remito = $('reRem').value; }
       cont.querySelectorAll('[data-n]').forEach(x => { const i = f.items[Number(x.dataset.n)], v = c => { const e = x.querySelector(c); return e ? e.value : ''; }; i.cantidad = numInv(v('.r-cant')) || 0; if(x.querySelector('.r-trae')) i.trae = numInv(v('.r-trae')); if(i.pide) i.observacion = v('.r-obs').trim(); i.vencimiento = v('.r-venc'); i.lugar = x.querySelector('.r-lugar').selectedIndex ? v('.r-lugar') : ''; i.rechazado = numInv(v('.r-rech')); i.motivo = v('.r-mot'); i.noVence = x.querySelector('.r-nov').checked; i.falta = v('.r-falta'); });
     };
-    $('reCual').onchange = e => { f.quien = $('reQuien').value; f.cual = e.target.value; const p = d.pendientes.find(x => x.id === f.cual); f.prov = p ? p.proveedor : ''; f.remito = ''; f.items = p ? p.items.map(i => Object.assign(preparar(i), { pedido: Object.assign({}, i) })) : []; pintar(); };
+    conectarQuienOtro('reQuien');
+    $('reCual').onchange = e => { f.quien = $('reQuien').value; f.otro = $('reQuienOtro').value; f.cual = e.target.value; const p = d.pendientes.find(x => x.id === f.cual); f.prov = p ? p.proveedor : ''; f.remito = ''; f.items = p ? p.items.map(i => Object.assign(preparar(i), { pedido: Object.assign({}, i) })) : []; pintar(); };
     if(!f.cual) return;
     cont.querySelectorAll('.r-nov').forEach(c => { c.onchange = () => { c.closest('[data-n]').querySelector('.r-vw').style.display = c.checked ? 'none' : ''; }; });
     cont.querySelectorAll('.r-cant').forEach(c => { c.oninput = () => { const x = c.closest('[data-n]'), w = x.querySelector('.r-fw'); if(!w) return; const n = faltan({ pedido: f.items[Number(x.dataset.n)].pedido, cantidad: numInv(c.value) }); w.style.display = n > 0 ? '' : 'none'; w.querySelector('.r-ft').textContent = `Faltan ${dec(n)}`; }; });
     cont.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { tomar(); f.items.splice(Number(b.dataset.x), 1); pintar(); }; });
     conectarAgregarProducto(d, it => { tomar(); f.items.push(preparar(it)); pintar(); });
-    if($('reOk')) $('reOk').onclick = async () => { tomar(); const b = $('reOk'); b.disabled = true; try{ await postJSON({ action: 'recibirMercaderia', fecha: hoyISO(), responsable: f.quien, proveedor: f.prov, remito: f.remito, items: f.items.map(i => ({ itemId: i.itemId, producto: i.producto, presentacion: i.presentacion, cantidad: i.cantidad, trae: i.trae, observacion: i.observacion, vencimiento: i.vencimiento, noVence: i.noVence, lugar: i.lugar, rechazado: i.rechazado, motivo: i.motivo, falta: i.falta })) }); avisar('✓ Recepción guardada. Ya suma al stock.'); f.cual = ''; f.items = []; d = await leerCompras(); pintar(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); } };
+    if($('reOk')) $('reOk').onclick = async () => { tomar(); if(faltaQuienOtro(f, 'reQuien')) return; const b = $('reOk'); b.disabled = true; try{ await postJSON({ action: 'recibirMercaderia', fecha: hoyISO(), responsable: quienOtro(f), proveedor: f.prov, remito: f.remito, items: f.items.map(i => ({ itemId: i.itemId, producto: i.producto, presentacion: i.presentacion, cantidad: i.cantidad, trae: i.trae, observacion: i.observacion, vencimiento: i.vencimiento, noVence: i.noVence, lugar: i.lugar, rechazado: i.rechazado, motivo: i.motivo, falta: i.falta })) }); avisar('✓ Recepción guardada. Ya suma al stock.'); f.cual = ''; f.items = []; d = await leerCompras(); pintar(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); } };
   };
   pintar();
 }
@@ -2644,6 +2664,12 @@ async function renderInformeDiferencias(){
   leer();
 }
 // ---------- REVISAR INVENTARIO (encargado, con código)
+// PANTALLA NUEVA (21/12/2026, Carolina: "hay que hacer más amigable cuando se recibe
+// un inventario para controlar, no queda muy claro"): arriba qué se contó, quién y
+// cuándo; después una tarjeta por producto, de la diferencia más grande a la más
+// chica, con "Está bien" o "Volver a contar"; abajo, siempre a la vista, un solo
+// botón con lo que sigue.
+const REV_UI = { inicio: '', marca: {}, tab: '', quien: '' };
 async function renderRevisarInventario(){
   if(!inventarioHabilitado()){ irA('home'); return; }
   app.innerHTML = `<button class="back" onclick="irA('home')">← Volver</button><header class="top"><h1>Revisar inventario</h1></header><div id="revCont" class="loading">Cargando…</div>`;
@@ -2652,40 +2678,80 @@ async function renderRevisarInventario(){
   catch(err){ const c = document.getElementById('revCont'); if(c){ c.className = ''; c.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; } return; }
   const cont = document.getElementById('revCont'); if(!cont) return;
   cont.className = '';
+  const $ = id => document.getElementById(id), dia = f => fmtFecha(f).slice(0, 5), u = i => i.unidad ? ' ' + escHtml(i.unidad) : '';
   const n1 = n => n === null ? '' : dec(n), signo = n => n === null ? '—' : n ? `<strong class="${n < 0 ? 'mal-txt' : ''}">${n > 0 ? '+' : '−'}${dec(Math.abs(n))}</strong>` : '0';
-  const htmlHist = !hist.inventarios.length ? '' : `<h3 style="margin-top:30px;">Inventarios anteriores</h3>${hist.inventarios.map(h => `<details class="inv-caja"><summary><strong>${fmtFecha(h.inicio.slice(0, 10))}</strong> · ${h.items.length} productos · ${h.items.filter(i => i.diferencia).length} con diferencia · revisó ${escHtml(h.por)}</summary><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Dónde</th><th class="num">Contaron</th><th class="num">Recuento</th><th class="num">Debería haber</th><th class="num">Diferencia</th><th>Contó</th></tr></thead><tbody>${h.items.map(i => `<tr><td>${escHtml(i.producto)}</td><td style="font-size:12.5px;">${escHtml(i.lugares).replace(/ \/ /g, '<br>')}</td><td class="num">${n1(i.primero)} ${escHtml(i.unidad)}</td><td class="num">${i.recuento === null ? '—' : dec(i.recuento)}</td><td class="num">${i.debe === null ? '—' : dec(i.debe)}</td><td class="num">${signo(i.diferencia)}</td><td style="font-size:12.5px;">${escHtml(i.contaron)}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}`;
-  if(!d.inicio){ cont.innerHTML = '<div class="empty">No hay un inventario para revisar.</div>' + htmlHist; return; }
-  const u = i => i.unidad ? ' ' + escHtml(i.unidad) : '';
-  let solo = true;
+  // ---- inventarios anteriores
+  const htmlHist = !hist.inventarios.length ? '' : `<h3 style="margin-top:30px;">Inventarios anteriores</h3>${hist.inventarios.map(h => {
+    const donde = h.donde || [], dias = h.dias || [], despues = hist.inventarios.filter(x => x.inicio > h.inicio && donde.length && donde.every(l => (x.donde || []).indexOf(l) !== -1)).pop();
+    return `<details class="inv-caja"><summary><strong>${dias.length ? 'Contado el ' + dias.map(dia).join(' y ') : fmtFecha(h.inicio.slice(0, 10))}</strong>${donde.length ? ' · ' + (donde.length > 3 ? donde.length + ' lugares' : escHtml(donde.join(', '))) : ''} · ${h.items.length} productos · ${h.items.filter(i => i.diferencia).length} con diferencia · revisó ${escHtml(h.por)}</summary>
+      ${despues ? `<p style="margin:10px 0 0;">Se volvió a contar el ${(despues.dias || []).map(dia).join(' y ')}: el stock usa ese.</p>` : ''}
+      <div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Dónde</th><th class="num">Contaron</th><th class="num">Recuento</th><th class="num">Debería haber</th><th class="num">Diferencia</th><th>Contó</th></tr></thead><tbody>${h.items.map(i => `<tr><td>${escHtml(i.producto)}</td><td style="font-size:12.5px;">${escHtml(i.lugares).replace(/ \/ /g, '<br>')}</td><td class="num">${n1(i.primero)} ${escHtml(i.unidad)}</td><td class="num">${i.recuento === null ? '—' : dec(i.recuento)}</td><td class="num">${i.debe === null ? '—' : dec(i.debe)}</td><td class="num">${signo(i.diferencia)}</td><td style="font-size:12.5px;">${escHtml(i.contaron)}</td></tr>`).join('')}</tbody></table></div>
+      ${h.completo ? '' : `<div class="actions no-print"><button type="button" class="btn secondary" data-desc="${escHtml(h.inicio)}">Descartar este inventario</button></div>`}</details>`; }).join('')}`;
+  const conectarHist = () => cont.querySelectorAll('[data-desc]').forEach(b => { b.onclick = async () => {
+    const h = hist.inventarios.find(x => x.inicio === b.dataset.desc);
+    if(!confirm(`¿Descartar el inventario contado el ${(h.dias || []).map(dia).join(' y ')}? Deja de usarse para el stock y no se puede volver atrás.`)) return;
+    b.disabled = true;
+    try{ await postJSON({ action: 'descartarInventario', fecha: hoyISO(), inicio: h.inicio }); avisar('✓ Inventario descartado.'); renderRevisarInventario(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); }
+  }; });
+  if(!d.inicio){ cont.innerHTML = '<div class="empty">No hay un inventario para revisar.</div>' + htmlHist; conectarHist(); return; }
+  // ---- el que hay que controlar
+  if(REV_UI.inicio !== d.inicio) Object.assign(REV_UI, { inicio: d.inicio, marca: {}, tab: '' });
+  const clave = i => i.producto + '|' + i.contado; // si lo vuelven a contar, hay que mirarlo de nuevo
+  const marca = i => REV_UI.marca[clave(i)] || '', peso = i => Math.abs(i.diferencia) / Math.max(Math.abs(i.debe), Math.abs(i.contado || 0), 0.01);
+  const contados = d.items.filter(i => i.contado !== null), rec = contados.filter(i => i.recontar), listos = contados.filter(i => !i.recontar);
+  const grupos = [
+    ['dif', 'Con diferencia', listos.filter(i => i.diferencia).sort((a, b) => peso(b) - peso(a)), 'De la diferencia más grande a la más chica.'],
+    ['rec', 'Esperando recuento', rec, 'Ya se mandaron a contar de nuevo.'],
+    ['sin', 'Sin comparar', listos.filter(i => i.debe === null), 'Es la primera vez que se cuentan: no hay contra qué comparar. Mirá que las cantidades sean lógicas.'],
+    ['ok', 'Coinciden', listos.filter(i => i.debe !== null && !i.diferencia), ''],
+    ['no', 'Sin contar', d.items.filter(i => i.contado === null && (!i.real || d.lugares.every(x => x.estado === 'Terminado'))), 'Deberían estar en los lugares que ya se contaron y no los cargaron.']
+  ].filter(g => g[2].length);
+  if(!grupos.some(g => g[0] === REV_UI.tab)) REV_UI.tab = grupos.length ? grupos[0][0] : '';
+  const con = d.lugares.filter(x => x.cargas || x.estado), sinLug = d.lugares.filter(x => !x.cargas && !x.estado);
+  const cuando = x => !x.desde ? '' : x.desde.slice(0, 10) === x.hasta.slice(0, 10) ? `el ${dia(x.desde.slice(0, 10))} de ${x.desde.slice(11, 16)} a ${x.hasta.slice(11, 16)}` : `del ${dia(x.desde.slice(0, 10))} al ${dia(x.hasta.slice(0, 10))}`;
+  const estado = x => x.estado === 'Terminado' ? '<span style="color:#2a7a4a;font-weight:600;">✓ Terminado</span>' : x.estado === 'Recontar' ? '<span class="mal-txt">Falta el recuento</span>' : '<span class="mal-txt">Todavía contando</span>';
+  const difTxt = i => i.recontar ? '<span class="rv-dif">Recontando</span>' : i.diferencia === null ? '' : !i.diferencia ? '<span class="rv-dif igual">✓ Coincide</span>' : `<span class="rv-dif ${i.diferencia < 0 ? 'falta' : 'sobra'}">${i.diferencia < 0 ? 'Faltan' : 'Sobran'} ${dec(Math.abs(i.diferencia))}${u(i)}</span>`;
+  const lugTxt = x => `${escHtml(x.lugar)}${x.observacion ? ' · ' + escHtml(x.observacion) : ''}${x.frizado ? ' ❄' : ''}: ${dec(x.total)}${x.detalle && !/ × 1$/.test(x.detalle) ? ` (${escHtml(x.detalle.replace(/(\d)\.(\d)/g, '$1,$2'))})` : ''}`;
+  const tarjeta = i => { const m = marca(i), nada = i.contado === null;
+    return `<div class="rv-it ${i.recontar || m === 'rec' ? 'rec' : m === 'ok' ? 'ok' : i.diferencia < 0 ? 'falta' : i.diferencia > 0 ? 'sobra' : ''}"><div class="rv-cab"><strong>${escHtml(i.producto)}</strong>${i.detalle ? `<span class="gris-txt" style="font-size:13px;">${escHtml(i.detalle)}</span>` : ''}${nada ? '' : difTxt(i)}</div>
+      <div class="rv-nums"><div><span>Contaron</span><b>${nada ? 'nada' : dec(i.contado) + u(i)}</b></div>${i.debe === null ? '' : `<div><span>Debería haber</span><b>${dec(i.debe)}${u(i)}</b></div>`}${i.primero !== null ? `<div><span>Primer conteo</span><b>${dec(i.primero)}${u(i)}</b></div>` : ''}</div>
+      ${i.lugares.length ? `<p class="rv-det">${i.lugares.map(lugTxt).join('<br>')}</p>` : ''}
+      ${nada || i.recontar ? '' : `<div class="rv-bot no-print"><button type="button" class="${m === 'ok' ? 'on-ok' : ''}" data-m="ok" data-k="${escHtml(clave(i))}" aria-pressed="${m === 'ok'}">✓ Está bien</button><button type="button" class="${m === 'rec' ? 'on-rec' : ''}" data-m="rec" data-k="${escHtml(clave(i))}" aria-pressed="${m === 'rec'}">↻ Volver a contar</button></div>`}</div>`; };
   const pintar = () => {
-    const l = d.items.filter(i => i.contado !== null && (!solo || i.diferencia || i.recontar || i.primero !== null)), clas = [...new Set(l.map(i => i.clasificacion))];
-    const sin = d.items.filter(i => i.contado === null);
+    const g = grupos.find(x => x[0] === REV_UI.tab), aRec = listos.filter(i => marca(i) === 'rec'), dif = listos.filter(i => i.diferencia), vistos = dif.filter(marca).length;
     cont.innerHTML = `
-      <p style="margin:0 0 6px;">Inventario del <strong>${fmtFecha(d.inicio.slice(0, 10)).slice(0, 5)}</strong> · ${d.lugares.filter(x => x.estado === 'Terminado').length} de ${d.lugares.length} lugares terminados</p>
-      <details style="margin:0 0 14px;"><summary>Ver lugares</summary><table class="prod"><tbody>${d.lugares.map(x => `<tr><td>${escHtml(x.lugar)}</td><td>${x.estado === 'Terminado' ? '✓ Terminado' : x.estado === 'Recontar' ? 'Para recontar' : x.estado || '<span class="gris-txt">Sin empezar</span>'}</td><td>${escHtml(x.quien)}</td></tr>`).join('')}</tbody></table></details>
-      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn ${solo ? '' : 'secondary'}" data-v="1">Con diferencia</button><button type="button" class="btn ${solo ? 'secondary' : ''}" data-v="0">Todo lo contado</button></div>
-      ${l.length ? clas.map(c => `<h4 class="cat-heading">${escHtml(c)}</h4><div style="overflow-x:auto;"><table class="prod"><thead><tr><th>Producto</th><th>Dónde</th><th class="num">Contaron</th><th class="num">Debería haber</th><th class="num">Diferencia</th><th>Recontar</th></tr></thead><tbody>${l.filter(i => i.clasificacion === c).map(i => `<tr class="${i.recontar ? 'inv-rec' : ''}"><td><strong>${escHtml(i.producto)}</strong>${i.detalle ? `<div class="gris-txt" style="font-size:12px;">${escHtml(i.detalle)}</div>` : ''}</td><td style="font-size:12.5px;">${i.lugares.map(x => `${escHtml(x.lugar)}${x.observacion ? ' · ' + escHtml(x.observacion) : ''}${x.frizado ? ' ❄' : ''}: ${dec(x.total)}`).join('<br>')}</td><td class="num">${i.recontar ? '<span class="gris-txt">recontando</span>' : dec(i.contado) + u(i)}${i.primero !== null ? `<div class="gris-txt" style="font-size:12px;">antes ${dec(i.primero)}</div>` : ''}</td><td class="num">${i.debe === null ? '—' : dec(i.debe) + u(i)}</td><td class="num">${i.diferencia === null ? '—' : i.diferencia ? `<strong class="${i.diferencia < 0 ? 'mal-txt' : ''}">${i.diferencia > 0 ? '+' : '−'}${dec(Math.abs(i.diferencia))}</strong>` : '0'}</td><td><input type="checkbox" class="rev-ck" data-p="${escHtml(i.producto)}" ${i.diferencia && i.primero === null ? 'checked' : ''} aria-label="Recontar ${escHtml(i.producto)}" style="width:22px;height:22px;"></td></tr>`).join('')}</tbody></table></div>`).join('') : '<div class="empty">No hay diferencias en lo que contaron.</div>'}
-      ${sin.length ? `<details style="margin-top:16px;"><summary>Sin contar: ${sin.length} productos que deberían estar</summary><p style="font-size:13px;">${sin.map(i => `${escHtml(i.producto)} ${dec(i.debe)}${u(i)}`).join(' · ')}</p></details>` : ''}
-      <div class="actions no-print" style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;"><button class="btn" id="revRec">Mandar a recontar</button><button class="btn secondary" id="revXls">Descargar en Excel</button></div>
-      <div class="inv-caja no-print"><label for="revQuien">¿Quién revisa?</label><select id="revQuien" style="margin:6px 0 12px;">${opcionesEmpleadosSeleccion(empleados, '')}</select><div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn" id="revOk">Aceptar y corregir el stock</button><button class="btn secondary" id="revNo">Descartar este inventario</button></div></div>${htmlHist}`;
-    document.getElementById('revNo').onclick = async () => {
+      <div class="inv-caja" style="margin-top:0;">${con.map(x => `<div class="rv-lug"><strong>${escHtml(x.lugar)}</strong>${estado(x)}<span class="gris-txt">${x.quien ? 'Contó ' + escHtml(x.quien) : ''}${x.desde ? ' ' + cuando(x) : ''}</span></div>`).join('') || '<p class="gris-txt" style="margin:0;">Todavía no contaron ningún lugar.</p>'}
+        ${sinLug.length ? `<details style="margin-top:10px;"><summary>Falta contar ${sinLug.length} ${sinLug.length === 1 ? 'lugar' : 'lugares'}</summary><p style="margin:8px 0 0;font-size:14px;">${sinLug.map(x => escHtml(x.lugar)).join(' · ')}</p></details>` : ''}</div>
+      ${grupos.length ? `<div class="rv-tabs no-print">${grupos.map(x => `<button type="button" class="${x[0] === REV_UI.tab ? 'activo' : ''}" data-tab="${x[0]}">${x[1]}<b>${x[2].length}</b></button>`).join('')}</div>` : '<div class="empty">Todavía no hay nada contado.</div>'}
+      ${g ? `${g[3] ? `<p class="gris-txt" style="margin:6px 0 12px;font-size:14px;">${g[3]}</p>` : ''}${g[2].map(tarjeta).join('')}` : ''}
+      <div class="actions no-print" style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;"><button type="button" class="btn secondary" id="revXls">Descargar en Excel</button><button type="button" class="btn secondary" id="revNo">Descartar este inventario</button></div>
+      ${htmlHist}
+      <div class="barra-final no-print"><p class="ayuda"><strong>Debería haber</strong>: lo del conteo anterior, más lo que entró, menos lo que se usó.</p><div class="barra-fija"><div class="interior">
+        <span class="ultimo-guardado">${rec.length ? `Falta el recuento de ${rec.length} ${rec.length === 1 ? 'producto' : 'productos'}` : dif.length ? `Miraste ${vistos} de ${dif.length} con diferencia` : ''}</span>
+        <div class="botones">${aRec.length ? `<button type="button" class="btn" id="revRec">Mandar a recontar (${aRec.length})</button>` : rec.length || !contados.length ? '' : `<select id="revQuien" aria-label="¿Quién revisa?" style="width:auto;max-width:210px;">${opcionesEmpleadosSeleccion(empleados, REV_UI.quien).replace(/(<option value="">)[^<]*/, '$1¿Quién revisa?')}</select><button type="button" class="btn" id="revOk">Aceptar y corregir el stock</button>`}</div></div></div></div>`;
+    conectarHist();
+    cont.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { REV_UI.tab = b.dataset.tab; pintar(); }; });
+    cont.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => { const k = b.dataset.k; if(REV_UI.marca[k] === b.dataset.m) delete REV_UI.marca[k]; else REV_UI.marca[k] = b.dataset.m; pintar(); }; });
+    $('revNo').onclick = async () => {
       if(!confirm('¿Descartar este inventario? Lo contado no se usa y el stock no cambia.')) return;
       try{ await postJSON({ action: 'descartarInventario', fecha: hoyISO() }); avisar('✓ Inventario descartado.'); renderRevisarInventario(); }catch(err){ avisar('✗ ' + err.message, 'err'); }
     };
-    document.getElementById('revOk').onclick = async () => {
-      const q = document.getElementById('revQuien').value;
-      if(!q){ avisar('✗ Falta indicar quién revisa.', 'err'); return; }
-      const faltan = d.lugares.filter(x => x.estado !== 'Terminado').length;
-      if(!confirm(faltan ? `Faltan contar ${faltan} lugares. Queda guardado lo contado, pero el freezer no se corrige. ¿Aceptar igual?` : '¿Aceptar el inventario? El stock queda con lo contado.')) return;
-      try{ const r = await postJSON({ action: 'aceptarInventario', fecha: hoyISO(), responsable: q }); avisar(`✓ Inventario cerrado: ${r.productos} productos.`); renderRevisarInventario(); }catch(err){ avisar('✗ ' + err.message, 'err'); }
+    if($('revQuien')) $('revQuien').onchange = e => { REV_UI.quien = e.target.value; };
+    if($('revOk')) $('revOk').onclick = async () => {
+      const q = $('revQuien').value;
+      if(!q){ avisar('✗ Falta indicar quién revisa.', 'err'); $('revQuien').focus(); return; }
+      const faltan = d.lugares.filter(x => x.estado !== 'Terminado').length, t = [];
+      if(vistos < dif.length) t.push(`Te falta mirar ${dif.length - vistos} con diferencia.`);
+      if(faltan) t.push(`Faltan contar ${faltan} lugares: queda guardado lo contado, pero el freezer no se corrige.`);
+      if(!confirm(t.length ? t.join('\n') + '\n\n¿Aceptar igual?' : '¿Aceptar el inventario? El stock queda con lo contado.')) return;
+      const b = $('revOk'); b.disabled = true;
+      try{ const r = await postJSON({ action: 'aceptarInventario', fecha: hoyISO(), responsable: q }); avisar(`✓ Inventario cerrado: ${r.productos} productos.`); renderRevisarInventario(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); }
     };
-    cont.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { solo = b.dataset.v === '1'; pintar(); }; });
-    document.getElementById('revRec').onclick = async () => {
-      const p = [...cont.querySelectorAll('.rev-ck:checked')].map(x => x.dataset.p);
-      if(!p.length){ avisar('✗ Marcá qué hay que recontar.', 'err'); return; }
-      try{ await postJSON({ action: 'recontarInventario', fecha: hoyISO(), productos: p }); avisar(`✓ ${p.length} para volver a contar.`); renderRevisarInventario(); }catch(err){ avisar('✗ ' + err.message, 'err'); }
+    if($('revRec')) $('revRec').onclick = async () => {
+      const b = $('revRec'); b.disabled = true;
+      try{ await postJSON({ action: 'recontarInventario', fecha: hoyISO(), productos: aRec.map(i => i.producto) }); avisar(`✓ ${aRec.length} para volver a contar.`); aRec.forEach(i => { delete REV_UI.marca[clave(i)]; }); renderRevisarInventario(); }catch(err){ b.disabled = false; avisar('✗ ' + err.message, 'err'); }
     };
-    document.getElementById('revXls').onclick = () => {
+    $('revXls').onclick = () => {
       const f = [['Clasificación', 'Producto', 'Dónde', 'Contaron', 'Debería haber', 'Diferencia', 'Unidad']].concat(d.items.map(i => [i.clasificacion, i.producto, i.lugares.map(x => x.lugar + (x.observacion ? ' (' + x.observacion + ')' : '') + ': ' + x.total).join(' / '), i.contado === null ? 'sin contar' : i.contado, i.debe === null ? '' : i.debe, i.diferencia === null || i.contado === null ? '' : i.diferencia, i.unidad]));
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(f), 'Inventario'); XLSX.writeFile(wb, `INVENTARIO_${d.inicio.slice(0, 10)}.xlsx`);
     };
@@ -4943,7 +5009,7 @@ async function pintarRegistroCocinaSector(){
     if(finalizada){
       const avisoFinal = document.createElement('p');
       avisoFinal.style.cssText = 'font-size:12px;color:#2a7a4a;margin:4px 0 8px;';
-      avisoFinal.textContent = 'Receta enviada — sus insumos entraron al informe de "Totales del día" y quedó bloqueada.';
+      avisoFinal.textContent = totalGuardado && totalGuardado.cantidad !== '' && Number(totalGuardado.cantidad) === 0 ? 'Enviada en 0: hoy no se hizo.' : 'Receta enviada — sus insumos entraron al informe de "Totales del día" y quedó bloqueada.';
       bloque.appendChild(avisoFinal);
     }
     dest.appendChild(bloque);
@@ -5180,7 +5246,8 @@ async function guardarReceta(bloque, unidadTxt, fecha, enviar){
   const responsable = selResp ? selResp.value : '';
   const inpHi = pie.querySelector('.inp-coc-hini'), inpHf = pie.querySelector('.inp-coc-hfin');
   const horaInicio = inpHi ? inpHi.value : '', horaFin = inpHf ? inpHf.value : '';
-  if(enviar && !(Number(totalVal) > 0)){
+  const enCero = totalVal !== '' && Number(totalVal) === 0; // no se hizo (21/12/2026): no se piden las horas
+  if(enviar && (totalVal === '' || !(Number(totalVal) >= 0))){
     avisar(`✗ Falta el "Total elaborado hoy" de ${receta}.`, 'err');
     pie.querySelector('.inp-total-receta').focus();
     return;
@@ -5191,14 +5258,14 @@ async function guardarReceta(bloque, unidadTxt, fecha, enviar){
     return;
   }
   // hora de inicio y fin: obligatorias al enviar final (13/12/2026)
-  if(enviar && (!horaInicio || !horaFin)){
+  if(enviar && !enCero && (!horaInicio || !horaFin)){
     avisar(`✗ Falta la hora de ${!horaInicio ? 'inicio' : 'fin'} de "${receta}" (botones Empezó / Terminó).`, 'err');
     const f = !horaInicio ? inpHi : inpHf; if(f) f.focus();
     return;
   }
   const horasMal = horasRaras([{ sabor: receta, horaInicio, horaFin }], 'de preparación');
   if(horasMal.length && !confirm(`OJO — revisá estas horas:\n\n${horasMal.join('\n')}\n\n¿Guardar igual? (Cancelar para corregir)`)) return;
-  if(enviar && !confirm(`¿Guardar y enviar final "${receta}"? Se bloquea su tabla y entra al informe de Totales del día.`)) return;
+  if(enviar && !confirm(enCero ? `¿Enviar "${receta}" en 0? Queda registrado que hoy no se hizo.` : `¿Guardar y enviar final "${receta}"? Se bloquea su tabla y entra al informe de Totales del día.`)) return;
   const btn = pie.querySelector(enviar ? '.btn-enviar-receta' : '.btn-prov-receta');
   const textoOriginal = btn.textContent;
   btn.disabled = true; btn.textContent = 'Guardando...';
@@ -6731,7 +6798,11 @@ function pintarTraspaso(wrap){
 
 // una fila por producto (todos, siempre visibles y editables); "+" agrega
 // otra fila del MISMO producto para otro vencimiento.
-function filaEnvio(nombre, ordenCalculada, esExtra, guardado, conOrden, panelEstado, stockLocal){
+// BANDEJAS POR SABOR (21/12/2026, Carolina): las escribe Despacho al lado de cada
+// sabor, por local; la app no las calcula. 0 = va en la bandeja de otro sabor. Sin ese
+// dato no se puede despachar.
+const llevaBandejas = nombre => ['Horno', 'Canasta', 'Frito'].indexOf((CATEGORIA_POR_SABOR_CACHE || {})[nombre]) !== -1;
+function filaEnvio(nombre, ordenCalculada, esExtra, guardado, conOrden, panelEstado, stockLocal, conBandejas){
   const g = guardado || {};
   const tr = document.createElement('tr');
   tr.dataset.item = nombre;
@@ -6749,6 +6820,7 @@ function filaEnvio(nombre, ordenCalculada, esExtra, guardado, conOrden, panelEst
     ${conOrden ? `<td class="num col-stock-local">${esExtra ? '' : stockLocalVista(nombre, stockLocal)}</td>` : ''}
     ${conOrden ? `<td class="num" style="color:var(--ink-soft);">${esExtra ? '' : cantProd(nombre, ordenVista)}</td>` : ''}
     <td><input type="number" min="0" step="${kgPorcion ? '0.25' : pasoProd(nombre)}" class="inp-cant" placeholder="0" value="${cantVista}"></td>
+    ${conBandejas ? `<td class="num">${esExtra || conBandejas !== 'sí' ? '' : `<input type="number" min="0" step="1" inputmode="numeric" class="inp-band" aria-label="Bandejas de ${escHtml(nombre)}">`}</td>` : ''}
     <td>${celdaFechaBorrable('inp-venc', g.vencimiento, '')}</td>
     <td class="col-add">${esExtra ? '' : '<button type="button" class="add-lote-btn" title="Agregar otro vencimiento para este producto">+</button>'}</td>
     <td class="col-del">${esExtra ? '<button type="button" class="del-btn" title="Quitar">✕</button>' : ''}</td>
@@ -6761,7 +6833,7 @@ function filaEnvio(nombre, ordenCalculada, esExtra, guardado, conOrden, panelEst
     };
   } else {
     tr.querySelector('.add-lote-btn').onclick = () => {
-      tr.insertAdjacentElement('afterend', filaEnvio(nombre, ordenCalculada, true, null, conOrden, panelEstado, null));
+      tr.insertAdjacentElement('afterend', filaEnvio(nombre, ordenCalculada, true, null, conOrden, panelEstado, null, conBandejas));
     };
   }
   if(guardado){
@@ -6891,6 +6963,7 @@ function pintarPanelEnvio({ origen, destino, nro, itemsCalculados, data, categor
   seguirCambios(tablas);
   Object.keys(categorias).forEach((cat, i) => {
     const catId = `cat-envio-${id}-${i}`;
+    const llevaBand = !origen && categorias[cat].some(llevaBandejas);
     const h = document.createElement('h4');
     // DESPACHAR (27/11/2026, Carolina): la clasificación como franja de
     // color, más grande que los totales
@@ -6907,6 +6980,7 @@ function pintarPanelEnvio({ origen, destino, nro, itemsCalculados, data, categor
         ${conOrden ? `<th class="col-cant">${conAyuda('Stock local', AYUDA_STOCK_LOCAL)}</th>` : ''}
         ${conOrden ? `<th class="col-cant">${faltantes ? 'Falta mandar' : 'Orden calculada'}</th>` : ''}
         <th class="col-cant">${origen ? 'Cantidad' : 'Enviado (real)'}</th>
+        ${llevaBand ? '<th class="col-cant">Bandejas</th>' : ''}
         <th class="col-venc">Vencimiento</th>
         <th class="col-add"></th><th class="col-del"></th><th></th>
       </tr></thead><tbody></tbody>
@@ -6915,6 +6989,7 @@ function pintarPanelEnvio({ origen, destino, nro, itemsCalculados, data, categor
         ${conOrden ? '<td class="num sub-stock"></td>' : ''}
         ${conOrden ? '<td class="num sub-orden"></td>' : ''}
         <td class="num sub-enviado" style="padding-left:14px;"></td>
+        ${llevaBand ? '<td class="num sub-band"></td>' : ''}
         <td colspan="4"></td>
       </tr></tfoot>`;
     const tbody = table.querySelector('tbody');
@@ -6922,8 +6997,11 @@ function pintarPanelEnvio({ origen, destino, nro, itemsCalculados, data, categor
       const orden = (porSabor[nombre] && porSabor[nombre].aHacerUnidades) || 0;
       const stockLocal = porSabor[nombre] ? porSabor[nombre].stockValidoUnidades : 0;
       const gs = guardadosPorItem[nombre] || [];
-      const filas = gs.length === 0 ? [filaEnvio(nombre, orden, false, null, conOrden, panelEstado, stockLocal)] : gs.map((g, k) => filaEnvio(nombre, orden, k > 0, g, conOrden, panelEstado, stockLocal));
+      const cb = !llevaBand ? '' : llevaBandejas(nombre) ? 'sí' : 'no';
+      const filas = gs.length === 0 ? [filaEnvio(nombre, orden, false, null, conOrden, panelEstado, stockLocal, cb)] : gs.map((g, k) => filaEnvio(nombre, orden, k > 0, g, conOrden, panelEstado, stockLocal, cb));
       filas.forEach(tr => tbody.appendChild(tr));
+      const inpB = filas[0].querySelector('.inp-band'), puestas = gs.map(g => g.bandejas).filter(b => b !== '' && b != null);
+      if(inpB && puestas.length) inpB.value = puestas.reduce((a, b) => a + (Number(b) || 0), 0);
       // MANDAR PRIMERO LO QUE VENCE ANTES (16/10/2026)
       const it = porSabor[nombre];
       if(conOrden && it) filas[0].cells[0].insertAdjacentHTML('beforeend', badgeEspecial(it) + htmlSugerenciaLotes(it));
@@ -6945,6 +7023,15 @@ function pintarPanelEnvio({ origen, destino, nro, itemsCalculados, data, categor
       const sumStock = filas.reduce((a, tr) => a + (Number(tr.dataset.stock) || 0), 0);
       const ss = table.querySelector('.sub-stock'); if(ss) ss.textContent = conDec ? dec(sumStock) : ent(sumStock);
       table.querySelector('.sub-enviado').textContent = conDec ? dec(sumEnv) : ent(sumEnv);
+      if(!llevaBand) return;
+      let sumBand = 0;
+      filas.forEach(tr => {
+        const inp = tr.querySelector('.inp-band'); if(!inp) return;
+        const q = filas.filter(x => x.dataset.item === tr.dataset.item).reduce((a, x) => a + (Number(x.querySelector('.inp-cant').value) || 0), 0);
+        if(!(q > 0) && Number(inp.dataset.q) > 0) inp.value = ''; // se borró la cantidad
+        inp.dataset.q = q; sumBand += Number(inp.value) || 0;
+      });
+      table.querySelector('.sub-band').textContent = ent(sumBand);
     };
     tbody.addEventListener('input', actualizarSubtotal);
     tbody.addEventListener('click', () => setTimeout(actualizarSubtotal, 0)); // al quitar un lote
@@ -7074,6 +7161,22 @@ async function guardarEnvio(panel, origen, destino, fecha, enviar){
     else if(tieneCant || vencimiento) incompletas.push(tr.dataset.item + (tieneCant ? ' (falta vencimiento)' : ' (falta cantidad)'));
     else if(tr.dataset.guardado) vaciadas.push(tr);
   });
+  panel.querySelectorAll('.falta-dato').forEach(i => { i.classList.remove('falta-dato'); });
+  if(enviar){ // 21/12/2026 (Carolina): "si faltan datos, alerta del dato que falte; hasta que no esté completo no puede despachar"
+    const falta = [], donde = [], anotar = (tr, sel, que) => { const i = tr.querySelector(sel); if(i){ i.classList.add('falta-dato'); donde.push(i); } falta.push(`${tr.dataset.item}: falta ${que}`); };
+    filas.forEach(tr => {
+      const q = Number(tr.querySelector('.inp-cant').value) > 0, v = !!tr.querySelector('.inp-venc').value, b = tr.querySelector('.inp-band');
+      if(q && !v) anotar(tr, '.inp-venc', 'el vencimiento');
+      if(!q && (v || (b && b.value !== '' && !filas.some(x => x.dataset.item === tr.dataset.item && Number(x.querySelector('.inp-cant').value) > 0)))) anotar(tr, '.inp-cant', 'la cantidad');
+      if(b && b.value === '' && filas.some(x => x.dataset.item === tr.dataset.item && Number(x.querySelector('.inp-cant').value) > 0)) anotar(tr, '.inp-band', 'cuántas bandejas');
+    });
+    if(falta.length){
+      msg.className = 'msg err'; msg.textContent = 'No se despachó. ' + falta.join(' · ');
+      alert(`No se puede despachar. Faltan datos:\n\n${falta.join('\n')}`);
+      donde[0].scrollIntoView({ block: 'center' }); donde[0].focus({ preventScroll: true });
+      return;
+    }
+  }
   if(enviar && incompletas.length){
     msg.className = 'msg err';
     msg.textContent = 'No se envió: hay productos a medio completar — ' + incompletas.join(', ') + '. Completalos o borrales el dato.';
@@ -7090,6 +7193,9 @@ async function guardarEnvio(panel, origen, destino, fecha, enviar){
     // lo cargado en kilos se guarda en porciones del local (2 kg de muzzarella = 8 toppings)
     if(tr.dataset.kgPorcion) it.cantidad = String(Math.round(Number(it.cantidad) / Number(tr.dataset.kgPorcion) * 100) / 100);
     if(tr.dataset.vencGuardado && tr.dataset.vencGuardado !== it.vencimiento) it.vencimientoAnterior = tr.dataset.vencGuardado;
+    // las bandejas son del sabor: van en su primer renglón cargado
+    const banda = filas.find(x => x.dataset.item === it.sabor && x.querySelector('.inp-band'));
+    if(banda) it.bandejas = completas.find(x => x.dataset.item === it.sabor) === tr ? banda.querySelector('.inp-band').value : '';
     return it;
   });
   const tocados = completas.filter(tr => !tr.dataset.guardado || tr.classList.contains('fila-pendiente'))
