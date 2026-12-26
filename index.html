@@ -497,6 +497,21 @@
     body.print-envio #printAreaEnvio{display:block;}
   }
   /* URGENTE PARA EL ENVÍO DE HOY (04/11/2026) */
+  /* ORDEN DE PRIORIDAD PARA REPARTO (24/12/2026) */
+  .pri-esp{background:var(--accent-bg);border-radius:8px;padding:6px 10px;margin:6px 0 10px;font-size:13px;}
+  .pri-esp h4{font-size:13.5px;margin:0 0 3px;color:var(--crust);}
+  .pri-esp .ok{color:var(--herb);font-weight:700;}
+  .pri-esp .falta{color:var(--alert);font-weight:700;}
+  .pri-e{font-size:12px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap;display:inline-block;}
+  .pri-e.ya{background:var(--herb-bg);color:var(--herb);}
+  .pri-e.salio{background:#FFF3D6;color:#8A5A00;}
+  .pri-e.espera{background:#EEE;color:#666;}
+  .pri-e.elab{background:#E6EEF8;color:#2F5A8A;}
+  .est-coc{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:10px;vertical-align:middle;font-size:13px;}
+  .est-coc .btn{padding:6px 10px;font-size:13px;}
+  table.urg tr.pri-nuevo td{background:#FFF3D6;}
+  .pri-nuevo-b{font-size:10.5px;font-weight:700;color:#fff;background:#C77700;border-radius:4px;padding:1px 5px;margin-left:4px;}
+  .pri-loc{font-size:12.5px;color:var(--ink-soft);white-space:nowrap;}
   .urg-card{background:#fff;border:2px solid var(--accent);border-radius:10px;padding:12px 14px;margin:6px 0 18px;}
   .urg-card h3{font-size:16px;margin:0 0 4px;color:var(--crust-dark);}
   .urg-estado{background:var(--herb-bg);color:var(--herb);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0 8px;}
@@ -762,6 +777,74 @@
     #pedPrint .ps-name{flex:1;}
     #pedPrint .ps-qty{font-weight:700;font-family:'IBM Plex Mono',monospace;min-width:30px;text-align:right;}
   }
+
+  /* PLAN DE PRODUCCIÓN (26/12/2026) */
+  .pp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;margin:0 0 14px;}
+  .pp-seg button{all:unset;box-sizing:border-box;text-align:center;padding:10px 6px;border-radius:10px;color:var(--ink-soft);font-weight:600;font-size:14px;min-height:44px;cursor:pointer;}
+  .pp-seg button.on{background:var(--crust);color:#fff;}
+  .pp-seg button:focus-visible,.pp-excl-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+  .pp-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;}
+  .pp-cab-der{display:flex;gap:8px;align-items:center;}
+  .pp-dia{font-size:22px;text-transform:capitalize;margin:4px 0 6px;color:var(--crust);}
+  .pp-estado{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--line);color:var(--ink);}
+  .pp-estado.vivo{background:var(--herb-bg);color:var(--herb);}
+  .pp-act{font-size:12.5px;color:var(--ink-soft);margin:6px 0 4px;}
+  .pp-nota{font-size:13px;color:var(--ink-soft);margin:8px 0;}
+  .pp-excl{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--alert);color:#fff;font-weight:700;font-size:13px;line-height:1;vertical-align:middle;}
+  .pp-excl-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--alert);background:var(--alert-bg);color:var(--alert);font-weight:600;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;font-family:inherit;font-size:14px;}
+  .pp-med{background:var(--panel);border:1px solid var(--alert);border-radius:14px;padding:6px 14px;margin:8px 0;}
+  .pp-med-local{padding:8px 0;border-bottom:1px solid var(--line);}
+  .pp-med-local:last-child{border-bottom:0;}
+  .pp-med-local h3{font-size:16px;color:var(--crust);}
+  .pp-med-txt{margin:2px 0 6px;font-weight:600;color:var(--alert);font-size:14px;}
+  .pp-med-g{font-size:14px;margin:3px 0;}
+  .pp-med-g strong{display:block;font-size:13px;color:var(--ink-soft);}
+  details.pp-sector,details.pp-det,details.pp-falta,details.pp-nsh{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:8px 0;}
+  details.pp-sector>summary,details.pp-det>summary,details.pp-falta>summary,details.pp-nsh>summary{cursor:pointer;list-style:none;padding:11px 14px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-height:44px;font-weight:600;}
+  details.pp-sector>summary{font-family:'Cinzel',serif;font-size:17px;}
+  details.pp-sector>summary small,details.pp-det>summary small{font-family:'Poppins',sans-serif;font-weight:500;color:var(--ink-soft);font-size:12.5px;display:block;}
+  details.pp-sector>summary::-webkit-details-marker,details.pp-det>summary::-webkit-details-marker,details.pp-falta>summary::-webkit-details-marker,details.pp-nsh>summary::-webkit-details-marker{display:none;}
+  details.pp-sector>summary::after,details.pp-det>summary::after,details.pp-falta>summary::after,details.pp-nsh>summary::after{content:"›";color:var(--ink-soft);font-size:20px;line-height:1;transform:rotate(90deg);transition:transform .15s;}
+  details.pp-sector[open]>summary::after,details.pp-det[open]>summary::after,details.pp-falta[open]>summary::after,details.pp-nsh[open]>summary::after{transform:rotate(-90deg);}
+  details.pp-falta{border-color:var(--alert);}
+  .pp-q{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .pp-in{padding:0 14px 12px;}
+  .pp-scroll{overflow-x:auto;}
+  table.pp-tabla tr.pp-grupo td{background:var(--accent-bg);font-weight:700;font-size:13px;color:var(--crust-dark);}
+  table.pp-tabla td small,table.prod td small{display:block;color:var(--ink-soft);font-size:12px;}
+  tr.pp-nosehace td{background:var(--alert-bg);}
+  .pp-u{font-size:12px;color:var(--ink-soft);font-weight:400;}
+  .pp-aviso-discos,.pp-alertas{background:var(--alert-bg);color:var(--alert);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:600;font-size:14px;}
+  .pp-alertas div{margin:3px 0;}
+  .pp-sec{font-size:18px;margin:20px 0 8px;color:var(--crust);display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .pp-sec span{font-family:'Poppins',sans-serif;font-size:13px;font-weight:500;color:var(--ink-soft);}
+  .pp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .pp-tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;border-top:5px solid var(--accent);}
+  .pp-tile b{display:block;font-size:13px;color:var(--ink-soft);}
+  .pp-tile .pp-big{font-size:22px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;}
+  .pp-tile span{font-size:12.5px;color:var(--ink-soft);}
+  table.pp-discos th{white-space:normal;min-width:90px;}
+  .pp-grilla{background:var(--panel);border:1px solid var(--line);border-radius:14px;}
+  table.pp-g7{border-collapse:collapse;width:100%;min-width:720px;font-size:13.5px;}
+  table.pp-g7 th,table.pp-g7 td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-variant-numeric:tabular-nums;}
+  table.pp-g7 .pp-name{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;width:160px;}
+  table.pp-g7 tr.pp-g td{background:var(--crust);color:#fff;font-weight:700;font-family:'Cinzel',serif;}
+  table.pp-g7 tr.pp-g td.pp-name{background:var(--crust);}
+  table.pp-g7 tr.pp-tot td{font-weight:600;}
+  table.pp-g7 tr.pp-tot td.pp-name button{all:unset;cursor:pointer;display:flex;gap:6px;align-items:center;min-height:32px;}
+  table.pp-g7 tr.pp-tot td.pp-name button::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--accent-bg);color:var(--crust);font-weight:700;}
+  table.pp-g7 tr.pp-tot.abierto td.pp-name button::before{content:"−";}
+  table.pp-g7 tr.pp-sub td{font-size:12.5px;color:var(--ink-soft);background:#FBF7EF;}
+  table.pp-g7 tr.pp-sub td.pp-name{background:#FBF7EF;padding-left:20px;}
+  .pp-u2{display:block;font-size:11.5px;font-weight:500;color:var(--ink-soft);}
+  .pp-dia-btn{all:unset;cursor:pointer;display:block;text-align:right;color:var(--crust);min-height:40px;}
+  .pp-dia-btn b{display:block;font-size:14px;text-transform:capitalize;}
+  .pp-dia-btn span{font-size:12px;color:var(--ink-soft);font-weight:500;}
+  .pp-cargando{margin:12px 0;}
+  .pp-nsh-form{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin-top:8px;}
+  .pp-nsh-quien{margin-top:8px;}
+  .pp-construccion{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:40px 16px;text-align:center;font-size:20px;font-weight:600;color:var(--ink-soft);}
+  @media(max-width:600px){.pp-tiles{gap:6px}.pp-tile{padding:8px}.pp-tile .pp-big{font-size:18px}table.pp-g7 .pp-name{width:34vw}.pp-seg button{font-size:13px;padding:8px 4px}}
 </style>
 </head>
 <body>
@@ -1029,7 +1112,7 @@ const FIN_LUNES_FRANCO = '2026-11-25';
 function esLunesFranco(fecha){ if(!fecha) return false; const d = new Date(fecha + 'T12:00:00'); return fecha < FIN_LUNES_FRANCO && d.getDay() === 1; }
 // 'Pastones horno' (05/11/2026): los pastones de horno que quedan al final del
 // turno para cortar al día siguiente (se cargan en pastones, no en docenas)
-const TIPOS_DISCO = ['Horno', 'Frito', 'Recorte', 'Pastones horno', 'Copetín horno', 'Copetín frito'];
+const TIPOS_DISCO = ['Horno', 'Frito', 'Recorte', 'Pastones horno', 'Copetín horno', 'Copetín frito', 'Horno del proveedor', 'Frito del proveedor'];
 let SABORES_CACHE = null;
 let RELLENOS_CACHE = null;
 let RECETAS_CACHE = null;
@@ -1152,6 +1235,7 @@ function irA(pantalla){
   if(pantalla === 'revisarInventario') renderRevisarInventario();
   if(pantalla === 'local') renderLocal('locales');
   if(pantalla === 'fabrica') renderFabrica();
+  if(pantalla === 'planProduccion') renderPlanProduccion(); // 26/12/2026
   if(pantalla === 'planificacion') renderPlanificacion();
   if(pantalla === 'tiempos') renderTiempos();
   if(pantalla === 'envios') renderEnvios();
@@ -1293,7 +1377,8 @@ function seguirCambios(contenedor){
   contenedor.addEventListener('change', marcar);
 }
 function filaTieneDatos(tr){
-  return [...tr.querySelectorAll('input,select')].some(el => el.value && String(el.value).trim() !== '');
+  // un tilde cuenta solo si está marcado (26/12/2026: "Del proveedor" en la fila de Producción)
+  return [...tr.querySelectorAll('input,select')].some(el => el.type === 'checkbox' ? el.checked : (el.value && String(el.value).trim() !== ''));
 }
 // bloquea TODA una carga ya enviada: sin Guardar/Editar/+/✕.
 function bloquearFilasEnviadas(contenedor){
@@ -1413,6 +1498,414 @@ function renderTiempos(){
   document.getElementById('btnBorrarTiempos').onclick = () => { try{ localStorage.removeItem('doma:tiempos'); }catch(e){} renderTiempos(); };
 }
 
+/* ---------------------------------------------------------------------
+   PLAN DE PRODUCCIÓN (26/12/2026, Carolina): en Fábrica, tres vistas.
+   - Turno del día: lo pedido (plan confirmado a la mañana) y lo realizado,
+     por sector, en tiempo real. "!" si algo no se hace, lo que le falta a
+     Producción de Cocina y de Discos, y los locales que no están
+     abastecidos para el mediodía.
+   - Próximo turno y Próximos 7 días: según lo proyectado (sujeto a ventas
+     y stock de los locales). Se calcula de a un día, encadenado: cada día
+     arranca con lo que dejó el anterior.
+   --------------------------------------------------------------------- */
+let PLAN_VISTA = 'turno';
+let PLAN_TURNO = null;
+let PLAN_TIMER = null;
+let PLAN_7 = null; // { dias: {fecha: respuesta}, orden: [], listo, error, cargando }
+let PLAN_DIA_ABIERTO = null;
+const PLAN_SECTOR_ABIERTO = {};
+const PLAN_NDIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const PLAN_NF0 = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
+const PLAN_NF1 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const planEnt = n => PLAN_NF0.format(Math.round(n || 0));
+const planDoc = u => PLAN_NF1.format(Math.round((u || 0) / 12 * 10) / 10);
+const planKg = n => PLAN_NF1.format(n || 0);
+const planDiaTxt = f => PLAN_NDIA[new Date(f + 'T12:00:00Z').getUTCDay()] + ' ' + Number(f.slice(8, 10));
+const planFc = f => f.slice(8, 10) + '/' + f.slice(5, 7);
+function planNum(v, unidad){
+  if(v === null || v === undefined || v === '') return '—';
+  const n = Number(v);
+  if(!isFinite(n)) return escHtml(v);
+  const u = String(unidad || '');
+  const txt = Number.isInteger(n) ? PLAN_NF0.format(n) : PLAN_NF1.format(n);
+  return txt + (u ? ' <span class="pp-u">' + escHtml(u) + '</span>' : '');
+}
+
+function renderPlanProduccion(){
+  if(PLAN_TIMER){ clearInterval(PLAN_TIMER); PLAN_TIMER = null; }
+  app.innerHTML = `
+    <button class="back" onclick="salirPlanProduccion()">← Volver</button>
+    <header class="top" style="margin-bottom:8px;"><h1>Plan de producción</h1></header>
+    <nav class="pp-seg" id="ppSeg">
+      <button type="button" data-v="turno">Turno del día</button>
+      <button type="button" data-v="proximo">Próximo turno</button>
+      <button type="button" data-v="semana">Próximos 7 días</button>
+    </nav>
+    <div id="ppVista" class="loading">Cargando…</div>`;
+  document.querySelectorAll('#ppSeg button').forEach(b => { b.onclick = () => { PLAN_DIA_ABIERTO = null; mostrarVistaPlan(b.dataset.v); }; });
+  mostrarVistaPlan(PLAN_VISTA);
+  // el turno en ejecución se actualiza solo cada 2 minutos mientras la pantalla está abierta
+  PLAN_TIMER = setInterval(() => {
+    if(!document.getElementById('ppVista')){ clearInterval(PLAN_TIMER); PLAN_TIMER = null; return; }
+    if(PLAN_VISTA === 'turno' && PLAN_TURNO && PLAN_TURNO.estado === 'en ejecucion' && !document.hidden) cargarPlanTurno(true);
+  }, 120000);
+}
+function salirPlanProduccion(){
+  if(PLAN_TIMER){ clearInterval(PLAN_TIMER); PLAN_TIMER = null; }
+  irA('home');
+}
+function mostrarVistaPlan(v){
+  PLAN_VISTA = v;
+  document.querySelectorAll('#ppSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  const cont = document.getElementById('ppVista');
+  if(!cont) return;
+  if(v === 'turno'){
+    if(PLAN_TURNO) pintarPlanTurno();
+    cargarPlanTurno(!!PLAN_TURNO);
+    return;
+  }
+  pintarProyeccion();
+  if(!PLAN_7 || PLAN_7.error) cargarProyeccion(false);
+}
+
+// ---------------- TURNO DEL DÍA ----------------
+async function cargarPlanTurno(silencioso){
+  const cont = document.getElementById('ppVista');
+  if(!silencioso && cont){ cont.className = 'loading'; cont.textContent = 'Cargando…'; }
+  try{
+    const r = await fetch(`${APPS_SCRIPT_URL}?action=planTurno`);
+    const d = await r.json();
+    if(d.error) throw new Error(d.error);
+    PLAN_TURNO = d;
+    if(PLAN_VISTA === 'turno') pintarPlanTurno();
+  }catch(err){
+    if(PLAN_VISTA === 'turno' && cont && !PLAN_TURNO){ cont.className = ''; cont.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar: ${escHtml(err.message)}</div>`; }
+  }
+}
+function pintarPlanTurno(){
+  const cont = document.getElementById('ppVista');
+  if(!cont || !PLAN_TURNO) return;
+  const d = PLAN_TURNO;
+  cont.className = '';
+  let etiqueta;
+  if(d.estado === 'en ejecucion') etiqueta = '<span class="pp-estado vivo">Turno en ejecución</span>';
+  else if(d.estado === 'finalizado') etiqueta = '<span class="pp-estado">Finalizado</span>';
+  else etiqueta = '<span class="pp-estado">Por empezar</span>';
+  const ultimo = d.ultimo && d.fecha < d.hoy ? `<p class="pp-nota">Hoy no hubo turno: es el último turno.</p>` : '';
+  const sinPlan = d.conPlan ? '' : d.estado !== 'finalizado' ? `<p class="pp-nota">El plan todavía no está confirmado: Pedido es lo que pide la app ahora.</p>` : `<p class="pp-nota">El plan de este turno no se confirmó.</p>`;
+  const m = d.mediodia;
+  const hayMed = m && m.hayFaltantes;
+  const btnMed = hayMed ? `<button type="button" class="pp-excl-btn" id="ppBtnMed" aria-expanded="false"><span class="pp-excl">!</span> Locales</button>` : '';
+  const medHtml = hayMed ? `<div class="pp-med" id="ppMed" hidden>${m.locales.filter(l => l.grupos && l.grupos.length).map(l => `
+      <div class="pp-med-local"><h3>${escHtml(NOMBRE_LOCAL_VISTA[String(l.local).toUpperCase()] || l.local)}</h3>
+        <p class="pp-med-txt">El local no está abastecido para el turno del mediodía</p>
+        ${l.grupos.map(g => `<div class="pp-med-g"><strong>${escHtml(g.clasificacion)}</strong><span>${g.productos.map(escHtml).join(', ')}</span></div>`).join('')}
+      </div>`).join('')}</div>` : '';
+  const sectores = (d.sectores || []).map(s => sectorTurnoHtml(s, d)).join('');
+  cont.innerHTML = `
+    <div class="pp-cab">
+      <div><h2 class="pp-dia">${escHtml(planDiaTxt(d.fecha))}</h2>${etiqueta}</div>
+      <div class="pp-cab-der">${btnMed}<button type="button" class="btn secondary" id="ppRefrescar">Actualizar</button></div>
+    </div>
+    <p class="pp-act">Actualizado ${escHtml(d.hora || '')}</p>
+    ${ultimo}${sinPlan}${medHtml}
+    ${sectores || '<div class="empty">No hay nada pedido para este turno.</div>'}`;
+  const b = document.getElementById('ppBtnMed');
+  if(b) b.onclick = () => { const p = document.getElementById('ppMed'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); };
+  document.getElementById('ppRefrescar').onclick = () => cargarPlanTurno(false);
+  cont.querySelectorAll('details[data-sector]').forEach(det => {
+    det.addEventListener('toggle', () => { PLAN_SECTOR_ABIERTO[det.dataset.sector] = det.open; });
+  });
+}
+function textoEstadoCocinaTurno(e){
+  if(e.estado === 'listo') return 'Listo para usar' + (e.hora ? ' ' + e.hora : '');
+  if(e.estado === 'enfriando') return 'Enfriando' + (e.hora ? ' desde ' + e.hora : '');
+  if(e.estado === 'elaboracion') return 'En elaboración' + (e.hora ? ' desde ' + e.hora : '');
+  return 'Aún no comenzó';
+}
+function sectorTurnoHtml(s, d){
+  const items = [];
+  s.grupos.forEach(g => g.items.forEach(i => items.push(i)));
+  const nsh = items.filter(i => i.noSeHace && i.noSeHace.estado === 'No se hace');
+  let faltasHtml = '', hayFalta = false;
+  if(s.sector === 'Producción' && d.faltas){
+    const f = d.faltas;
+    const rell = (f.rellenos || []).filter(r => r.falta > 0.05);
+    const prep = f.preparados || [];
+    const disc = f.discos && !f.discos.franco && !f.discos.alcanza ? (f.discos.filas || []).filter(x => x.falta > 0) : [];
+    if(rell.length || prep.length){
+      hayFalta = true;
+      faltasHtml += `<details class="pp-falta"><summary><span><span class="pp-excl">!</span> Lo que falta de Cocina</span></summary><div class="pp-in">
+        <table class="prod"><thead><tr><th>Relleno o preparado</th><th class="num">Falta</th></tr></thead><tbody>
+        ${rell.map(r => `<tr><td>${escHtml(r.relleno)}</td><td class="num">${planNum(r.falta, 'kg')}</td></tr>`).join('')}
+        ${prep.map(p => `<tr><td>${escHtml(p.item)}</td><td class="num">${planNum(p.falta, p.unidad)}</td></tr>`).join('')}
+        </tbody></table></div></details>`;
+    }
+    if(disc.length){
+      hayFalta = true;
+      faltasHtml += `<div class="pp-aviso-discos"><span class="pp-excl">!</span> Los discos no alcanzan para el turno: ${disc.map(x => `${escHtml(x.tipo)} faltan ${planEnt(x.falta)} doc.`).join(' · ')}</div>`;
+    }
+  }
+  const excl = nsh.length || hayFalta ? '<span class="pp-excl">!</span> ' : '';
+  const abierto = PLAN_SECTOR_ABIERTO[s.sector] ? ' open' : '';
+  const grupos = s.grupos.map(g => `
+      <tr class="pp-grupo"><td colspan="3">${escHtml(g.grupo)}</td></tr>
+      ${g.items.map(i => {
+        const no = i.noSeHace && i.noSeHace.estado === 'No se hace' ? i.noSeHace : null;
+        // estado del relleno con el turno en ejecución (26/12/2026)
+        const ec = d.estado === 'en ejecucion' && i.estadoCocina && i.p ? `<small class="pp-ec">${escHtml(textoEstadoCocinaTurno(i.estadoCocina))}</small>` : '';
+        return `<tr class="${no ? 'pp-nosehace' : ''}"><td>${no ? '<span class="pp-excl">!</span> ' : ''}${escHtml(i.item)}${no ? `<small>No se hace: ${escHtml(no.motivo)}${no.detalle ? ' (' + escHtml(no.detalle) + ')' : ''} · ${escHtml(no.responsable)} ${escHtml(no.hora)}</small>` : ''}${no ? '' : ec}</td>
+          <td class="num">${planNum(i.p, i.unidad)}</td><td class="num">${planNum(i.h, i.unidad)}</td></tr>`;
+      }).join('')}`).join('');
+  return `<details class="pp-sector" data-sector="${escHtml(s.sector)}"${abierto}>
+    <summary><span>${excl}${escHtml(s.sector)}</span><small>${items.length ? items.length + (items.length === 1 ? ' ítem' : ' ítems') : 'nada pedido'}</small></summary>
+    <div class="pp-in">${faltasHtml}
+      ${items.length ? `<div class="pp-scroll"><table class="prod pp-tabla"><thead><tr><th></th><th class="num">Pedido</th><th class="num">Realizado</th></tr></thead><tbody>${grupos}</tbody></table></div>` : '<p class="pp-nota">Nada pedido para este turno.</p>'}
+    </div></details>`;
+}
+
+// ---------------- PRÓXIMO TURNO Y PRÓXIMOS 7 DÍAS ----------------
+async function cargarProyeccion(recalcular){
+  if(PLAN_7 && PLAN_7.cargando) return;
+  const hoy = hoyISO();
+  PLAN_7 = { dias: {}, orden: [], listo: false, error: null, cargando: true, hoy };
+  pintarProyeccion();
+  let estado = null, fecha = null;
+  try{
+    for(let i = 0; i < 20; i++){
+      let url = `${APPS_SCRIPT_URL}?action=proyeccionDia`;
+      if(fecha) url += `&fecha=${fecha}`;
+      if(estado) url += `&estado=${encodeURIComponent(JSON.stringify(estado))}`;
+      if(recalcular) url += `&nocache=1`;
+      const r = await fetch(url);
+      const d = await r.json();
+      if(d.error) throw new Error(d.error);
+      PLAN_7.dias[d.fecha] = d;
+      PLAN_7.orden.push(d.fecha);
+      if(!PLAN_7.calculado) PLAN_7.calculado = d.calculado;
+      estado = d.estado; fecha = d.siguiente;
+      pintarProyeccion();
+      if(planDiasFuturos().length >= 7 || !fecha) break;
+    }
+    PLAN_7.listo = true;
+  }catch(err){
+    PLAN_7.error = err.message;
+  }finally{
+    PLAN_7.cargando = false;
+    pintarProyeccion();
+  }
+}
+function planDiasFuturos(){
+  if(!PLAN_7) return [];
+  return PLAN_7.orden.filter(f => f > PLAN_7.hoy && !PLAN_7.dias[f].cerrada).slice(0, 7);
+}
+function pintarProyeccion(){
+  const cont = document.getElementById('ppVista');
+  if(!cont || PLAN_VISTA === 'turno') return;
+  cont.className = '';
+  const p = PLAN_7;
+  const fut = planDiasFuturos();
+  const pie = `<p class="pp-nota">Según lo proyectado: sujeto a ventas y stock de los locales.${p && p.calculado ? ` Calculado ${escHtml(p.calculado)}.` : ''}</p>
+    ${p && !p.cargando ? '<div class="actions"><button type="button" class="btn secondary" id="ppRecalcular">Recalcular</button></div>' : ''}`;
+  const cargando = p && p.cargando ? `<p class="loading pp-cargando">Calculando ${fut.length ? 'el ' + (fut.length + 1) + '° día' : ''}…</p>` : '';
+  const error = p && p.error ? `<div class="msg err" style="display:block;">No se pudo calcular: ${escHtml(p.error)}</div>` : '';
+  let cuerpo = '';
+  if(PLAN_VISTA === 'proximo'){
+    const f = fut[0];
+    cuerpo = f ? `<h2 class="pp-dia">${escHtml(planDiaTxt(f))}</h2>` + planDiaHtml(p.dias[f]) : '';
+  } else if(PLAN_DIA_ABIERTO && p && p.dias[PLAN_DIA_ABIERTO]){
+    cuerpo = `<button type="button" class="back" id="ppVolverSemana">‹ Próximos 7 días</button><h2 class="pp-dia">${escHtml(planDiaTxt(PLAN_DIA_ABIERTO))}</h2>` + planDiaHtml(p.dias[PLAN_DIA_ABIERTO]);
+  } else {
+    cuerpo = fut.length ? planSemanaHtml(fut) : '';
+  }
+  cont.innerHTML = error + cuerpo + cargando + pie;
+  const rb = document.getElementById('ppRecalcular');
+  if(rb) rb.onclick = () => { PLAN_DIA_ABIERTO = null; cargarProyeccion(true); };
+  const vb = document.getElementById('ppVolverSemana');
+  if(vb) vb.onclick = () => { PLAN_DIA_ABIERTO = null; pintarProyeccion(); window.scrollTo(0, 0); };
+  cont.querySelectorAll('[data-dia]').forEach(a => { a.onclick = () => { PLAN_DIA_ABIERTO = a.dataset.dia; pintarProyeccion(); window.scrollTo(0, 0); }; });
+  cont.querySelectorAll('tr.pp-tot button').forEach(b => {
+    b.onclick = () => {
+      const tr = b.closest('tr'), g = tr.dataset.g, abrir = !tr.classList.contains('abierto');
+      tr.classList.toggle('abierto', abrir); b.setAttribute('aria-expanded', String(abrir));
+      cont.querySelectorAll(`tr[data-p="${g}"]`).forEach(x => { x.hidden = !abrir; });
+    };
+  });
+}
+const PLAN_CATS = [['horno', 'Horno'], ['frito', 'Frito'], ['canasta', 'Canastas']];
+const PLAN_DISC = [['horno', 'Horno'], ['recorte', 'Horno con recorte'], ['frito', 'Frito']];
+function planDiaHtml(r){
+  const d = r.dato;
+  if(!d) return '<div class="empty">Sin datos.</div>';
+  const alertas = (d.alertas || []).length ? `<div class="pp-alertas">${d.alertas.map(a => `<div><span class="pp-excl">!</span> ${escHtml(a.texto)}</div>`).join('')}</div>` : '';
+  const c = d.cocina;
+  let cocina;
+  if(c.franco) cocina = '<div class="empty">Cocina tiene franco.</div>';
+  else {
+    cocina = c.items.length ? c.items.map(x => `<details class="pp-det"><summary><span>${escHtml(x.r)}<small>${escHtml(x.cubre || '')}</small></span><span class="pp-q">${planKg(x.kg)} kg</span></summary><div class="pp-in">
+      <table class="prod"><thead><tr><th>Sabor</th><th class="num">Unidades</th><th class="num">Kg</th></tr></thead><tbody>
+      ${x.sab.map(s => `<tr><td>${escHtml(s.s)}</td><td class="num">${planEnt(s.u)}</td><td class="num">${planKg(s.kg)}</td></tr>`).join('')}</tbody></table>
+      ${x.sob ? `<p class="pp-nota">Se descuentan ${planKg(x.sob)} kg de relleno que sobró en cámara.</p>` : ''}
+      ${x.cam ? `<p class="pp-nota">Ya hay ${planKg(x.cam)} kg en cámara: se cocina el resto.</p>` : ''}</div></details>`).join('') : '<p class="pp-nota">Sin rellenos para cocinar.</p>';
+    if((c.prep || []).length) cocina += `<details class="pp-det"><summary><span>Preparados</span></summary><div class="pp-in"><table class="prod"><tbody>
+      ${c.prep.map(p => `<tr><td>${escHtml(p.n)}</td><td class="num">${planNum(Math.round(p.q * 10) / 10, p.m)}</td></tr>`).join('')}</tbody></table></div></details>`;
+  }
+  const pr = d.prod;
+  const totU = PLAN_CATS.reduce((t, [k]) => t + pr[k].u, 0);
+  const tiles = PLAN_CATS.map(([k, n]) => `<div class="pp-tile"><b>${n}</b><div class="pp-big">${planDoc(pr[k].u)} doc</div><span>${planEnt(pr[k].u)} unidades</span></div>`).join('');
+  const detProd = PLAN_CATS.map(([k, n]) => pr[k].rows.length ? `<details class="pp-det"><summary><span>${n}<small>${pr[k].rows.length} ${pr[k].rows.length === 1 ? 'sabor' : 'sabores'}</small></span><span class="pp-q">${planDoc(pr[k].u)} doc · ${planEnt(pr[k].u)} u</span></summary><div class="pp-in">
+      <table class="prod"><thead><tr><th>Sabor</th><th class="num">Docenas</th><th class="num">Unidades</th></tr></thead><tbody>
+      ${pr[k].rows.map(x => `<tr><td>${escHtml(x.s)}<small>${escHtml(x.cubre || '')}</small></td><td class="num">${planDoc(x.u)}</td><td class="num">${planEnt(x.u)}</td></tr>`).join('')}
+      </tbody></table></div></details>` : '').join('');
+  const simples = (titulo, rows) => rows && rows.length ? `<details class="pp-det"><summary><span>${titulo}<small>${rows.length} ${rows.length === 1 ? 'producto' : 'productos'}</small></span></summary><div class="pp-in"><table class="prod"><tbody>
+      ${rows.map(x => `<tr><td>${escHtml(x.s)}</td><td class="num">${planNum(x.u, x.unidad)}</td></tr>`).join('')}</tbody></table></div></details>` : '';
+  const prodExtra = simples('Copetín y cajitas', pr.copetin && pr.copetin.rows) + simples('Toppings', pr.toppings && pr.toppings.rows);
+  const po = d.postres || {};
+  const postres = simples('Postres', po.postres) + simples('Cookies', po.cookies) || '<p class="pp-nota">Sin postres ni cookies para hacer.</p>';
+  const ds = d.discos;
+  let discos;
+  if(ds.franco) discos = '<div class="empty">Discos tiene franco.</div>';
+  else {
+    const fila = ([k, n]) => {
+      const x = ds[k];
+      const noFrito = k === 'frito' && !x.diaFrito;
+      return `<tr><td>${n}${noFrito ? '<small>hoy no es día de frito</small>' : ''}</td>
+        <td class="num"><strong>${x.doc ? planEnt(x.doc) : '—'}</strong></td><td class="num">${x.doc ? planEnt(x.doc * 12) : '—'}</td><td class="num">${x.past ? planEnt(x.past) : '—'}</td>
+        <td class="num">${planEnt(x.hoy)}</td><td class="num">${planEnt(x.manana)}</td></tr>`;
+    };
+    discos = `<div class="pp-scroll"><table class="prod pp-discos"><thead><tr><th>Disco</th><th class="num">Cortar (doc)</th><th class="num">Unidades</th><th class="num">Pastones</th>
+      <th class="num">Discos para la producción de empanadas de hoy (doc)</th><th class="num">Discos para la producción de empanadas de mañana (doc)</th></tr></thead>
+      <tbody>${PLAN_DISC.map(fila).join('')}</tbody></table></div>`;
+  }
+  return `${alertas}
+    <h3 class="pp-sec">Cocina <span>${c.franco ? 'franco' : planKg(c.kg) + ' kg de relleno'}</span></h3>${cocina}
+    <h3 class="pp-sec">Producción <span>${planDoc(totU)} doc · ${planEnt(totU)} u</span></h3><div class="pp-tiles">${tiles}</div>${detProd}${prodExtra}
+    <h3 class="pp-sec">Discos <span>${ds.franco ? 'franco' : ''}</span></h3>${discos}
+    <h3 class="pp-sec">Postres</h3>${postres}`;
+}
+function planSemanaHtml(fut){
+  const D = PLAN_7.dias;
+  const head = `<tr><th class="pp-name"></th>${fut.map(f => `<th><button type="button" class="pp-dia-btn" data-dia="${f}"><b>${(D[f].dato && D[f].dato.alertas && D[f].dato.alertas.length) ? '<span class="pp-excl">!</span> ' : ''}${escHtml(planDiaTxt(f).slice(0, 3))} ${f.slice(8, 10)}</b><span>ver día ›</span></button></th>`).join('')}</tr>`;
+  const grupo = t => `<tr class="pp-g"><td class="pp-name">${t}</td><td colspan="${fut.length}"></td></tr>`;
+  let id = 0;
+  const celda = (f, fn) => `<td class="num">${fn(D[f].dato)}</td>`;
+  const totSub = (titulo, fnTot, nombres, fnSub) => {
+    const g = 'pp' + (id++);
+    const boton = nombres.length ? `<button type="button" aria-expanded="false">${titulo}</button>` : titulo;
+    return `<tr class="pp-tot" data-g="${g}"><td class="pp-name">${boton}</td>${fut.map(f => celda(f, fnTot)).join('')}</tr>` +
+      nombres.map(n => `<tr class="pp-sub" data-p="${g}" hidden><td class="pp-name">${escHtml(n)}</td>${fut.map(f => celda(f, d => fnSub(d, n))).join('')}</tr>`).join('');
+  };
+  const union = fn => [...new Set(fut.flatMap(f => fn(D[f].dato)))];
+  const conU = (u, unidad) => unidad === 'kg' ? planKg(u) + ' kg' : planEnt(u);
+  let h = grupo('Cocina');
+  h += totSub('Rellenos (kg)', d => d.cocina.franco ? '<span class="pp-u">franco</span>' : planKg(d.cocina.kg), union(d => d.cocina.items.map(x => x.r)),
+    (d, n) => { const x = d.cocina.items.find(i => i.r === n); return x ? planKg(x.kg) : ''; });
+  h += grupo('Producción');
+  PLAN_CATS.forEach(([k, t]) => {
+    h += totSub(t + ' (doc)', d => `${planDoc(d.prod[k].u)}<span class="pp-u2">${planEnt(d.prod[k].u)} u</span>`, union(d => d.prod[k].rows.map(r => r.s)),
+      (d, n) => { const r = d.prod[k].rows.find(x => x.s === n); return r ? `${planDoc(r.u)}<span class="pp-u2">${planEnt(r.u)} u</span>` : ''; });
+  });
+  [['copetin', 'Copetín y cajitas'], ['toppings', 'Toppings']].forEach(([k, t]) => {
+    const nombres = union(d => (d.prod[k] ? d.prod[k].rows : []).map(r => r.s));
+    if(!nombres.length) return;
+    h += totSub(t, d => { const n = (d.prod[k] ? d.prod[k].rows : []).length; return n ? n + ' prod.' : ''; }, nombres,
+      (d, n) => { const r = (d.prod[k] ? d.prod[k].rows : []).find(x => x.s === n); return r ? conU(r.u, r.unidad) : ''; });
+  });
+  h += grupo('Discos');
+  PLAN_DISC.forEach(([k, t]) => {
+    h += `<tr class="pp-tot"><td class="pp-name">${t} (doc)</td>${fut.map(f => celda(f, d => d.discos.franco ? '<span class="pp-u">franco</span>' : d.discos[k].doc ? `${planEnt(d.discos[k].doc)}<span class="pp-u2">${planEnt(d.discos[k].doc * 12)} u</span>` : '—')).join('')}</tr>`;
+  });
+  const post = union(d => [...((d.postres || {}).postres || []), ...((d.postres || {}).cookies || [])].map(r => r.s));
+  if(post.length){
+    h += grupo('Postres');
+    h += totSub('Postres y cookies', d => { const n = [...((d.postres || {}).postres || []), ...((d.postres || {}).cookies || [])].length; return n ? n + ' prod.' : ''; }, post,
+      (d, n) => { const r = [...((d.postres || {}).postres || []), ...((d.postres || {}).cookies || [])].find(x => x.s === n); return r ? conU(r.u, r.unidad) : ''; });
+  }
+  return `<div class="pp-scroll pp-grilla"><table class="pp-g7"><thead>${head}</thead><tbody>${h}</tbody></table></div>
+    <p class="pp-nota">Tocá un sector para ver cada sabor o relleno, o un día para ver su detalle.</p>`;
+}
+
+// ---------------- NO SE HACE (en Registrar producción) ----------------
+const SECTOR_NSH = { produccion: 'Producción', cocina: 'Cocina', discos: 'Discos', postres: 'Postres' };
+let NSH_DATOS = null; // { fecha, plan }
+async function pintarNoSeHaceRegistro(forzar){
+  const box = document.getElementById('noSeHaceRegistro');
+  if(!box) return;
+  const fechaInp = document.getElementById('fechaRegistro');
+  const fecha = fechaInp ? fechaInp.value : hoyISO();
+  const sector = SECTOR_NSH[SECTOR_REGISTRO_ACTIVO];
+  if(!sector){ box.innerHTML = ''; return; }
+  if(forzar || !NSH_DATOS || NSH_DATOS.fecha !== fecha){
+    box.innerHTML = '';
+    try{
+      const [r, empleados] = await Promise.all([fetch(`${APPS_SCRIPT_URL}?action=planTurno&ligero=1&fecha=${fecha}`).then(x => x.json()), obtenerEmpleados()]);
+      if(r.error) throw new Error(r.error);
+      NSH_DATOS = { fecha, plan: r, empleados };
+    }catch(err){
+      box.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar «No se hace»: ${escHtml(err.message)}</div>`;
+      return;
+    }
+  }
+  if(SECTOR_NSH[SECTOR_REGISTRO_ACTIVO] !== sector || (document.getElementById('fechaRegistro') || {}).value !== NSH_DATOS.fecha) return; // cambió mientras cargaba
+  const sec = (NSH_DATOS.plan.sectores || []).find(s => s.sector === sector);
+  const items = [];
+  if(sec) sec.grupos.forEach(g => g.items.forEach(i => { if(i.p) items.push(i); }));
+  const marcados = items.filter(i => i.noSeHace && i.noSeHace.estado === 'No se hace');
+  const libres = items.filter(i => !(i.noSeHace && i.noSeHace.estado === 'No se hace'));
+  const abierto = box.dataset.abierto === '1' ? ' open' : '';
+  const emp = NSH_DATOS.empleados || [];
+  box.innerHTML = `<details class="pp-nsh"${abierto}><summary><span>${marcados.length ? '<span class="pp-excl">!</span> ' : ''}No se hace${marcados.length ? ` (${marcados.length})` : ''}</span></summary>
+    <div class="pp-in">
+      ${marcados.length ? `<table class="prod"><tbody>${marcados.map(i => `<tr><td><strong>${escHtml(i.item)}</strong><small>${escHtml(i.noSeHace.motivo)}${i.noSeHace.detalle ? ' (' + escHtml(i.noSeHace.detalle) + ')' : ''} · ${escHtml(i.noSeHace.responsable)} ${escHtml(i.noSeHace.hora)}</small></td>
+        <td class="num"><button type="button" class="btn secondary pp-reabrir" data-item="${escHtml(i.item)}">Reabrir</button></td></tr>`).join('')}</tbody></table>` : ''}
+      ${libres.length ? `<div class="pp-nsh-form">
+        <div class="field-row"><label>Ítem</label><select id="nshItem"><option value="">Elegí…</option>${libres.map(i => `<option value="${escHtml(i.item)}">${escHtml(i.item)}</option>`).join('')}</select></div>
+        <div class="field-row"><label>Motivo</label><select id="nshMotivo"><option value="">Elegí…</option>${(NSH_DATOS.plan.motivos || []).map(m => `<option>${escHtml(m)}</option>`).join('')}</select></div>
+        <div class="field-row" id="nshDetalleFila" hidden><label>¿Cuál?</label><input type="text" id="nshDetalle" maxlength="120"></div>
+        <div class="field-row"><label>Quién</label><select id="nshQuien">${opcionesEmpleados(emp)}</select></div>
+        <button type="button" class="btn" id="nshGuardar">Marcar que no se hace</button>
+      </div>` : (items.length ? '' : '<p class="pp-nota">No hay nada pedido para este sector.</p>')}
+      ${marcados.length ? `<div class="field-row pp-nsh-quien"><label>Quién reabre</label><select id="nshQuienReabre">${opcionesEmpleados(emp)}</select></div>` : ''}
+    </div></details>`;
+  const det = box.querySelector('details');
+  det.addEventListener('toggle', () => { box.dataset.abierto = det.open ? '1' : '0'; });
+  const mot = document.getElementById('nshMotivo');
+  if(mot) mot.onchange = () => { document.getElementById('nshDetalleFila').hidden = mot.value !== 'Otro'; };
+  const g = document.getElementById('nshGuardar');
+  if(g) g.onclick = async () => {
+    const item = document.getElementById('nshItem').value, motivo = mot.value;
+    const detalle = (document.getElementById('nshDetalle') || {}).value || '';
+    const responsable = document.getElementById('nshQuien').value;
+    if(!item){ avisar('Elegí el ítem.', 'err'); return; }
+    if(!motivo){ avisar('Elegí el motivo.', 'err'); return; }
+    if(motivo === 'Otro' && !detalle.trim()){ avisar('Con «Otro», escribí el motivo.', 'err'); return; }
+    if(!responsable){ avisar('Elegí quién lo registra.', 'err'); return; }
+    g.disabled = true;
+    try{
+      await postJSON({ action: 'guardarNoSeHace', fecha: NSH_DATOS.fecha, sector, item, motivo, detalle, responsable });
+      avisar(`${item}: marcado que no se hace`);
+      pintarNoSeHaceRegistro(true);
+    }catch(err){ avisar(err.message, 'err'); g.disabled = false; }
+  };
+  box.querySelectorAll('.pp-reabrir').forEach(b => {
+    b.onclick = async () => {
+      const responsable = (document.getElementById('nshQuienReabre') || {}).value;
+      if(!responsable){ avisar('Elegí quién lo reabre.', 'err'); return; }
+      b.disabled = true;
+      try{
+        await postJSON({ action: 'reabrirNoSeHace', fecha: NSH_DATOS.fecha, sector, item: b.dataset.item, responsable });
+        avisar(`${b.dataset.item}: reabierto`);
+        pintarNoSeHaceRegistro(true);
+      }catch(err){ avisar(err.message, 'err'); b.disabled = false; }
+    };
+  });
+}
+
+// ---------------- INFORMES: EN CONSTRUCCIÓN ----------------
+// 26/12/2026 (Carolina): la solapa Informes solo la ve ella; el resto ve el cartel
+const DISPOSITIVOS_INFORMES = ['PC Carolina', 'Celular Carolina'];
+function veInformes(){ return DISPOSITIVOS_INFORMES.indexOf(String(DISPOSITIVO.nombre || '').trim()) !== -1; }
+
 function renderHome(){
   precalentar();
   const tipo = tipoDispositivo();
@@ -1453,6 +1946,7 @@ function renderHome(){
       <div class="home-sub"><span class="num-paso">1</span>Producción del día</div>
       <div class="home-grid">
         ${tarjetaHome('fabrica', 'Ver qué producir hoy', 'Cocina, Producción, Postres y Discos: calculado con el stock cargado y la venta proyectada.', false, { principal: tipo === 'fabrica' })}
+        ${tarjetaHome('planProduccion', 'Plan de producción', 'Turno del día, próximo turno y próximos 7 días.', true)}
       </div>
       <div class="home-sub"><span class="num-paso">2</span>Registros</div>
       <div class="home-grid">
@@ -1525,6 +2019,7 @@ function renderHome(){
       <div class="home-sub"><span class="num-paso">1</span>Orden de producción</div>
       <div class="home-grid">
         ${tarjetaHome('fabrica', 'Ver qué producir hoy', 'Cocina, Producción, Postres y Discos: calculado con el stock cargado y la venta proyectada.')}
+        ${tarjetaHome('planProduccion', 'Plan de producción', 'Turno del día, próximo turno y próximos 7 días.', true)}
       </div>
       <div class="home-sub"><span class="num-paso">2</span>Registro</div>
       <div class="home-grid">
@@ -1557,7 +2052,7 @@ function renderHome(){
         ${tarjetaCodigo('stockActual', 'Stock actual', 'Todo lo que hay hoy en fábrica, en el freezer y en cada local. Solo para mirar.')}
       </div>
     </div>`;
-    const pInformes = `
+    const pInformes = !veInformes() ? `<div class="pp-construccion">🚧 En construcción</div>` : `
     <div class="home-grid compacta">
       ${tarjetaHome('informePedido', 'Pedido vs hecho', 'Día por día: lo que pidió la app y lo que hicieron Cocina, Producción y Discos.')}
       ${tarjetaHome('informeEnviosRecepcion', 'Envíos y recepción', 'Pidió, envió y recibió cada local, con quién preparó, repartió y recibió.')}
@@ -3778,29 +4273,119 @@ function htmlUrgentesCocina(u){
     ${p2.length ? `<div class="urg-paso"><div class="urg-num">${p1.length ? 2 : 1}</div><h4>Después — rellenos que no se enfrían (se arman enseguida)</h4></div>${tabla(p2)}` : ''}
     <div class="urg-resto"><strong>Después</strong>, el resto del día con la planificación habitual (abajo).</div></div>`;
 }
+// ORDEN DE PRIORIDAD PARA REPARTO (24/12/2026, Carolina): reemplaza a "Para
+// el envío de hoy" en Producción. Arriba los pedidos especiales del día (hora,
+// local, si hay stock armado o cuánto falta). Después cada sabor que falta
+// para el reparto con un estado: Armar ya (relleno en cámara o rollos), Salió
+// de Cocina HH:MM (Cocina tocó Terminó o envió el final) o Esperando a Cocina.
+// Dentro de cada estado, primero lo que más falta. La pantalla mira cada 2
+// minutos solo lo que marcó Cocina (estadoCocinaHoy) y reordena.
+const PRI_NUEVO_MIN = 20; // minutos que queda marcado "nuevo" lo que salió de Cocina
+function normPri(t){ return String(t == null ? '' : t).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+function minutosDesde(hhmm){
+  const m = String(hhmm || '').match(/^(\d{2}):(\d{2})/);
+  if(!m) return null;
+  const d = new Date(); return d.getHours() * 60 + d.getMinutes() - (Number(m[1]) * 60 + Number(m[2]));
+}
+function estadoPri(p, u){
+  const esRollos = normPri(p.relleno) === normPri('Jamón y Queso');
+  // 26/12/2026 (Carolina): el relleno que ya estaba en cámara sale como Listo para usar
+  if(p.paso === 1 && !esRollos && p.relleno && p.detalle) return { rango: 0, html: '<span class="pri-e ya">Listo para usar</span> <span class="gris-txt" style="font-size:12px;">en cámara</span>' };
+  if(p.paso === 1 || esRollos || !p.relleno || !p.detalle) return { rango: 0, html: '<span class="pri-e ya">Armar ya</span>' + (esRollos && p.paso === 2 ? ' <span class="gris-txt" style="font-size:12px;">hay que hacer los rollos</span>' : '') };
+  const c = ((u && u.cocinaEstado) || {})[normPri(p.relleno)];
+  // ESTADO DEL RELLENO (26/12/2026): Cocina aún no comenzó / En elaboración / Enfriando / Listo para usar
+  if(c && c.estado !== undefined){
+    const hh = c.estadoHora ? ' ' + escHtml(c.estadoHora) : '';
+    if(c.estado === 'listo'){
+      const min = c.estadoHora && sonHoy(u) ? minutosDesde(c.estadoHora) : null;
+      return { rango: 1, nuevo: min !== null && min >= 0 && min <= PRI_NUEVO_MIN, html: `<span class="pri-e ya">Listo para usar${hh}</span>` };
+    }
+    if(c.estado === 'enfriando') return { rango: 2, html: `<span class="pri-e salio">Enfriando${c.estadoHora ? ' desde ' + escHtml(c.estadoHora) : ''}</span>` };
+    if(c.estado === 'elaboracion') return { rango: 3, html: `<span class="pri-e elab">En elaboración${c.estadoHora ? ' desde ' + escHtml(c.estadoHora) : ''}</span>` };
+    return { rango: 4, html: '<span class="pri-e espera">Cocina aún no comenzó</span>' };
+  }
+  if(c && (c.fin || c.finalizada)){
+    const enfria = p.paso === 3;
+    const min = c.fin && sonHoy(u) ? minutosDesde(c.fin) : null;
+    return { rango: 1, nuevo: min !== null && min >= 0 && min <= PRI_NUEVO_MIN,
+      html: `<span class="pri-e salio">Salió de Cocina${c.fin ? ' ' + escHtml(c.fin) : ''}${enfria ? ' · enfriando' : ''}</span>` };
+  }
+  if(!c) return { rango: 4, html: '<span class="pri-e espera">Cocina aún no comenzó</span>' };
+  return { rango: 2, html: `<span class="pri-e espera">Esperando a Cocina${c && c.inicio ? ' · empezó ' + escHtml(c.inicio) : ''}</span>` };
+}
+function sonHoy(u){ return u && u.fecha === hoyISO(); }
+function htmlEspecialesPri(u){
+  const l = u.especialesHoy || [];
+  if(!l.length) return '';
+  // un renglón por hora y local; los pedidos iguales del mismo sabor se suman
+  const grupos = [];
+  l.forEach(e => {
+    let g = grupos.find(x => x.hora === e.horaEntrega && x.local === e.local);
+    if(!g){ g = { hora: e.horaEntrega, local: e.local, items: [] }; grupos.push(g); }
+    let it = g.items.find(x => x.sabor === e.sabor);
+    if(!it){ it = { sabor: e.sabor, cantidad: 0, falta: 0 }; g.items.push(it); }
+    it.cantidad += Number(e.cantidad) || 0; it.falta += Number(e.falta) || 0;
+  });
+  return `<div class="pri-esp"><h4>★ Pedidos especiales</h4>${grupos.map(g => `<div><strong>${g.hora ? escHtml(g.hora) + ' · ' : ''}${escHtml(NOMBRE_LOCAL_VISTA[g.local] || g.local)}:</strong> ${g.items.map(it => `${escHtml(it.sabor)} ${ent(it.cantidad)} ${it.falta > 0 ? `<span class="falta">(faltan ${ent(it.falta)})</span>` : '<span class="ok">(hay stock)</span>'}`).join(' · ')}</div>`).join('')}</div>`;
+}
+// 24/12/2026 (Carolina): los sabores con menos de una bandeja ya no quedan
+// ocultos: van al final del orden de prioridad, después de lo urgente.
+function filasOcultasPri(u, desde){
+  const l = u.ocultas || [];
+  if(!l.length) return '';
+  const bj = u.bandejas || {};
+  return `<tr><td colspan="5" class="gris-txt" style="font-size:12px;padding-top:8px;">${conAyuda('Al final: falta menos de una bandeja', `Falta menos de una bandeja (${bj.comun || 50} comunes / ${bj.canasta || 60} canastas) sumando los 3 locales y ningún local queda en 0 de ese sabor.`)}</td></tr>` +
+    l.slice().sort((a, b) => (Number(b.faltan) || 0) - (Number(a.faltan) || 0)).map((x, i) => `
+    <tr><td class="num">${desde + i + 1}</td><td>${escHtml(x.sabor)}</td><td class="num">${ent(x.faltan)}</td><td class="pri-loc"></td><td></td></tr>`).join('');
+}
 function htmlUrgentesProduccion(u){
   const filas = u.produccion || [];
-  const titulo = `<h3>Para el envío de hoy — ${String(u.dia || '').toLowerCase()} ${fmtFecha(u.fecha).slice(0, 5)}</h3>`;
+  const titulo = `<h3>ORDEN DE PRIORIDAD PARA REPARTO — ${String(u.dia || '').toLowerCase()} ${fmtFecha(u.fecha).slice(0, 5)}</h3>`;
   const franco = u.francoProduccion ? `<div class="urg-nota" style="color:var(--alert);font-weight:600;">Hoy es franco de Producción.</div>` : '';
-  if(!filas.length) return `<div class="urg-card">${titulo}${htmlPorVencer(u, 'produccion')}${htmlEstadoCargasUrgentes(u)}${franco}<div class="urg-nota">No hay empanadas urgentes: lo armado en fábrica alcanza para lo que piden hoy los locales (o falta menos de una bandeja). Seguí con la planificación habitual.</div>${htmlUrgOcultas(u)}</div>`;
-  const vistos = new Set(); // el detalle (bandejas, sin stock, pedido especial) una sola vez por sabor
-  const primera = p => { if(vistos.has(p.sabor)) return false; vistos.add(p.sabor); return true; };
-  // 28/11/2026 (Carolina): el orden lo da el relleno, no la urgencia. Una
-  // sola lista por pasos; lo que no estaba en el plan va en su paso con la
-  // marca "fuera del plan del día" al lado del sabor (sin título aparte ni color).
-  const tabla = (lista) => `<table class="urg"><thead><tr><th>Sabor</th><th style="text-align:center;">Armar</th><th>Relleno</th><th></th></tr></thead><tbody>${lista.map(p => (p._det = primera(p), p)).map(p => `
-    <tr>
-      <td><strong>${p.sabor}</strong>${p.plan ? '' : ' <span class="marca-fuera">fuera del plan del día</span>'}${p._det ? htmlUrgEspecial(p.especiales) + htmlUrgCero(p) : ''}</td>
-      <td class="num">${p.plan ? htmlTotalParaHoy(p.totalDia, p.unidades, false) : ent(p.unidades)}${p._det ? htmlUrgBandejas(p) : ''}</td>
-      <td style="font-size:12.5px;">${p.detalle || p.relleno || ''}</td>
-      <td>${p.armadasHoy > 0 ? `<span class="urg-hecho">✓ ${ent(p.armadasHoy)} armadas hoy</span>` : ''}</td>
-    </tr>`).join('')}</tbody></table>`;
-  const titulos = { 1: 'Relleno en cámara — se arma primero', 2: 'Rellenos fríos — a medida que Cocina los saca', 3: 'Cuando Cocina lo tenga frío' };
-  const pasos = [1, 2, 3].map(k => { const l = filas.filter(p => p.paso === k).sort((x, y) => (y.plan ? 1 : 0) - (x.plan ? 1 : 0)); if(!l.length) return ''; return `<div class="urg-paso"><div class="urg-num">${k}</div><h4>${titulos[k]}</h4></div>${tabla(l)}`; }).join('');
-  return `<div class="urg-card">${titulo}${htmlPorVencer(u, 'produccion')}${htmlEstadoCargasUrgentes(u)}${franco}
-    <div class="urg-nota">${conAyuda('Empanadas que tienen que estar armadas antes del reparto (lo justo que piden los locales).', '"Total del día" es lo que armás hoy de ese sabor; "Para hoy" es la parte que tiene que estar antes del reparto (ya está dentro del total, no se suma). "Fuera del plan del día": hoy no se arma en la planificación; ya aparece solo en Registrar producción. Aparece si falta una bandeja o más (50 comunes / 60 canastas, sumando los 3 locales) o si un local queda en 0; la cantidad es siempre lo justo que piden los locales.')}</div>
-    ${pasos}
-    <div class="urg-resto"><strong>Después</strong>, el resto de la tanda con la planificación habitual (abajo). Lo del plan ya está incluido ahí: no se arma dos veces.</div>${htmlUrgOcultas(u)}</div>`;
+  const esp = htmlEspecialesPri(u);
+  if(!filas.length) return `<div class="urg-card">${titulo}${htmlPorVencer(u, 'produccion')}${htmlEstadoCargasUrgentes(u)}${franco}${esp}<div class="urg-nota">No hay empanadas urgentes: lo armado en fábrica alcanza para lo que piden hoy los locales (o falta menos de una bandeja). Seguí con la planificación habitual.</div>${(u.ocultas || []).length ? `<table class="urg"><thead><tr><th style="text-align:center;">#</th><th>Sabor</th><th style="text-align:center;">Armar</th><th>Centro / Patagonia / Zelarrayán</th><th>Estado</th></tr></thead><tbody>${filasOcultasPri(u, 0)}</tbody></table>` : ''}</div>`;
+  const faltaSabor = {};
+  filas.forEach(p => { faltaSabor[p.sabor] = Math.max(faltaSabor[p.sabor] || 0, Number(p.faltanReal) || 0); });
+  const lista = filas.map(p => Object.assign({}, p, { _e: estadoPri(p, u) }))
+    .sort((a, b) => a._e.rango - b._e.rango || (faltaSabor[b.sabor] || 0) - (faltaSabor[a.sabor] || 0) || b.unidades - a.unidades || String(a.sabor).localeCompare(String(b.sabor)));
+  const vistos = new Set();
+  const locales = p => { if(vistos.has(p.sabor)) return ''; vistos.add(p.sabor); const pl = p.porLocal || {}; return `${ent(pl.Centro)} / ${ent(pl.Patagonia)} / ${ent(pl.Zelarrayan)}`; };
+  const filasHtml = lista.map((p, i) => `
+    <tr${p._e.nuevo ? ' class="pri-nuevo"' : ''}>
+      <td class="num">${i + 1}</td>
+      <td><strong>${escHtml(p.sabor)}</strong>${p.plan ? '' : ' <span class="marca-fuera">fuera del plan del día</span>'}${htmlUrgCero(p)}</td>
+      <td class="num">${ent(p.unidades)}</td>
+      <td class="pri-loc">${locales(p)}</td>
+      <td>${p._e.html}${p._e.nuevo ? '<span class="pri-nuevo-b">NUEVO</span>' : ''}${p.armadasHoy > 0 ? ` <span class="urg-hecho">✓ ${ent(p.armadasHoy)} armadas hoy</span>` : ''}</td>
+    </tr>`).join('');
+  return `<div class="urg-card">${titulo}${htmlPorVencer(u, 'produccion')}${htmlEstadoCargasUrgentes(u)}${franco}${esp}
+    <table class="urg"><thead><tr><th style="text-align:center;">#</th><th>Sabor</th><th style="text-align:center;">Armar</th><th>Centro / Patagonia / Zelarrayán</th><th>Estado</th></tr></thead><tbody>${filasHtml}${filasOcultasPri(u, lista.length)}</tbody></table>
+    <div class="urg-resto"><strong>Después</strong>, el resto de la tanda con la planificación habitual (abajo). Lo del plan ya está incluido ahí: no se arma dos veces.</div></div>`;
+}
+// cada 2 minutos: solo lo que marcó Cocina; se vuelve a dibujar este cuadro
+// (no tiene casillas para cargar, así que no pisa nada de la pantalla)
+let PRI_RELOJ = null, PRI_U = null;
+async function refrescarEstadoCocinaPri(){
+  const c = document.getElementById('urgentesProduccion');
+  if(!c){ if(PRI_RELOJ){ clearInterval(PRI_RELOJ); PRI_RELOJ = null; } PRI_U = null; return; }
+  if(document.hidden || !PRI_U || !sonHoy(PRI_U)) return;
+  try{
+    const u = PRI_U;
+    const r = await fetch(`${APPS_SCRIPT_URL}?action=estadoCocinaHoy&fecha=${encodeURIComponent(u.fecha)}`).then(x => x.json());
+    if(!r || r.error || !r.recetas || PRI_U !== u) return;
+    u.cocinaEstado = r.recetas;
+    const c2 = document.getElementById('urgentesProduccion');
+    if(!c2) return;
+    const abierto = !!(c2.querySelector('details.urg-ocultas') || {}).open;
+    c2.innerHTML = htmlUrgentesProduccion(u);
+    if(abierto){ const d = c2.querySelector('details.urg-ocultas'); if(d) d.open = true; }
+  }catch(e){}
+}
+function iniciarRelojPrioridad(u){
+  PRI_U = u;
+  refrescarEstadoCocinaPri(); // 26/12/2026: el estado del relleno se ve enseguida, sin esperar 2 minutos
+  if(PRI_RELOJ) return;
+  PRI_RELOJ = setInterval(refrescarEstadoCocinaPri, 120000);
 }
 async function pintarUrgentes(sector, fecha){
   const id = sector === 'cocina' ? 'urgentesCocina' : 'urgentesProduccion';
@@ -3812,7 +4397,7 @@ async function pintarUrgentes(sector, fecha){
     const c = document.getElementById(id);
     if(!c) return;
     if(sector === 'cocina'){ c.innerHTML = htmlInfoUrgCocina(u); pintarTablaRellenosCocina(u.cocina || []); }
-    else c.innerHTML = htmlUrgentesProduccion(u);
+    else { c.innerHTML = htmlUrgentesProduccion(u); iniciarRelojPrioridad(u); }
   }catch(err){
     const c = document.getElementById(id);
     if(c) c.innerHTML = `<p style="color:var(--ink-soft);font-size:12px;">No se pudo calcular lo urgente: ${err.message}</p>`;
@@ -4317,7 +4902,7 @@ function pintarCocina(data){
     </div>` : ''}
     <p style="color:var(--ink-soft);font-size:13px;"><span id="totalKilosCocina"></span> kg de relleno en total</p>
     <table class="prod tabla-rellenos-coc">
-      <thead><tr><th>Relleno</th><th>Para</th><th>Días que cubre</th><th class="num">${conAyuda('Sobrante en cámara (descontado)', 'El relleno que quedó del último armado. Se compara el peso final que anotó Producción con lo que contó Cocina en su última carga de stock (si el relleno no figura en el conteo, es 0) y se descuenta el menor. Si no coinciden, se muestra la diferencia para revisar. Si Producción no cargó el peso final, no se descuenta nada.')}</th><th class="num">Kg de relleno</th><th class="num">Ollas</th></tr></thead>
+      <thead><tr><th>Relleno</th><th>Para</th><th>Días que cubre</th><th class="num">${conAyuda('Sobrante en cámara (descontado)', 'El relleno que quedó del último armado. Se compara el peso final que anotó Producción con lo que contó Cocina en su última carga de stock (si el relleno no figura en el conteo, es 0) y se descuenta el menor. Si no coinciden, se muestra la diferencia para revisar. Si Producción no cargó el peso final, no se descuenta nada. No incluye rellenos vencidos.')}</th><th class="num">Kg de relleno</th><th class="num">Ollas</th></tr></thead>
       <tbody id="tbodyRellenosCocina"></tbody>
     </table>
     <div id="gramajeOllasRellenos"></div>`;
@@ -4409,9 +4994,10 @@ function celdaSobrante(sob){
   if(!sob) return '<span class="gris-txt">—</span>';
   const det = `Cocina contó: ${sob.kgCocina == null ? 'sin conteo' : dec(sob.kgCocina) + ' kg'}${sob.fechaConteoCocina ? ' (stock del ' + fmtFecha(sob.fechaConteoCocina).slice(0, 5) + ')' : ''} · Producción anotó: ${sob.kgProduccion == null ? 'sin registro' : (sob.sinDato ? 'falta peso final' : dec(sob.kgProduccion) + ' kg')}${sob.fecha ? ' (armado del ' + fmtFecha(sob.fecha).slice(0, 5) + ')' : ''}`;
   let txt;
-  if(sob.vencido) txt = `<span class="gris-txt" title="${det}">vencido</span>`;
+  // 24/12/2026 (Carolina): sin la palabra "vencido" (confundía cuando el relleno de cámara se arma hoy): no se descuenta nada = 0
+  if(sob.vencido) txt = ''; // 24/12/2026 (Carolina): en 0 no se muestra nada
   else if(sob.sinDato && sob.kgProduccion != null) txt = `<span class="mal-txt" title="${det}">falta peso final</span>`;
-  else if(!sob.kgDescontado) txt = `<span class="gris-txt" title="${det}">0</span>`;
+  else if(!sob.kgDescontado) txt = '';
   else txt = `<span class="ok-txt" title="${det}">−${dec(sob.kgDescontado)} kg</span>`;
   if(sob.sinConteoCocina) txt += `<div class="aviso-dif" title="${det}">Cocina no cargó stock</div>`;
   if(sob.diferencia != null) txt += `<div class="aviso-dif" title="${det}">Producción anotó ${dec(sob.kgProduccion)} kg el ${fmtFecha(sob.fecha).slice(0, 5)} (dif. ${sob.diferencia > 0 ? '+' : ''}${dec(sob.diferencia)} kg)</div>`;
@@ -4516,7 +5102,7 @@ async function cargarPreparadosCocina(fecha){
     // Pollo Grille de mañana.
     // 28/11/2026 (Carolina: "el marinado ¿no sería un preparado?"): lo que se
     // hace hoy para mañana va en la misma tabla, con la marca "para mañana"
-    const filasManana = paraManana.map(d => `<tr><td><strong>${d.preparado}</strong> <span class="marca-manana">para mañana · ${d.para}</span></td><td class="num"><strong>${cantIng(d.cantidad)} ${d.unidad}</strong></td><td class="num">—</td></tr>` + filasDesglose(d)).join('');
+    const filasManana = paraManana.map(d => `<tr><td><strong>${d.preparado}</strong> ${d.urgente ? `<span class="mal-txt">⚠ URGENTE PARA HOY · ${d.para}</span>` : `<span class="marca-manana">para mañana · ${d.para}</span>`}</td><td class="num"><strong>${cantIng(d.cantidad)} ${d.unidad}</strong></td><td class="num">—</td></tr>` + filasDesglose(d)).join('');
     const htmlManana = '';
     cont.innerHTML = `
       <h3 style="font-size:15px;margin:0 0 8px;">Preparados</h3>
@@ -4697,6 +5283,7 @@ async function renderRegistroProduccion(){
       <button class="tab-btn" data-sector="discos">Discos</button>
       <button class="btn secondary" id="btnImprimirRegistro" style="margin-left:auto;" onclick="window.print()">🖶 Imprimir</button>
     </div>
+    <div id="noSeHaceRegistro" class="no-print"></div>
     <div id="contenidoRegistro" class="loading">Cargando…</div>
     <div class="msg" id="msgRegistro"></div>
   `;
@@ -4749,6 +5336,7 @@ async function cargarRegistroProduccion(){
 
 function pintarSectorRegistro(sector){
   SECTOR_REGISTRO_ACTIVO = sector;
+  try{ pintarNoSeHaceRegistro(false); }catch(e){ console.log('no se hace: ' + e); } // 26/12/2026
   const cont = document.getElementById('contenidoRegistro');
   cont.className = '';
   if(sector === 'produccion'){
@@ -5049,7 +5637,7 @@ async function pintarRegistroCocinaSector(){
     const pie = document.createElement('div');
     pie.className = 'pie-receta';
     pie.innerHTML = `
-      <label style="display:inline-block;margin:0 8px 0 0;font-size:13px;color:var(--ink);font-weight:600;">Total elaborado hoy (${unidadTxt})</label>
+      <label style="display:inline-block;margin:0 8px 0 0;font-size:13px;color:var(--ink);font-weight:600;">Total elaborado hoy ${op.unidadElegible ? `<select class="inp-unidad-total" ${finalizada ? 'disabled' : ''}><option value="un.">en dips (empotada)</option><option value="kg" ${totalGuardado && /kg/i.test(String(totalGuardado.unidad || '')) ? 'selected' : ''}>en kg (sin empotar)</option></select>` : `(${unidadTxt})`}</label>
       <input type="number" min="0" step="0.01" class="inp-total-receta" style="width:110px;" value="${totalGuardado ? totalGuardado.cantidad : ''}" ${finalizada ? 'disabled' : ''}>
       <label style="display:inline-block;margin:0 0 0 10px;font-size:13px;color:var(--ink);font-weight:600;">Hecha por</label>
       <select class="inp-responsable-receta" style="min-width:150px;" ${finalizada ? 'disabled' : ''}>${opcionesEmpleadosSeleccion(empleadosCocina, totalGuardado ? (totalGuardado.responsable || '') : '')}</select>
@@ -5057,6 +5645,7 @@ async function pintarRegistroCocinaSector(){
         <label style="display:inline-block;margin:0;font-size:13px;color:var(--ink);font-weight:600;">Hora inicio</label>${celdaHora('inp-coc-hini', horaGuardada.horaInicio, 'Empezó', finalizada ? 'disabled' : '')}
         <label style="display:inline-block;margin:0 0 0 6px;font-size:13px;color:var(--ink);font-weight:600;">Hora fin</label>${celdaHora('inp-coc-hfin', horaGuardada.horaFin, 'Terminó', finalizada ? 'disabled' : '')}
       </span>
+      <span class="est-coc no-print" data-receta="${escHtml(nombreReceta)}"></span>
       <span class="celda-estado"></span>
       ${finalizada ? '' : `
         <span class="botones-receta no-print">
@@ -5065,6 +5654,7 @@ async function pintarRegistroCocinaSector(){
         </span>`}`;
     if(totalGuardado || horaGuardada.horaInicio || horaGuardada.horaFin){ pie.dataset.guardado = '1'; ponerSello(pie, null); }
     bloque.appendChild(pie);
+    try{ prepararEstadoCocina(pie, bloque, fecha); }catch(e){ console.log('estado cocina: ' + e); } // 26/12/2026
     if(!finalizada){
       pie.querySelector('.btn-prov-receta').onclick = () => guardarReceta(bloque, unidadTxt, fecha, false);
       pie.querySelector('.btn-enviar-receta').onclick = () => guardarReceta(bloque, unidadTxt, fecha, true);
@@ -5092,7 +5682,7 @@ async function pintarRegistroCocinaSector(){
   });
   // PARA MAÑANA (16/11/2026): Pollo Marinado, se hace hoy para el grillé de mañana
   (ollasData.paraManana || []).forEach(o => {
-    if(bloqueRegistroReceta(o.nombre, o.kilos, 'KG', ` — PARA MAÑANA (${String(o.paraDia || '').toLowerCase()}): ${usanTxt(o)}`, '', destPrep)) algunBloque = true;
+    if(bloqueRegistroReceta(o.nombre, o.kilos, 'KG', o.urgente ? ` — ⚠ URGENTE PARA HOY: ${usanTxt(o)}` : ` — PARA MAÑANA (${String(o.paraDia || '').toLowerCase()}): ${usanTxt(o)}`, '', destPrep)) algunBloque = true;
   });
 
   // RELLENOS en 2 bloques (28/11/2026, Carolina): "en el registro de cocina
@@ -5179,7 +5769,7 @@ async function pintarRegistroCocinaSector(){
     (rubro === 'Dips' ? destPrep : cont).appendChild(hRubro);
     items.forEach(f => {
       const subE = f.especial > 0 ? ` — día ${ent(f.aHacerDia)} | ★ pedido especial ${lineaPedidosEsp(f.especialDetalle, ent).replace(/<[^>]+>/g, '')}` : '';
-      if(bloqueRegistroReceta(f.sabor, f.aHacerUnidades, 'UN', subE, '', rubro === 'Dips' ? destPrep : cont)) algunBloque = true;
+      if(bloqueRegistroReceta(f.sabor, f.aHacerUnidades, 'UN', subE, '', rubro === 'Dips' ? destPrep : cont, rubro === 'Dips' ? { unidadElegible: true } : undefined)) algunBloque = true; // 24/12/2026: dips en unidades o en kg de salsa
     });
   });
 
@@ -5291,8 +5881,69 @@ async function bloqueMoldeLunesCocina(cont, fecha, empleados){
 // Guardado provisorio / Guardar y enviar final de UNA receta de Cocina:
 // guarda los insumos cargados, borra los que se vaciaron y guarda el total
 // elaborado. "Enviar final" además la cierra (entra a Totales del día).
+// ESTADO DEL RELLENO EN COCINA (26/12/2026, Carolina): Empezó y Terminó se
+// guardan solos en el momento (aparte del guardado de la receta); al tocar
+// Terminó se elige "Enfriando" o "Listo para usar"; si quedó enfriando, después
+// se toca "Listo para usar". Producción lo ve en el Orden de prioridad y en
+// Plan de producción → Turno del día.
+let ESTADO_COC_CACHE = null; // { fecha, t, prom }
+function estadoCocinaDia(fecha, forzar){
+  if(forzar || !ESTADO_COC_CACHE || ESTADO_COC_CACHE.fecha !== fecha || Date.now() - ESTADO_COC_CACHE.t > 20000){
+    const prom = fetch(`${APPS_SCRIPT_URL}?action=estadoCocinaHoy&fecha=${encodeURIComponent(fecha)}`).then(x => x.json()).then(r => (r && r.recetas) || {}).catch(() => null);
+    ESTADO_COC_CACHE = { fecha, t: Date.now(), prom };
+  }
+  return ESTADO_COC_CACHE.prom;
+}
+function pintarEstadoCocina(span, e){
+  e = e || {};
+  let h = '';
+  if(e.fin && !e.elegido && e.estado !== undefined){
+    h = `<strong>Terminó ${escHtml(e.fin)}:</strong> <button type="button" class="btn secondary est-enfriando">Enfriando</button><button type="button" class="btn secondary est-listo-term">Listo para usar</button>`;
+  } else if(e.estado === 'enfriando'){
+    h = `<strong>Enfriando${e.estadoHora ? ' desde ' + escHtml(e.estadoHora) : ''}</strong> <button type="button" class="btn secondary est-listo">Listo para usar</button>`;
+  } else if(e.estado === 'listo'){
+    h = `<strong style="color:var(--herb);">Listo para usar${e.estadoHora ? ' ' + escHtml(e.estadoHora) : ''}</strong>`;
+  } else if(e.estado === 'elaboracion'){
+    h = `<strong>En elaboración${e.estadoHora ? ' desde ' + escHtml(e.estadoHora) : ''}</strong>`;
+  }
+  span.innerHTML = h;
+}
+function prepararEstadoCocina(pie, bloque, fecha){
+  const span = pie.querySelector('.est-coc');
+  if(!span) return;
+  const receta = bloque.dataset.receta;
+  const clave = normPri(String(receta).replace(/\s*\(2ª parte\)\s*$/i, ''));
+  estadoCocinaDia(fecha).then(rec => { if(rec && document.body.contains(span)) pintarEstadoCocina(span, rec[clave]); });
+  const marcar = async (paso, hora, estado) => {
+    span.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    try{
+      const r = await postJSON({ action: 'marcarEstadoCocina', fecha, receta, paso, hora, estado });
+      ESTADO_COC_CACHE = null;
+      if(document.body.contains(span)) pintarEstadoCocina(span, r.estado);
+      const txt = { empezo: 'empezó', termino: estado === 'enfriando' ? 'enfriando' : estado === 'listo' ? 'listo para usar' : 'terminó', enfriando: 'enfriando', listo: 'listo para usar' }[paso];
+      avisar(`✓ ${receta}: ${txt} · ${r.hora}`);
+    }catch(err){
+      avisar('✗ No se guardó el estado de "' + receta + '": ' + err.message, 'err');
+      span.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    }
+  };
+  const inpHi = pie.querySelector('.inp-coc-hini'), inpHf = pie.querySelector('.inp-coc-hfin');
+  if(inpHi) inpHi.addEventListener('change', () => { if(/^\d{2}:\d{2}$/.test(inpHi.value)) marcar('empezo', inpHi.value); });
+  if(inpHf) inpHf.addEventListener('change', () => { if(/^\d{2}:\d{2}$/.test(inpHf.value)) marcar('termino', inpHf.value); });
+  span.addEventListener('click', ev => {
+    const b = ev.target.closest('button');
+    if(!b || b.disabled) return;
+    const hf = inpHf && /^\d{2}:\d{2}$/.test(inpHf.value) ? inpHf.value : horaActualAR();
+    if(b.classList.contains('est-enfriando')) marcar('termino', hf, 'enfriando');
+    else if(b.classList.contains('est-listo-term')) marcar('termino', hf, 'listo');
+    else if(b.classList.contains('est-listo')) marcar('listo', horaActualAR());
+  });
+}
+
 async function guardarReceta(bloque, unidadTxt, fecha, enviar){
   const receta = bloque.dataset.receta;
+  const selUni = bloque.querySelector('.pie-receta .inp-unidad-total'); // 24/12/2026: dips en unidades o en kg de salsa
+  if(selUni) unidadTxt = selUni.value;
   const msg = document.getElementById('msgRegistro');
   const filas = [...bloque.querySelectorAll('tr[data-relleno]')];
   const items = [], conDato = [], vaciadas = [];
@@ -5745,7 +6396,7 @@ document.addEventListener('click', (e) => {
   if(!tr) return;
   const nombre = tr.cells[0].textContent.trim();
   if(!confirm(`¿Vaciar la fila de ${nombre}? Se borran todos sus datos${tr.dataset.guardado ? ' (y al guardar se borra de la planilla)' : ''}.`)) return;
-  [...tr.querySelectorAll('input,select')].forEach(el => { el.value = ''; });
+  [...tr.querySelectorAll('input,select')].forEach(el => { if(el.type === 'checkbox') el.checked = false; else el.value = ''; });
   const el = tr.querySelector('input,select');
   if(el){ el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
   if(!tr.dataset.guardado){ const sello = tr.querySelector('.sello-guardado'); if(sello) sello.remove(); tr.classList.remove('fila-pendiente'); }
@@ -5810,7 +6461,7 @@ function filaRegistroProduccion(etiqueta, saborKey, aHacerMostrar, etiquetaExtra
     <td class="num celda-ahacer" style="color:var(--ink-soft);">${aHacerMostrar != null ? ent(aHacerMostrar) : '—'}</td>
     <td>${celdaMaquina}</td>
     <td><input type="text" class="inp-maq-vel" style="width:64px;" value="${g.maquinaVelocidad || ''}" ${dis}></td>
-    <td>${celdaFechaBorrable('inp-disco-lote', /^\d{4}-\d{2}-\d{2}$/.test(g.discosLote || '') ? g.discosLote : '', dis)}</td>
+    <td>${celdaFechaBorrable('inp-disco-lote', /^\d{4}-\d{2}-\d{2}$/.test(g.discosLote || '') ? g.discosLote : '', dis)}<label class="chk-proveedor" style="display:flex;gap:4px;align-items:center;font-size:12px;margin-top:3px;white-space:nowrap;"><input type="checkbox" class="inp-disco-prov" ${g.discosProveedor ? 'checked' : ''} ${dis}> Del proveedor</label></td>
     <td><input type="number" min="0" step="0.01" class="inp-peso-prom" style="width:80px;" value="${g.pesoPromTandaDiscos || ''}" ${dis}></td>
     <td>${celdaFechaBorrable('inp-relleno-fecha', g.rellenoFecha, dis)}</td>
     <td><input type="number" min="0" step="0.01" class="inp-peso-inicial" style="width:80px;" value="${g.pesoInicialRelleno || ''}" ${dis}></td>
@@ -6101,6 +6752,7 @@ function leerFilaSabor(tr){
       : v('.inp-responsable-canasta'),
     maquinaVelocidad: v('.inp-maq-vel'),
     discosLote: v('.inp-disco-lote'),
+    discosProveedor: !!(tr.querySelector('.inp-disco-prov') && tr.querySelector('.inp-disco-prov').checked), // 26/12/2026
     pesoPromTandaDiscos: v('.inp-peso-prom'),
     rellenoFecha: v('.inp-relleno-fecha'),
     pesoInicialRelleno: v('.inp-peso-inicial'),
@@ -6455,7 +7107,7 @@ async function pintarRegistroDiscosSector(){
 function filaCorteDiscos(c, fecha, fechaPastonHorno){
   const esc = escHtml;
   const val = v => (v === '' || v == null) ? '' : esc(v);
-  const TIPOS_CORTE = ['Horno', 'Horno con recorte', 'Frito', 'Copetín horno', 'Copetín frito'];
+  const TIPOS_CORTE = ['Horno', 'Horno con recorte', 'Frito', 'Copetín horno', 'Copetín frito', 'Horno del proveedor', 'Frito del proveedor'];
   const tipo = TIPOS_CORTE.indexOf(c.tipo) !== -1 ? c.tipo : (c.conRecorte ? 'Horno con recorte' : 'Horno');
   const esFritoT = t => t === 'Frito' || t === 'Copetín frito';
   const fechaDef = esFritoT(tipo) ? fecha : fechaPastonHorno;
@@ -6474,10 +7126,18 @@ function filaCorteDiscos(c, fecha, fechaPastonHorno){
     <td class="num celda-dxp gris-txt"></td>
     <td class="no-print" style="white-space:nowrap;"><button type="button" class="del-btn btn-quitar-corte" title="Quitar esta tanda">✕</button></td>`;
   // si se cambia Horno/Frito y la fecha era la propuesta, se propone la otra
+  // DISCOS DEL PROVEEDOR (24/12/2026, Carolina): solo quién recibió y las docenas
+  const esProv = t => /proveedor/i.test(t);
+  const marcarProv = () => {
+    const p = esProv(tr.querySelector('.inp-c-tipo').value);
+    ['.inp-c-masa', '.inp-c-pastones', '.inp-c-peso', '.inp-c-recorte-kg', '.inp-c-peso-disco'].forEach(sel => { const x = tr.querySelector(sel); if(x){ if(p) x.value = ''; x.disabled = p; } });
+  };
   tr.querySelector('.inp-c-tipo').onchange = ev => {
     const f = tr.querySelector('.inp-c-fecha');
-    if(f.value === fecha || f.value === fechaPastonHorno || !f.value) f.value = esFritoT(ev.target.value) ? fecha : fechaPastonHorno;
+    if(f.value === fecha || f.value === fechaPastonHorno || !f.value) f.value = esFritoT(ev.target.value) || esProv(ev.target.value) ? fecha : fechaPastonHorno;
+    marcarProv();
   };
+  marcarProv();
   tr.querySelector('.btn-quitar-corte').onclick = () => {
     if(filaTieneDatos(tr) && tr.querySelector('.inp-c-docenas').value && !confirm('¿Quitar esta tanda de corte? Se borra al guardar.')) return;
     tr.remove(); totalCorteDiscos();
@@ -6488,17 +7148,18 @@ function filaCorteDiscos(c, fecha, fechaPastonHorno){
 // totales del corte y docenas por pastón de cada renglón
 function totalCorteDiscos(){
   const filas = [...document.querySelectorAll('#tablaCorteDiscos tr.fila-corte')];
-  let h = 0, f = 0, r = 0, ch = 0, cf = 0;
+  let h = 0, f = 0, r = 0, ch = 0, cf = 0, ph = 0, pf = 0;
   filas.forEach(tr => {
     const doc = Number(tr.querySelector('.inp-c-docenas').value) || 0;
     const pas = Number(tr.querySelector('.inp-c-pastones').value) || 0;
     const cel = tr.querySelector('.celda-dxp');
     if(cel) cel.textContent = doc && pas ? (doc / pas).toFixed(1).replace('.', ',') : '';
     const t = tr.querySelector('.inp-c-tipo').value;
+    if(/proveedor/i.test(t)){ if(/frito/i.test(t)) pf += doc; else ph += doc; return; } // 24/12/2026: no es corte del sector
     if(t === 'Frito') f += doc; else if(t === 'Horno con recorte') r += doc; else if(t === 'Copetín horno') ch += doc; else if(t === 'Copetín frito') cf += doc; else h += doc;
   });
   const el = document.getElementById('totalCorteDiscos');
-  if(el) el.textContent = `Total cortado: Horno ${ent(h)} · Horno con recorte ${ent(r)} · Frito ${ent(f)}${ch || cf ? ` · Copetín horno ${ent(ch)} · Copetín frito ${ent(cf)}` : ''} · Total ${ent(h + r + f + ch + cf)} docenas`;
+  if(el) el.textContent = `Total cortado: Horno ${ent(h)} · Horno con recorte ${ent(r)} · Frito ${ent(f)}${ch || cf ? ` · Copetín horno ${ent(ch)} · Copetín frito ${ent(cf)}` : ''} · Total ${ent(h + r + f + ch + cf)} docenas${ph || pf ? ` · Del proveedor: Horno ${ent(ph)} · Frito ${ent(pf)}` : ''}`;
 }
 
 // lo que está en pantalla, listo para guardar
@@ -6550,7 +7211,7 @@ async function guardarTodoDiscos(fecha, enviar){
   d.cortes.forEach((c, i) => {
     const n = `Corte ${i + 1} (${c.tipo})`;
     if(c.docenas === '') avisos.push(`${n}: faltan las docenas`);
-    if(c.pastones === '') avisos.push(`${n}: faltan los pastones`);
+    if(c.pastones === '' && !/proveedor/i.test(c.tipo)) avisos.push(`${n}: faltan los pastones`);
     if(c.conRecorte && c.recorteKg === '') avisos.push(`${n}: falta el recorte agregado (kg)`);
   });
   d.masas.forEach(m => { if(m.pastonesHorno === '' && m.pastonesFrito === '') avisos.push(`Masa ${m.masa}: faltan los pastones que salieron`); });
@@ -8527,6 +9188,7 @@ function htmlTrazabilidad(d){
     const otros = (dis.registros || []).filter(x => !x.corresponde);
     if(otros.length) hDis += `<p class="traza-nota">Ese día Discos también registró: ${otros.map(x => `${x.tipo} — ${x.responsable} (${x.cantidad})`).join(' · ')}</p>`;
   }
+  if(dis.proveedor) hDis = `<p class="traza-nota"><strong>Discos del proveedor</strong> (Producción marcó el tilde «Del proveedor»).</p>` + hDis; // 26/12/2026
 
   // 3) ARMADO
   const filasArm = [['Fecha de armado', fmtFecha(a.fecha) + (a.horaInicio ? ` · ${a.horaInicio}${a.horaFin ? ' a ' + a.horaFin : ''}` : '')]];
