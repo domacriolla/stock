@@ -580,6 +580,7 @@
   .corte-card{border:2px solid #D88F31;border-radius:12px;padding:10px 14px;margin:6px 0 14px;background:#fffaf2;}
   .corte-tit{font-family:Cinzel, serif;font-weight:700;font-size:17px;color:#65341A;margin-bottom:6px;}
   table.corte .corte-num{font-size:22px;font-weight:700;color:#65341A;}
+  table.corte .corte-hoy{font-size:12px;font-weight:600;color:#a32d2d;white-space:nowrap;}
   .det-discos{margin-top:6px;}
   .det-discos > summary{cursor:pointer;color:var(--ink-soft);font-size:13px;margin:6px 0;}
 
@@ -5229,13 +5230,19 @@ function htmlCorteParejo(p){
   const pj = p.parejo;
   if(!pj) return '';
   const corto = f => fmtFecha(f).slice(0, 5);
-  const fila = (n, o) => `<tr><td><strong>${n}</strong></td>
-    <td class="num corte-num">${o.cortar > 0 ? ent(o.cortar) : '<span class="gris-txt">—</span>'}</td>
-    <td class="num">${o.cortar > 0 && o.pastones != null ? ent(o.pastones) : '<span class="gris-txt">—</span>'}</td>
+  // 26/12/2026 (Carolina, opción A): lo que le falta a Producción HOY se suma
+  // a "Cortar hoy" y se corta primero (cortarConHoy / paraHoy vienen del servidor)
+  const fila = (n, o) => {
+    const tot = o.cortarConHoy != null ? o.cortarConHoy : o.cortar;
+    const past = o.cortarConHoy != null ? o.pastonesConHoy : o.pastones;
+    return `<tr><td><strong>${n}</strong></td>
+    <td class="num corte-num">${tot > 0 ? ent(tot) : '<span class="gris-txt">—</span>'}${o.paraHoy > 0 ? `<div class="corte-hoy">${ent(o.paraHoy)} para hoy: cortar primero</div>` : ''}</td>
+    <td class="num">${tot > 0 && past != null ? ent(past) : '<span class="gris-txt">—</span>'}</td>
     <td class="num">${ent(o.mananaNecesita)}</td>
     <td class="num">${ent(o.camaraDespuesHoy)}</td></tr>`;
+  };
   const f = pj.frito;
-  const filaFrito = f.diaDeFrito ? fila('Frito', f)
+  const filaFrito = (f.diaDeFrito || f.paraHoy > 0) ? fila('Frito', f)
     : `<tr><td><strong>Frito</strong></td><td class="num" colspan="2"><span class="gris-txt">hoy no (mar / mié / jue / sáb)</span></td><td class="num">${ent(f.mananaNecesita)}</td><td class="num">${ent(f.camaraDespuesHoy)}</td></tr>`;
   const alertaFrito = !f.diaDeFrito && f.faltaManana > 0 ? `<div class="msg err" style="display:block;margin:6px 0;">⚠ Para mañana faltan <strong>${ent(f.faltaManana)} docenas de Frito</strong>: hoy no es día de frito, pero hay que cortarlas igual.</div>` : '';
   const dias = (pj.horno || {}).diasCorte;
