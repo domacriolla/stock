@@ -843,6 +843,12 @@
   .pp-dia-btn span{font-size:12px;color:var(--ink-soft);font-weight:500;}
   .pp-cargando{margin:12px 0;}
   .pp-nsh-form{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin-top:8px;}
+  .nsh-fila{margin-top:4px;font-size:12.5px;font-weight:400;}
+  .nsh-btn{font-size:12px;padding:4px 9px;}
+  .nsh-marcado{color:var(--alert,#a32d2d);}
+  tr.nsh-fila-marcada td{background:var(--alert-bg);}
+  .nsh-sinreceta{margin-bottom:10px;}
+  .nsh-sinreceta.nsh-fila-marcada,.bloque-receta.nsh-fila-marcada{outline:2px solid var(--alert-bg);border-radius:10px;}
   .pp-nsh-quien{margin-top:8px;}
   .pp-construccion{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:40px 16px;text-align:center;font-size:20px;font-weight:600;color:var(--ink-soft);}
   @media(max-width:600px){.pp-tiles{gap:6px}.pp-tile{padding:8px}.pp-tile .pp-big{font-size:18px}table.pp-g7 .pp-name{width:34vw}.pp-seg button{font-size:13px;padding:8px 4px}}
@@ -1377,6 +1383,8 @@ function seguirCambios(contenedor){
   contenedor.addEventListener('input', marcar);
   contenedor.addEventListener('change', marcar);
 }
+// nombre de la fila sin el botón "No se puede hacer" (26/12/2026)
+function nombreFilaSinNsh(tr){ const c = tr.cells[0].cloneNode(true); c.querySelectorAll('.nsh-fila').forEach(e => e.remove()); return c.textContent.trim(); }
 function filaTieneDatos(tr){
   // un tilde cuenta solo si está marcado (26/12/2026: "Del proveedor" en la fila de Producción)
   return [...tr.querySelectorAll('input,select')].some(el => el.type === 'checkbox' ? el.checked : (el.value && String(el.value).trim() !== ''));
@@ -1655,7 +1663,7 @@ function sectorTurnoHtml(s, d){
         const no = i.noSeHace && i.noSeHace.estado === 'No se hace' ? i.noSeHace : null;
         // estado del relleno con el turno en ejecución (26/12/2026)
         const ec = d.estado === 'en ejecucion' && i.estadoCocina && i.p ? `<small class="pp-ec">${escHtml(textoEstadoCocinaTurno(i.estadoCocina))}</small>` : '';
-        return `<tr class="${no ? 'pp-nosehace' : ''}"><td>${no ? '<span class="pp-excl">!</span> ' : ''}${escHtml(i.item)}${no ? `<small>No se hace: ${escHtml(no.motivo)}${no.detalle ? ' (' + escHtml(no.detalle) + ')' : ''} · ${escHtml(no.responsable)} ${escHtml(no.hora)}</small>` : ''}${no ? '' : ec}</td>
+        return `<tr class="${no ? 'pp-nosehace' : ''}"><td>${no ? '<span class="pp-excl">!</span> ' : ''}${escHtml(i.item)}${no ? `<small>No se puede hacer: ${escHtml(no.motivo)}${no.detalle ? ' (' + escHtml(no.detalle) + ')' : ''} · ${escHtml(no.responsable)} ${escHtml(no.hora)}</small>` : ''}${no ? '' : ec}</td>
           <td class="num">${planNum(i.p, i.unidad)}</td><td class="num">${planNum(i.h, i.unidad)}</td></tr>`;
       }).join('')}`).join('');
   return `<details class="pp-sector" data-sector="${escHtml(s.sector)}"${abierto}>
@@ -1826,80 +1834,162 @@ function planSemanaHtml(fut){
     <p class="pp-nota">Tocá un sector para ver cada sabor o relleno, o un día para ver su detalle.</p>`;
 }
 
-// ---------------- NO SE HACE (en Registrar producción) ----------------
-const SECTOR_NSH = { produccion: 'Producción', cocina: 'Cocina', discos: 'Discos', postres: 'Postres' };
-let NSH_DATOS = null; // { fecha, plan }
+// ---------------- NO SE PUEDE HACER (en Registrar producción) ----------------
+// 26/12/2026 (Carolina, entrega 26-12d): botón "No se puede hacer" en la misma
+// fila de cada receta (Cocina, Postres) y de cada producto (Producción). Sin el
+// desplegable de arriba y sin Discos. En la planilla (hoja NoSeHace) el estado
+// sigue guardándose como 'No se hace'; en pantalla dice "No se puede hacer".
+const SECTOR_NSH = { produccion: 'Producción', cocina: 'Cocina', postres: 'Postres' };
+const ESTADO_NSH = 'No se hace'; // valor guardado en la hoja
+let NSH_DATOS = null; // { fecha, plan, empleados }
+let NSH_OBS = null;
+const normNsh = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+function itemsNsh(sector){
+  const sec = ((NSH_DATOS && NSH_DATOS.plan && NSH_DATOS.plan.sectores) || []).find(s => s.sector === sector);
+  const items = [];
+  if(sec) sec.grupos.forEach(g => g.items.forEach(i => { if(i.p) items.push(i); }));
+  return items;
+}
 async function pintarNoSeHaceRegistro(forzar){
   const box = document.getElementById('noSeHaceRegistro');
   if(!box) return;
   const fechaInp = document.getElementById('fechaRegistro');
   const fecha = fechaInp ? fechaInp.value : hoyISO();
   const sector = SECTOR_NSH[SECTOR_REGISTRO_ACTIVO];
-  if(!sector){ box.innerHTML = ''; return; }
+  if(!sector){ box.innerHTML = ''; document.querySelectorAll('.nsh-fila').forEach(e => e.remove()); return; }
   if(forzar || !NSH_DATOS || NSH_DATOS.fecha !== fecha){
-    box.innerHTML = '';
     try{
       const [r, empleados] = await Promise.all([fetch(`${APPS_SCRIPT_URL}?action=planTurno&ligero=1&fecha=${fecha}`).then(x => x.json()), obtenerEmpleados()]);
       if(r.error) throw new Error(r.error);
       NSH_DATOS = { fecha, plan: r, empleados };
     }catch(err){
-      box.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar «No se hace»: ${escHtml(err.message)}</div>`;
+      box.innerHTML = `<div class="msg err" style="display:block;">No se pudo cargar «No se puede hacer»: ${escHtml(err.message)}</div>`;
       return;
     }
   }
-  if(SECTOR_NSH[SECTOR_REGISTRO_ACTIVO] !== sector || (document.getElementById('fechaRegistro') || {}).value !== NSH_DATOS.fecha) return; // cambió mientras cargaba
-  const sec = (NSH_DATOS.plan.sectores || []).find(s => s.sector === sector);
-  const items = [];
-  if(sec) sec.grupos.forEach(g => g.items.forEach(i => { if(i.p) items.push(i); }));
-  const marcados = items.filter(i => i.noSeHace && i.noSeHace.estado === 'No se hace');
-  const libres = items.filter(i => !(i.noSeHace && i.noSeHace.estado === 'No se hace'));
-  const abierto = box.dataset.abierto === '1' ? ' open' : '';
-  const emp = NSH_DATOS.empleados || [];
-  box.innerHTML = `<details class="pp-nsh"${abierto}><summary><span>${marcados.length ? '<span class="pp-excl">!</span> ' : ''}No se hace${marcados.length ? ` (${marcados.length})` : ''}</span></summary>
-    <div class="pp-in">
-      ${marcados.length ? `<table class="prod"><tbody>${marcados.map(i => `<tr><td><strong>${escHtml(i.item)}</strong><small>${escHtml(i.noSeHace.motivo)}${i.noSeHace.detalle ? ' (' + escHtml(i.noSeHace.detalle) + ')' : ''} · ${escHtml(i.noSeHace.responsable)} ${escHtml(i.noSeHace.hora)}</small></td>
-        <td class="num"><button type="button" class="btn secondary pp-reabrir" data-item="${escHtml(i.item)}">Reabrir</button></td></tr>`).join('')}</tbody></table>` : ''}
-      ${libres.length ? `<div class="pp-nsh-form">
-        <div class="field-row"><label>Ítem</label><select id="nshItem"><option value="">Elegí…</option>${libres.map(i => `<option value="${escHtml(i.item)}">${escHtml(i.item)}</option>`).join('')}</select></div>
-        <div class="field-row"><label>Motivo</label><select id="nshMotivo"><option value="">Elegí…</option>${(NSH_DATOS.plan.motivos || []).map(m => `<option>${escHtml(m)}</option>`).join('')}</select></div>
-        <div class="field-row" id="nshDetalleFila" hidden><label>¿Cuál?</label><input type="text" id="nshDetalle" maxlength="120"></div>
-        <div class="field-row"><label>Quién</label><select id="nshQuien">${opcionesEmpleados(emp)}</select></div>
-        <button type="button" class="btn" id="nshGuardar">Marcar que no se hace</button>
-      </div>` : (items.length ? '' : '<p class="pp-nota">No hay nada pedido para este sector.</p>')}
-      ${marcados.length ? `<div class="field-row pp-nsh-quien"><label>Quién reabre</label><select id="nshQuienReabre">${opcionesEmpleados(emp)}</select></div>` : ''}
-    </div></details>`;
-  const det = box.querySelector('details');
-  det.addEventListener('toggle', () => { box.dataset.abierto = det.open ? '1' : '0'; });
+  if(SECTOR_NSH[SECTOR_REGISTRO_ACTIVO] !== sector || ((document.getElementById('fechaRegistro') || {}).value || fecha) !== NSH_DATOS.fecha) return; // cambió mientras cargaba
+  decorarNoSePuedeHacer(true);
+  // cada vez que se dibuja el contenido del sector, se vuelven a poner los botones
+  const cont = document.getElementById('contenidoRegistro');
+  if(cont && !NSH_OBS && window.MutationObserver){
+    let t = null;
+    NSH_OBS = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => decorarNoSePuedeHacer(false), 150); });
+    NSH_OBS.observe(cont, { childList: true, subtree: true });
+  }
+}
+// ancla de cada ítem del pedido: la fila del producto o el bloque de la receta
+function anclasNsh(sector){
+  const cont = document.getElementById('contenidoRegistro');
+  if(!cont) return [];
+  if(sector === 'Producción') return [...cont.querySelectorAll('tr[data-sabor]')].map(el => ({ el, nombre: el.dataset.sabor, tipo: 'fila' }));
+  return [...cont.querySelectorAll('.bloque-receta[data-receta]')].map(el => ({ el, nombre: el.dataset.receta, tipo: 'bloque' }));
+}
+function textoNsh(no){
+  return `No se puede hacer: ${escHtml(no.motivo)}${no.detalle ? ' (' + escHtml(no.detalle) + ')' : ''} · ${escHtml(no.responsable)} ${escHtml(no.hora)}`;
+}
+function htmlNshItem(i){
+  const no = i.noSeHace && i.noSeHace.estado === ESTADO_NSH ? i.noSeHace : null;
+  return no
+    ? `<span class="nsh-marcado"><span class="pp-excl">!</span> ${textoNsh(no)}</span> <button type="button" class="btn secondary nsh-btn nsh-reabrir" data-item="${escHtml(i.item)}">Reabrir</button>`
+    : `<button type="button" class="btn secondary nsh-btn nsh-marcar" data-item="${escHtml(i.item)}">No se puede hacer</button>`;
+}
+function decorarNoSePuedeHacer(todo){
+  const box = document.getElementById('noSeHaceRegistro');
+  const sector = SECTOR_NSH[SECTOR_REGISTRO_ACTIVO];
+  if(!box || !sector || !NSH_DATOS) return;
+  const items = itemsNsh(sector);
+  const porNombre = {}; items.forEach(i => { porNombre[normNsh(i.item)] = i; });
+  const usados = new Set();
+  anclasNsh(sector).forEach(a => {
+    const i = porNombre[normNsh(a.nombre)];
+    let d = a.tipo === 'fila' ? a.el.querySelector('td .nsh-fila') : a.el.querySelector(':scope > .nsh-fila');
+    if(!i){ if(d) d.remove(); return; }
+    usados.add(normNsh(i.item));
+    const html = htmlNshItem(i);
+    if(d && !todo && d.dataset.html === html) return;
+    if(!d){
+      d = document.createElement('div');
+      d.className = 'nsh-fila no-print';
+      if(a.tipo === 'fila'){ const td = a.el.querySelector('td'); if(!td) return; td.appendChild(d); }
+      else { const h = a.el.querySelector('.receta-heading'); if(h) h.after(d); else a.el.prepend(d); }
+    }
+    d.dataset.html = html; d.innerHTML = html;
+    a.el.classList.toggle('nsh-fila-marcada', /nsh-reabrir/.test(html));
+  });
+  // lo pedido que no tiene receta en esta pantalla (hoy: Salsa blanca y Sofrito):
+  // un bloque propio "— sin receta" dentro de los Preparados, solo con el botón.
+  // (26/12/2026, Carolina: "dentro de preparado"; ella sube la receta en la semana)
+  const cont = document.getElementById('contenidoRegistro');
+  const resto = items.filter(i => !usados.has(normNsh(i.item)));
+  const clave = i => normNsh(i.item);
+  [...cont.querySelectorAll('.nsh-sinreceta')].forEach(el => { if(!resto.some(i => clave(i) === el.dataset.nshItem)) el.remove(); });
+  if(resto.length){
+    const bloques = [...cont.querySelectorAll('.bloque-receta[data-receta]')];
+    const prep = bloques.filter(b => { const h = b.querySelector('.receta-heading'); return h && /Preparado/.test(h.textContent); });
+    let ref = prep.length ? prep[prep.length - 1] : (bloques.length ? bloques[bloques.length - 1] : null);
+    resto.forEach(i => {
+      let b = [...cont.querySelectorAll('.nsh-sinreceta')].find(el => el.dataset.nshItem === clave(i));
+      const html = htmlNshItem(i);
+      if(!b){
+        b = document.createElement('div');
+        b.className = 'nsh-sinreceta no-print';
+        b.dataset.nshItem = clave(i);
+        b.innerHTML = `<h4 class="receta-heading">${escHtml(i.item)} — sin receta</h4><div class="nsh-fila"></div>`;
+        if(ref) ref.after(b); else cont.appendChild(b);
+      }
+      ref = b;
+      const d = b.querySelector('.nsh-fila');
+      if(todo || d.dataset.html !== html){ d.dataset.html = html; d.innerHTML = html; }
+      b.classList.toggle('nsh-fila-marcada', /nsh-reabrir/.test(html));
+    });
+  }
+  if(box.innerHTML) box.innerHTML = '';
+  document.querySelectorAll('.nsh-marcar').forEach(b => { b.onclick = () => abrirNsh('marcar', b.dataset.item, sector); });
+  document.querySelectorAll('.nsh-reabrir').forEach(b => { b.onclick = () => abrirNsh('reabrir', b.dataset.item, sector); });
+}
+// ventanita para marcar (motivo + quién) o reabrir (quién)
+function abrirNsh(modo, item, sector){
+  const viejo = document.getElementById('nshModal'); if(viejo) viejo.remove();
+  const emp = (NSH_DATOS && NSH_DATOS.empleados) || [];
+  const fondo = document.createElement('div');
+  fondo.id = 'nshModal';
+  fondo.className = 'no-print';
+  fondo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  fondo.innerHTML = `<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.25);">
+    <h3 style="margin:0 0 4px;font-size:17px;">${modo === 'marcar' ? 'No se puede hacer' : 'Reabrir'}</h3>
+    <p style="margin:0 0 10px;font-weight:600;">${escHtml(item)}</p>
+    ${modo === 'marcar' ? `<div class="field-row"><label>Motivo</label><select id="nshMotivo"><option value="">Elegí…</option>${((NSH_DATOS.plan || {}).motivos || []).map(m => `<option>${escHtml(m)}</option>`).join('')}</select></div>
+    <div class="field-row" id="nshDetalleFila" hidden><label>¿Cuál?</label><input type="text" id="nshDetalle" maxlength="120"></div>` : ''}
+    <div class="field-row"><label>${modo === 'marcar' ? 'Quién' : 'Quién reabre'}</label><select id="nshQuien">${opcionesEmpleados(emp)}</select></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button type="button" class="btn secondary" id="nshCancelar">Cancelar</button>
+      <button type="button" class="btn" id="nshOk">${modo === 'marcar' ? 'Guardar' : 'Reabrir'}</button>
+    </div></div>`;
+  document.body.appendChild(fondo);
+  const cerrar = () => fondo.remove();
+  fondo.addEventListener('click', ev => { if(ev.target === fondo) cerrar(); });
+  document.getElementById('nshCancelar').onclick = cerrar;
   const mot = document.getElementById('nshMotivo');
   if(mot) mot.onchange = () => { document.getElementById('nshDetalleFila').hidden = mot.value !== 'Otro'; };
-  const g = document.getElementById('nshGuardar');
-  if(g) g.onclick = async () => {
-    const item = document.getElementById('nshItem').value, motivo = mot.value;
-    const detalle = (document.getElementById('nshDetalle') || {}).value || '';
+  const ok = document.getElementById('nshOk');
+  ok.onclick = async () => {
     const responsable = document.getElementById('nshQuien').value;
-    if(!item){ avisar('Elegí el ítem.', 'err'); return; }
-    if(!motivo){ avisar('Elegí el motivo.', 'err'); return; }
-    if(motivo === 'Otro' && !detalle.trim()){ avisar('Con «Otro», escribí el motivo.', 'err'); return; }
-    if(!responsable){ avisar('Elegí quién lo registra.', 'err'); return; }
-    g.disabled = true;
+    const body = { fecha: NSH_DATOS.fecha, sector, item, responsable };
+    if(modo === 'marcar'){
+      const motivo = mot.value, detalle = (document.getElementById('nshDetalle') || {}).value || '';
+      if(!motivo){ avisar('Elegí el motivo.', 'err'); return; }
+      if(motivo === 'Otro' && !detalle.trim()){ avisar('Con «Otro», escribí el motivo.', 'err'); return; }
+      Object.assign(body, { action: 'guardarNoSeHace', motivo, detalle });
+    } else body.action = 'reabrirNoSeHace';
+    if(!responsable){ avisar(modo === 'marcar' ? 'Elegí quién lo registra.' : 'Elegí quién lo reabre.', 'err'); return; }
+    ok.disabled = true;
     try{
-      await postJSON({ action: 'guardarNoSeHace', fecha: NSH_DATOS.fecha, sector, item, motivo, detalle, responsable });
-      avisar(`${item}: marcado que no se hace`);
+      await postJSON(body);
+      avisar(modo === 'marcar' ? `${item}: no se puede hacer` : `${item}: reabierto`);
+      cerrar();
       pintarNoSeHaceRegistro(true);
-    }catch(err){ avisar(err.message, 'err'); g.disabled = false; }
+    }catch(err){ avisar(err.message, 'err'); ok.disabled = false; }
   };
-  box.querySelectorAll('.pp-reabrir').forEach(b => {
-    b.onclick = async () => {
-      const responsable = (document.getElementById('nshQuienReabre') || {}).value;
-      if(!responsable){ avisar('Elegí quién lo reabre.', 'err'); return; }
-      b.disabled = true;
-      try{
-        await postJSON({ action: 'reabrirNoSeHace', fecha: NSH_DATOS.fecha, sector, item: b.dataset.item, responsable });
-        avisar(`${b.dataset.item}: reabierto`);
-        pintarNoSeHaceRegistro(true);
-      }catch(err){ avisar(err.message, 'err'); b.disabled = false; }
-    };
-  });
 }
 
 // ---------------- INFORMES: EN CONSTRUCCIÓN ----------------
@@ -6401,7 +6491,7 @@ document.addEventListener('click', (e) => {
   if(!b || b.disabled) return;
   const tr = b.closest('tr');
   if(!tr) return;
-  const nombre = tr.cells[0].textContent.trim();
+  const nombre = nombreFilaSinNsh(tr);
   if(!confirm(`¿Vaciar la fila de ${nombre}? Se borran todos sus datos${tr.dataset.guardado ? ' (y al guardar se borra de la planilla)' : ''}.`)) return;
   [...tr.querySelectorAll('input,select')].forEach(el => { if(el.type === 'checkbox') el.checked = false; else el.value = ''; });
   const el = tr.querySelector('input,select');
@@ -6792,7 +6882,7 @@ async function guardarRegistroProduccion(enviar){
   filas.forEach(tr => {
     const it = leerFilaSabor(tr);
     if(it.totalProduccion && Number(it.totalProduccion) > 0){ conTotal.push(tr); return; }
-    if(filaTieneDatos(tr)) sinTotal.push(tr.cells[0].textContent.trim());
+    if(filaTieneDatos(tr)) sinTotal.push(nombreFilaSinNsh(tr));
     else if(tr.dataset.guardado) vaciadas.push(tr);
   });
   if(enviar && sinTotal.length){
@@ -7028,6 +7118,8 @@ async function pintarRegistroDiscosSector(){
       <button type="button" class="btn secondary" data-tipo="Frito">+ Frito</button>
       <button type="button" class="btn secondary" data-tipo="Copetín horno">+ Copetín horno</button>
       <button type="button" class="btn secondary" data-tipo="Copetín frito">+ Copetín frito</button>
+      <button type="button" class="btn secondary" data-tipo="Horno del proveedor">+ Horno del proveedor</button>
+      <button type="button" class="btn secondary" data-tipo="Frito del proveedor">+ Frito del proveedor</button>
     </div>
     <p class="traza-nota">Frito: pastones del mismo día. Horno y Horno con recorte: pastones del día anterior (${fmtFecha(estado.fechaPastonHorno)}). La fecha se propone sola y se puede corregir. "Recorte agregado" va solo en Horno con recorte.</p>`;
 
@@ -7117,7 +7209,7 @@ function filaCorteDiscos(c, fecha, fechaPastonHorno){
   const TIPOS_CORTE = ['Horno', 'Horno con recorte', 'Frito', 'Copetín horno', 'Copetín frito', 'Horno del proveedor', 'Frito del proveedor'];
   const tipo = TIPOS_CORTE.indexOf(c.tipo) !== -1 ? c.tipo : (c.conRecorte ? 'Horno con recorte' : 'Horno');
   const esFritoT = t => t === 'Frito' || t === 'Copetín frito';
-  const fechaDef = esFritoT(tipo) ? fecha : fechaPastonHorno;
+  const fechaDef = esFritoT(tipo) || /proveedor/i.test(tipo) ? fecha : fechaPastonHorno; // 26/12/2026: los del proveedor, con la fecha del día
   const tr = document.createElement('tr');
   tr.className = 'fila-corte';
   tr.innerHTML = `
@@ -8511,7 +8603,7 @@ function pintarExtraRecepcion(local, data, categorias){
   };
   div.querySelectorAll('.btn-quitar-extra').forEach(b => b.onclick = async () => {
     const tr = b.closest('tr');
-    if(!confirm(`¿Quitar ${tr.cells[0].textContent.trim()}? (Se cargó por error.)`)) return;
+    if(!confirm(`¿Quitar ${nombreFilaSinNsh(tr)}? (Se cargó por error.)`)) return;
     b.disabled = true;
     try{
       await postJSON({ action: 'quitarRecepcionExtra', local, id: tr.dataset.extra });
